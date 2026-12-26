@@ -1,0 +1,270 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #101e31;
+  color: #fff2cf;
+  font: 15px/1.45 system-ui;
+  overflow: hidden;
+  color-scheme: dark;
+}
+#map,
+#ui {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  image-rendering: pixelated;
+}
+#ui {
+  pointer-events: none;
+}
+#ui > * {
+  pointer-events: auto;
+}
+button,
+input,
+select,
+aside,
+header,
+nav,
+output {
+  background: #101f2df5;
+  border: 1px solid #89754d;
+  color: inherit;
+  border-radius: 5px;
+  font: inherit;
+  padding: 9px 12px;
+  min-height: 44px;
+  max-width: 100%;
+}
+button {
+  cursor: pointer;
+}
+button:hover,
+button:focus-visible,
+.on {
+  color: #ffda85;
+  border-color: #ffda85;
+  background: #273746;
+}
+.gold {
+  background: #edc277;
+  color: #1b2532;
+  font-weight: bold;
+}
+section {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: #10152933;
+  overflow: auto;
+  padding: 16px;
+  gap: 10px;
+}
+h1,
+h2,
+h3 {
+  font-family: Georgia, serif;
+  font-weight: normal;
+  text-shadow: 0 3px 4px #121521;
+  margin: 0;
+}
+h1 {
+  font-size: clamp(32px, 7vw, 96px);
+  letter-spacing: 0.055em;
+  line-height: 1;
+  color: #fff2c2;
+  margin-bottom: 5vh;
+}
+h1 span {
+  display: block;
+  font-size: 0.66em;
+  letter-spacing: 0.13em;
+}
+small {
+  font: 12px system-ui;
+  letter-spacing: 0.08em;
+  color: #efc886;
+}
+section small {
+  text-shadow: 0 1px 3px black;
+  color: white;
+  letter-spacing: 0.2em;
+}
+section button {
+  width: 235px;
+  font-family: Georgia;
+  font-size: 17px;
+}
+aside {
+  position: fixed;
+  width: 390px;
+  right: 16px;
+  bottom: 78px;
+  max-height: calc(100dvh - 160px);
+  overflow: auto;
+  padding: 0 18px 20px;
+  box-shadow: 0 8px 40px #08132466;
+}
+aside.wide {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  bottom: auto;
+  max-height: 94dvh;
+  width: min(94vw, 700px);
+}
+article {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+aside h2 {
+  position: sticky;
+  top: 0;
+  background: #101f2d;
+  line-height: 60px;
+  z-index: 1;
+}
+aside button {
+  width: 100%;
+  margin-top: 6px;
+}
+h2 button {
+  float: right;
+  width: 44px;
+  line-height: 1;
+}
+label,
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 6px 0;
+}
+input,
+select {
+  width: 60%;
+  min-width: 0;
+}
+input[type="checkbox"] {
+  width: 21px;
+  accent-color: #ecc37b;
+  min-height: 28px;
+}
+aside canvas {
+  width: 100%;
+  image-rendering: pixelated;
+}
+header,
+nav,
+.zoom {
+  position: absolute;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 4px;
+}
+header {
+  top: 10px;
+}
+nav {
+  bottom: 10px;
+}
+header div {
+  padding: 0 9px;
+}
+header button,
+nav button {
+  border-color: transparent;
+}
+b {
+  color: #f6cc81;
+}
+.zoom {
+  left: 6px;
+  top: 38%;
+  transform: none;
+  flex-direction: column;
+}
+.zoom button {
+  width: 44px;
+}
+output {
+  position: fixed;
+  left: 50%;
+  bottom: 85px;
+  transform: translateX(-50%);
+  text-align: center;
+  width: max-content;
+  pointer-events: none;
+}
+p {
+  border-bottom: 1px solid #ffffff23;
+  padding-bottom: 10px;
+  overflow-wrap: anywhere;
+}
+img {
+  width: 60px;
+  vertical-align: middle;
+  margin-right: 10px;
+}
+@media (max-width: 680px) {
+  article {
+    display: block;
+  }
+  aside:not(.wide) {
+    bottom: 0;
+    right: 0;
+    width: 100%;
+    max-height: 65dvh;
+  }
+  aside canvas {
+    display: block;
+    max-width: 200px;
+    margin: auto;
+  }
+  header button,
+  nav button {
+    padding: 6px;
+    font-size: 13px;
+  }
+  header div {
+    padding: 0 3px;
+    font-size: 13px;
+  }
+  header,
+  nav {
+    gap: 0;
+  }
+  output {
+    width: 90%;
+  }
+}
+@media (max-height: 500px) {
+  section {
+    gap: 4px;
+    padding: 4px;
+  }
+  h1 {
+    font-size: 28px;
+    margin: 0;
+  }
+  aside:not(.wide) {
+    bottom: 0;
+    max-height: 95dvh;
+  }
+  .zoom {
+    top: 24%;
+  }
+}

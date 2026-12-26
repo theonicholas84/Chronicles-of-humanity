@@ -1,0 +1,14 @@
+{
+  "devDependencies": {
+    "prettier": "^3.10.3",
+    "vite": "^6.4.6"
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test": "node --test"
+  },
+  "name": "chronicles-of-humanity",
+  "version": "0.1.0"
+}
