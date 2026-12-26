@@ -1,5 +1,6 @@
+import { pair } from "./kingdoms.js";
 import { near, yields, rand } from "./generator.js";
-export const traits = ["Petani", "Penjelajah", "Cendekia"];
+export const traits = ["Petani", "Penjelajah", "Cendekia", "Saudagar"];
 export function survey(w, k) {
   let area = 0,
     base = 0;
@@ -11,7 +12,11 @@ export function survey(w, k) {
   return {
     area,
     capacity: Math.round(
-      base * (1 + k.tech * 0.085 + (k.trait === 0 ? 0.13 : 0)),
+      base *
+        (1 +
+          (k.cities.length - 1) * 0.035 +
+          Math.floor(w.peoples[k.culture].points[0]) * 0.04 +
+          (k.trait === 0 ? 0.13 : 0)),
     ),
   };
 }
@@ -25,7 +30,12 @@ export function frontier(w, k) {
         if (
           w.land[j] < 2 ||
           enemy === k.id ||
-          (enemy >= 0 && (!w.war || j === w.ks[enemy].pos))
+          (enemy >= 0 &&
+            (!w.war ||
+              w.ks[enemy].cities.some((c) => c.pos === j) ||
+              pair(w, k.id, enemy).trust >= 0 ||
+              pair(w, k.id, enemy).peace > w.year ||
+              pair(w, k.id, enemy).pact > w.year))
         )
           continue;
         let score =

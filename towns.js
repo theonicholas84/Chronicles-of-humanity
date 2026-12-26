@@ -1,0 +1,204 @@
+import { cityPop } from "./kingdoms.js";
+import { colors } from "./generator.js";
+export const buildings = (p) => Math.min(32, 1 + Math.floor(p / 22));
+const roofs = [
+  "#a44834",
+  "#365d79",
+  "#af7037",
+  "#613e60",
+  "#3a7964",
+  "#925342",
+];
+const lots = [[0, 0]];
+for (let i = 1; i <= 4; i++)
+  for (let j = 0; j < i * 6; j++) {
+    let angle = ((j + i * 0.35) * Math.PI) / (3 * i);
+    lots.push([
+      Math.round(Math.cos(angle) * i * 12),
+      Math.round(Math.sin(angle) * i * 11),
+    ]);
+  }
+export function towns(c, w, cam, t, labels) {
+  const s = cam.s;
+  if (s < 8) return;
+  for (let k of w.ks)
+    k.cities.forEach((city, index) => {
+      let X = cam.x + ((city.pos % 96) + 0.5) * s,
+        Y = cam.y + (Math.floor(city.pos / 96) + 0.5) * s;
+      if (
+        X < -3 * s ||
+        Y < -3 * s ||
+        X > c.canvas.width + 3 * s ||
+        Y > c.canvas.height + 3 * s
+      )
+        return;
+      let p = cityPop(k, index),
+        count = buildings(p),
+        roof = roofs[k.culture],
+        advanced = k.tech >= 2;
+      c.save();
+      c.translate(Math.round(X), Math.round(Y));
+      c.scale(s / 24, s / 24);
+      const box = (col, x, y, a, b) => {
+        c.fillStyle = col;
+        c.fillRect(Math.round(x), Math.round(y), a, b);
+      };
+      let plots = lots.filter(([x, y]) => {
+        let u = (city.pos % 96) + Math.round(x / 24),
+          v = Math.floor(city.pos / 96) + Math.round(y / 24);
+        return u >= 0 && u < 96 && w.land[v * 96 + u] > 1;
+      });
+      let occupied = plots.slice(0, count);
+      for (let [x, y] of plots.slice(
+        count,
+        count + Math.min(6, 1 + Math.floor(p / 90)),
+      )) {
+        box("#716239", x - 5, y - 4, 10, 8);
+        for (let j = 0; j < 4; j++)
+          box(j % 2 ? "#ebc05b" : "#b59b3a", x - 4, y - 4 + j * 2, 8, 2);
+      }
+      for (let [x, y] of occupied) {
+        box("#af9f69", x - 6, y - 5, 12, 11);
+        box("#c3ac76", x - 5, y - 5, 10, 10);
+      }
+      for (let [x, y] of occupied) {
+        let n = Math.max(Math.abs(x), Math.abs(y));
+        for (let j = 0; j < n; j++)
+          box("#d6b479", (x * j) / n - 1, (y * j) / n - 1, 3, 3);
+      }
+      occupied
+        .map(([x, y], i) => ({ x, y, i }))
+        .sort((a, b) => a.y - b.y)
+        .forEach(({ x, y, i }) => {
+          let type = (i + city.pos) % 5,
+            wall = advanced ? "#e1d2af" : "#eec892";
+          box("#213f3566", x - 4, y - 1, 11, 5);
+          if (i === 0 && p >= 140) {
+            let h = p >= 450 ? 12 : 8;
+            box("#473a38", x - 6, y - h, 13, h + 2);
+            box("#dfd4ac", x - 5, y - h, 11, h + 1);
+            for (let u of [-5, 4]) {
+              box("#928974", x + u, y - h - 3, 3, h + 4);
+              for (let j = 0; j < 4; j++)
+                box(roof, x + u + 1 - j, y - h - 7 + j, 1 + j * 2, 1);
+              box("#302c32", x + u + 1, y - h, 1, 3);
+            }
+            box("#5b4032", x - 1, y - 4, 3, 5);
+            box("#523e30", x, y - h - 9, 1, 10);
+            box(colors[k.id], x + 1, y - h - 9, 5, 3);
+          } else if (i === 5) {
+            box("#855132", x - 5, y - 3, 10, 5);
+            for (let j = 0; j < 6; j++)
+              box(j % 2 ? "#fff2ba" : "#be4430", x - 6 + j * 2, y - 7, 2, 5);
+            box("#f4be49", x - 3, y - 1, 6, 1);
+          } else if (i === 9) {
+            box("#e6ddbc", x - 2, y - 9, 5, 11);
+            box("#804931", x - 3, y - 10, 7, 3);
+            for (let j = 0; j < 4; j++)
+              for (let n = 1; n <= 6; n++)
+                box(
+                  "#fff3cd",
+                  x + Math.cos(t / 940 + (j * Math.PI) / 2) * n,
+                  y - 6 + Math.sin(t / 940 + (j * Math.PI) / 2) * n,
+                  2,
+                  2,
+                );
+          } else if (i === 12 && k.tech >= 2) {
+            box("#4c3b39", x - 5, y - 5, 11, 7);
+            box("#ca7750", x - 4, y - 4, 9, 5);
+            box("#56586a", x - 6, y - 6, 12, 2);
+            box("#784537", x + 1, y - 11, 3, 6);
+            box("#fac54c", x - 3, y - 2, 4, 2);
+            for (let q = 0; q < 3; q++) {
+              let h = (t / 380 + q * 3) % 10;
+              box("#f1e8d594", x + 2 + h * 0.45, y - 11 - h, 2, 2);
+            }
+          } else if (i === 14) {
+            box("#58473c", x - 4, y - 7, 9, 9);
+            box("#efe1b8", x - 3, y - 6, 7, 7);
+            for (let j = 0; j < 7; j++)
+              box(
+                roof,
+                x - Math.floor(j / 2),
+                y - 14 + j,
+                1 + Math.floor(j / 2) * 2,
+                1,
+              );
+            box("#6b4028", x - 1, y - 3, 3, 4);
+          } else if (i === 18 || i === 22 || i === 26) {
+            box("#403d43", x - 4, y - 9, 9, 11);
+            box("#c6bba5", x - 3, y - 8, 7, 10);
+            for (let j = -4; j < 5; j += 3) box("#655e59", x + j, y - 11, 2, 3);
+            box("#423931", x - 1, y - 5, 3, 6);
+            box(colors[k.id], x - 1, y - 8, 3, 2);
+          } else if (type === 0) {
+            // Granary on wooden piers
+            for (let u of [-3, 2]) box("#583a28", x + u, y - 2, 2, 5);
+            box("#704128", x - 4, y - 5, 9, 5);
+            for (let j = 0; j < 2; j++)
+              box("#dc9654", x - 3, y - 5 + j * 2, 7, 1);
+            for (let j = 0; j < 4; j++)
+              box(
+                j === 3 ? "#784533" : "#e7b557",
+                x - 2 - j,
+                y - 9 + j,
+                5 + 2 * j,
+                1,
+              );
+          } else if (type === 3) {
+            // Courtyard house with tiled eaves
+            box("#543b35", x - 5, y - 5, 11, 7);
+            box("#f4e2b4", x - 4, y - 4, 9, 5);
+            box("#60402b", x - 1, y - 2, 3, 4);
+            for (let u of [-4, 3]) box("#316571", x + u, y - 3, 2, 2);
+            for (let j = 0; j < 4; j++)
+              box(j % 2 ? "#a04731" : "#cb6843", x - 4, y - 9 + j, 9, 1);
+            box("#623e37", x - 5, y - 6, 11, 1);
+          } else if (type === 4 && p >= 200) {
+            box("#463334", x - 3, y - 9, 8, 11);
+            box("#d8cbb0", x - 2, y - 8, 6, 9);
+            box("#6c4333", x - 3, y - 4, 8, 1);
+            box("#653c2f", x, y - 2, 2, 4);
+            for (let u of [-2, 2]) box("#334e5a", x + u, y - 7, 2, 2);
+            for (let j = 0; j < 5; j++)
+              box(roof, x - j, y - 13 + j, 2 + j * 2, 1);
+          } else {
+            let h = 4 + (type % 3) + (p >= 450 ? 2 : 0);
+            box("#533c30", x - 4, y - h, 9, h + 2);
+            box(wall, x - 3, y - h, 7, h + 1);
+            box("#a37957", x + 2, y - h, 2, h + 1);
+            box("#553d31", x - 1, y - 2, 2, 4);
+            box("#ffee97", x + 2, y - 3, 1, 2);
+            if (type === 1) box("#6c5741", x + 2, y - h - 5, 2, 5);
+            for (let j = 0; j < 4; j++)
+              box(
+                type === 2 ? "#b57940" : roof,
+                x - 1 - j,
+                y - h - 3 + j,
+                3 + 2 * j,
+                1,
+              );
+            box("#edaa68", x - 2, y - h - 2, 3, 1);
+          }
+        });
+      if (s > 16)
+        for (let i = 0; i < Math.min(6, count); i++) {
+          let [a, b] = occupied[(i + 1) % occupied.length],
+            f = 0.45 + 0.4 * Math.sin(t / 1300 + i * 3);
+          box("#563b32", a * f, b * f, 2, 3);
+          box("#ffe1a3", a * f, b * f - 1, 2, 1);
+        }
+      c.restore();
+      if (s >= 14 && labels) {
+        c.font = "bold 13px Georgia";
+        c.textAlign = "center";
+        c.lineWidth = 4;
+        c.strokeStyle = "#132332";
+        let title = city.name + " · " + p,
+          y = Y - s * (count > 18 ? 2.05 : count > 6 ? 1.65 : 1.25);
+        c.strokeText(title, X, y);
+        c.fillStyle = w.favor === k.id ? "#ffcf60" : "#fff5ce";
+        c.fillText(title, X, y);
+      }
+    });
+}

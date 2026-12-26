@@ -1,9 +1,12 @@
+import { initialize, validateAtlas } from "./technology.js";
+import { found, validateCourt } from "./dynasty.js";
+import { upgrade } from "./kingdoms.js";
 export function decode(raw) {
   let w = JSON.parse(raw),
     int = (x, m) => Number.isInteger(x) && x >= 0 && x <= m,
     str = (s) => typeof s === "string" && s.length <= 240;
   if (
-    w.v !== 1 ||
+    ![1, 2, 3, 4].includes(w.v) ||
     !str(w.seed) ||
     !str(w.name) ||
     !int(w.year, 1e8) ||
@@ -34,7 +37,7 @@ export function decode(raw) {
         str(k.name) &&
         str(k.king) &&
         int(k.age, 84) &&
-        int(k.trait, 2) &&
+        int(k.trait, 3) &&
         int(k.n, 1e8) &&
         int(k.since, w.year) &&
         Number.isFinite(k.tech) &&
@@ -56,6 +59,12 @@ export function decode(raw) {
     )
   )
     throw Error("Format atau versi save tidak cocok");
+  if (w.v === 1) return initialize(found(upgrade(w)));
+  validate(w, int, str);
+  if (w.v === 2) return initialize(found(w));
+  validateCourt(w, int, str);
+  if (w.v === 3) return initialize(w);
+  validateAtlas(w, int);
   return w;
 }
 export function save(w, key) {
@@ -70,9 +79,57 @@ export function library() {
     .reverse()
     .map((key) => {
       try {
-        return { key, w: decode(localStorage.getItem(key)) };
+        const raw = localStorage.getItem(key);
+        return {
+          key: JSON.parse(raw).v < 4 ? undefined : key,
+          w: decode(raw),
+        };
       } catch {
         return { key };
       }
     });
+}
+function validate(w, int, str) {
+  let seen = new Set();
+  if (
+    typeof w.trade !== "boolean" ||
+    !Array.isArray(w.links) ||
+    w.links.length !== (w.ks.length * (w.ks.length - 1)) / 2 ||
+    !w.links.every((l) => {
+      let key = l.a + ":" + l.b;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return (
+        int(l.a, w.ks.length - 1) &&
+        int(l.b, w.ks.length - 1) &&
+        l.a < l.b &&
+        int(l.trust + 100, 200) &&
+        int(l.peace, w.year + 12) &&
+        int(l.pact, w.year + 30) &&
+        int(l.volume, 1e12) &&
+        int(l.flow + 500, 1000) &&
+        int(l.last + 1, w.year + 1)
+      );
+    }) ||
+    !w.ks.every(
+      (k) =>
+        int(k.stability, 100) &&
+        ["tax", "cost", "cash", "imports", "exports", "harvest"].every((f) =>
+          int(k[f], 1e8),
+        ) &&
+        Array.isArray(k.cities) &&
+        k.cities.length >= 1 &&
+        k.cities.length <= 4 &&
+        k.cities[0].pos === k.pos &&
+        new Set(k.cities.map((c) => c.pos)).size === k.cities.length &&
+        k.cities.every(
+          (c) =>
+            str(c.name) &&
+            int(c.pos, 9215) &&
+            w.owner[c.pos] === k.id &&
+            int(c.year, w.year),
+        ),
+    )
+  )
+    throw Error("Data kerajaan tidak valid");
 }

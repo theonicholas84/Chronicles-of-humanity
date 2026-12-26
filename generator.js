@@ -1,3 +1,6 @@
+import { initialize } from "./technology.js";
+import { found } from "./dynasty.js";
+import { upgrade } from "./kingdoms.js";
 import { log } from "./history.js";
 export const eras = [
   "Prasejarah",
@@ -160,7 +163,7 @@ export function generate(seed = "Aruna", type = 0, count = 5) {
       food: 50,
       n: 0,
       tech: 0,
-      trait: Math.floor(r() * 3),
+      trait: Math.floor(r() * 4),
       crisis: false,
     };
     w.ks.push(k);
@@ -169,5 +172,5 @@ export function generate(seed = "Aruna", type = 0, count = 5) {
       if (w.land[j] > 1 && w.owner[j] < 0) w.owner[j] = id;
     log(w, k, "berdiri di bawah " + k.king);
   }
-  return w;
+  return initialize(found(upgrade(w)));
 }

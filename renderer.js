@@ -1,114 +1,71 @@
+import { towns } from "./towns.js";
+import { landscape } from "./landscape.js";
+import { routes } from "./routes.js";
 import { colors, near } from "./generator.js";
-const palette = [
-  "#245477",
-  "#388799",
-  "#dbc688",
-  "#90b762",
-  "#568955",
-  "#888776",
-  "#d4ae63",
-  "#cededa",
-];
 const rect = (c, color, x, y, w, h) => {
   c.fillStyle = color;
   c.fillRect(Math.round(x), Math.round(y), w, h);
 };
 const terrainCache = new WeakMap();
-export function atlas(w, political = true) {
+export function atlas(w, political = true, layer = 0, base = w) {
   let tile = document.createElement("canvas");
   tile.width = tile.height = 960;
   let c = tile.getContext("2d");
-  if (!terrainCache.has(w)) {
-    w.land.forEach((v, i) => {
-      let x = (i % 96) * 10,
-        y = Math.floor(i / 96) * 10,
-        n = Math.abs(Math.sin(i * 9123) * 1234) % 1;
-      rect(c, palette[v], x, y, 10, 10);
-
-      for (let a = 0; a < 5; a++)
-        rect(
-          c,
-          a % 2 ? "#ffffff17" : "#10243017",
-          x + ((n * 234 * a) % 8),
-          y + ((n * 89 * (a + 1)) % 9),
-          2,
-          1,
-        );
-      if (v === 1 && near(i).some((j) => w.land[j] > 1))
-        rect(c, "#82c8b7", x, y, 8, 1);
-      if (v === 4) {
-        for (let l of [0, 4]) {
-          let b = y + (l ? 3 : 0);
-          rect(c, "#284e40", x + l, b + 4, 6, 2);
-          rect(c, "#346345", x + l + 1, b + 2, 4, 3);
-          rect(c, "#78a951", x + l + 2, b, 2, 4);
-        }
-      }
-      if (v === 5)
-        for (let j = 0; j < 5; j++) {
-          rect(
-            c,
-            j < 2 ? "#fff4d4" : "#b8ad90",
-            x + 4 - j,
-            y + 2 * j,
-            j + 1,
-            2,
-          );
-          rect(c, j < 2 ? "#dde1ca" : "#585e60", x + 5, y + 2 * j, j + 1, 2);
-        }
-    });
-    terrainCache.set(w, tile);
+  if (!terrainCache.has(base)) {
+    landscape(c, w);
+    terrainCache.set(base, tile);
     tile = document.createElement("canvas");
     tile.width = tile.height = 960;
     c = tile.getContext("2d");
   }
-  c.drawImage(terrainCache.get(w), 0, 0);
+  c.drawImage(terrainCache.get(base), 0, 0);
+  const shades = w.ks.map((k) => {
+    if (layer === 4) return colors[k.culture];
+    if (layer === 5) return colors[k.faith];
+    if (layer < 6) return colors[k.id];
+    let value = [
+      k.pop / 1800,
+      k.cash / 2000,
+      k.tech / 6,
+      w.peoples[k.culture].points.reduce((a, b) => a + b, 0) / 12,
+    ][layer - 6];
+    return ["#483477", "#47559a", "#23819b", "#3eb9a5", "#b7d576", "#ffea87"][
+      Math.min(5, Math.floor(value * 6))
+    ];
+  });
   if (political)
     w.owner.forEach((id, i) => {
       if (id < 0) return;
       let x = (i % 96) * 10,
         y = Math.floor(i / 96) * 10,
-        col = colors[id];
-      rect(c, col + "77", x, y, 10, 10);
+        col = shades[id];
+      rect(c, col + (layer >= 4 ? "ae" : "36"), x, y, 10, 10);
       for (let d of [-96, 96, -1, 1])
         if (w.owner[i + d] !== id)
           rect(
             c,
             col,
-            x + (d === 1 ? 8 : 0),
-            y + (d === 96 ? 8 : 0),
-            Math.abs(d) == 1 ? 2 : 10,
-            Math.abs(d) == 1 ? 10 : 2,
+            x + (d === 1 ? 9 : 0),
+            y + (d === 96 ? 9 : 0),
+            Math.abs(d) == 1 ? 1 : 10,
+            Math.abs(d) == 1 ? 10 : 1,
           );
     });
   return tile;
 }
-export function draw(c, w, tile, cam, time, labels = true) {
+export function draw(c, w, tile, cam, time, labels = true, layer = 0) {
   let { width: W, height: H } = c.canvas,
     s = cam.s;
-  rect(c, "#163d58", 0, 0, W, H);
+  rect(c, "#174767", 0, 0, W, H);
   c.imageSmoothingEnabled = false;
   c.drawImage(tile, cam.x, cam.y, 96 * s, 96 * s);
+  routes(c, w, cam, time, layer);
+  towns(c, w, cam, time, labels);
+  if (s >= 14) return;
   for (let k of w.ks) {
     let x = cam.x + ((k.pos % 96) + 0.5) * s,
       y = cam.y + (Math.floor(k.pos / 96) + 0.5) * s,
       col = colors[k.id];
-    if (s > 9) {
-      c.save();
-      c.translate(x, y);
-      c.scale(s / 12, s / 12);
-      for (let i = 0; i < Math.min(12, 2 + Math.floor(k.pop / 140)); i++) {
-        let u = Math.round(Math.cos(i * 2.4) * Math.sqrt(i) * 5),
-          v = Math.round(Math.sin(i * 2.4) * Math.sqrt(i) * 5);
-        rect(c, "#503c31", u - 3, v - 2, 6, 6);
-        rect(c, "#ffe7b4", u - 2, v, 4, 3);
-        rect(c, k.tech >= 2 ? "#364b69" : "#ad5035", u - 3, v - 2, 6, 2);
-        rect(c, "#ffb968", u - 2, v - 3, 4, 1);
-      }
-      for (let i = 0; i < 4; i++)
-        rect(c, "#fff4ce", Math.sin(time / 800 + i * 5) * 11, i * 3, 1, 2);
-      c.restore();
-    }
     rect(c, "#0f2231", x - 7, y - 6, 14, 13);
     rect(c, col, x - 5, y - 5, 10, 10);
     rect(c, col, x - 3, y + 5, 6, 2);
