@@ -1,3 +1,5 @@
+import { crest } from "./heraldry.js";
+import { provinceIndex } from "./realms.js";
 import { towns } from "./towns.js";
 import { landscape } from "./landscape.js";
 import { routes } from "./routes.js";
@@ -22,7 +24,7 @@ export function atlas(w, political = true, layer = 0, base = w) {
   const shades = w.ks.map((k) => {
     if (layer === 4) return colors[k.culture];
     if (layer === 5) return colors[k.faith];
-    if (layer < 6) return colors[k.id];
+    if (layer === 10 || layer < 6) return colors[k.id];
     let value = [
       k.pop / 1800,
       k.cash / 2000,
@@ -39,7 +41,29 @@ export function atlas(w, political = true, layer = 0, base = w) {
       let x = (i % 96) * 10,
         y = Math.floor(i / 96) * 10,
         col = shades[id];
-      rect(c, col + (layer >= 4 ? "ae" : "36"), x, y, 10, 10);
+      if (layer === 10) {
+        let p = provinceIndex(w.ks[id], i);
+        rect(
+          c,
+          ["#131e34", "#fff6da", "#4c3214", "#aadcee"][p] + "9c",
+          x,
+          y,
+          10,
+          10,
+        );
+        for (let d of [-96, 96, -1, 1])
+          if (w.owner[i + d] === id && provinceIndex(w.ks[id], i + d) !== p)
+            rect(
+              c,
+              "#fff4c7",
+              x + (d === 1 ? 9 : 0),
+              y + (d === 96 ? 9 : 0),
+              Math.abs(d) === 1 ? 1 : 10,
+              Math.abs(d) === 1 ? 10 : 1,
+            );
+      }
+
+      rect(c, col + (layer >= 4 && layer !== 10 ? "ae" : "36"), x, y, 10, 10);
       for (let d of [-96, 96, -1, 1])
         if (w.owner[i + d] !== id)
           rect(
@@ -66,11 +90,7 @@ export function draw(c, w, tile, cam, time, labels = true, layer = 0) {
     let x = cam.x + ((k.pos % 96) + 0.5) * s,
       y = cam.y + (Math.floor(k.pos / 96) + 0.5) * s,
       col = colors[k.id];
-    rect(c, "#0f2231", x - 7, y - 6, 14, 13);
-    rect(c, col, x - 5, y - 5, 10, 10);
-    rect(c, col, x - 3, y + 5, 6, 2);
-    rect(c, "#263341", x - 3, y - 1, 6, 2);
-    rect(c, "#263341", x - 1, y - 3, 2, 6);
+    c.drawImage(crest(k), Math.round(x) - 9, Math.round(y) - 9);
     if (labels) {
       c.textAlign = "center";
       c.font = "bold 13px Georgia";

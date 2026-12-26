@@ -1,3 +1,4 @@
+import { modernize, startEra } from "./realms.js";
 import { log } from "./history.js";
 import { cultures } from "./dynasty.js";
 export const paths = [
@@ -54,7 +55,8 @@ export function initialize(w) {
   for (let k of w.ks) k.stateTech = tree(k.tech);
   w.frames = [];
   record(w);
-  return w;
+  modernize(w);
+  return w.year === 0 ? startEra(w, 0) : w;
 }
 export function eligible(t, i, cap) {
   return t.points[i] < cap && level(t, i) <= level(t, 1 - i);
@@ -65,6 +67,7 @@ function invest(w, t, amount, priority, offset, k, id) {
   if (!eligible(t, i, w.cap)) return;
   let n = level(t, i);
   t.points[i] = Math.min(n + 1, t.points[i] + amount);
+  if (level(t, i) > n) t.dates[i][n] = w.year;
   if (level(t, i) > n)
     log(
       w,
@@ -86,7 +89,13 @@ export function traditions(w) {
     invest(
       w,
       t,
-      0.012 + Math.min(1600, pop) / 80000 + 0.002 * contacts,
+      0.012 +
+        Math.min(1600, pop) / 80000 +
+        w.ks.reduce(
+          (s, k) => s + (k.culture === id ? 0 : k.groups[id] * 0.004),
+          0,
+        ) +
+        0.002 * contacts,
       priority,
       0,
       null,
@@ -125,6 +134,7 @@ export function record(w) {
   w.frames.push({
     year: w.year,
     runs,
+    seats: w.ks.map((k) => k.cities.map((c) => [c.name, c.pos])),
     data: w.ks.map((k) => [
       k.pop,
       k.food,
@@ -146,7 +156,7 @@ export function historical(w, f) {
     year: f.year,
     owner,
     favor: -1,
-    ks: w.ks.map((k, i) => {
+    ks: w.ks.slice(0, f.data.length).map((k, i) => {
       let [pop, food, cash, tech, culture, faith, n] = f.data[i];
       return {
         ...k,
@@ -156,7 +166,11 @@ export function historical(w, f) {
         tech,
         culture,
         faith,
-        cities: k.cities.slice(0, n),
+        cities: f.seats[i].map(([name, pos], j) => ({
+          ...k.cities[j],
+          name,
+          pos,
+        })),
       };
     }),
   };
@@ -188,7 +202,8 @@ export function validateAtlas(w, int) {
         !int(f.year, w.year) ||
         (j && f.year <= w.frames[j - 1].year) ||
         !Array.isArray(f.data) ||
-        f.data.length !== w.ks.length ||
+        f.data.length < 4 ||
+        f.data.length > w.ks.length ||
         !Array.isArray(f.runs) ||
         f.runs.length % 3
       )
@@ -221,7 +236,7 @@ export function validateAtlas(w, int) {
           int(d[4], w.ks.length - 1) &&
           int(d[5], w.ks.length - 1) &&
           d[6] > 0 &&
-          int(d[6], w.ks[i].cities.length),
+          int(d[6], 4),
       );
     })
   )

@@ -3,7 +3,7 @@ import { found } from "./dynasty.js";
 import { upgrade } from "./kingdoms.js";
 import { log } from "./history.js";
 export const eras = [
-  "Prasejarah",
+  "Zaman Batu",
   "Perunggu",
   "Besi",
   "Klasik",

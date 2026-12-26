@@ -1,3 +1,4 @@
+import { govern } from "./realms.js";
 import { record, traditions, institutions } from "./technology.js";
 import { court, crown, spread } from "./dynasty.js";
 import { bound, settle, diplomacy, pair, report } from "./kingdoms.js";
@@ -20,8 +21,10 @@ export function step(w) {
     let { capacity: c, area } = stats[k.id],
       p = k.pop,
       r = () => rand(w);
+    let policy = w.mode === "ruler" && w.ruler === k.id ? k.policy : 0;
     let harvest = Math.round(
       Math.min(c, p * 1.32) *
+        (policy === 1 ? 1.12 : 1) *
         (0.87 + r() * 0.29) *
         (w.favor === k.id ? 1.25 : 1) *
         (w.famine && r() < 0.055 ? 0.38 : 1),
@@ -31,14 +34,19 @@ export function step(w) {
     k.exports = k.imports = 0;
     // Surplus artisans pay a levy. A distributed treasury pays settlement upkeep.
     k.tax = Math.floor(
-      (Math.min(p, c) *
+      ((policy === 3 ? 0.65 : policy === 1 ? 0.8 : 1) *
+        (1 + k.cities.filter((c) => c.works === 2).length * 0.08) *
+        Math.min(p, c) *
         (1 + Math.floor(k.stateTech.points[0]) * 0.05) *
         k.stability) /
         3800,
     );
     k.tax = Math.min(k.tax, Math.max(0, p * 2 - k.cash));
     k.cash += k.tax;
-    k.cost = Math.min(k.cash, Math.ceil(area / 22) + 2 * (k.cities.length - 1));
+    k.cost = Math.min(
+      k.cash,
+      (policy === 2 ? 3 : 0) + Math.ceil(area / 22) + 2 * (k.cities.length - 1),
+    );
     k.cash -= k.cost;
   }
   diplomacy(w);
@@ -48,6 +56,8 @@ export function step(w) {
     let { capacity: c, area } = stats[k.id],
       p = k.pop,
       r = () => rand(w);
+    let policy = w.mode === "ruler" && w.ruler === k.id ? k.policy : 0;
+    if (policy === 3) k.stability = Math.min(100, k.stability + 4);
     let balance = k.food;
     let oldStability = k.stability;
     k.stability = bound(
@@ -85,7 +95,9 @@ export function step(w) {
       institutions(
         w,
         k,
-        (0.004 + Math.min(p, 900) / 120000) *
+        (policy === 2 ? 1.35 : 1) *
+          (1 + k.cities.filter((c) => c.works === 3).length * 0.1) *
+          (0.004 + Math.min(p, 900) / 120000) *
           (crown(k).mind === 1 ? 1.2 : 1) *
           (k.trait === 2 ? 1.45 : 1) *
           (k.crisis ? 0.3 : 1),
@@ -99,6 +111,7 @@ export function step(w) {
     settle(w, k, area);
     crown(k).cities += k.cities.length - before;
     if (
+      k.regent === -1 &&
       k.stability >= 40 &&
       p > c * 0.65 &&
       k.food > p * 0.12 &&
@@ -151,6 +164,7 @@ export function step(w) {
     log(w, w.ks[w.favor], "berkah berakhir");
     w.favor = -1;
   }
+  govern(w);
   if (w.year % 10 === 0) record(w);
   if (w.year % 25 === 0)
     log(

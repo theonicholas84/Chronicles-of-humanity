@@ -1,3 +1,7 @@
+import { record } from "./technology.js";
+import { controls } from "./play.js";
+import { arms } from "./heraldry.js";
+import { startEra, provinceIndex } from "./realms.js";
 import { atlasUI } from "./atlas-ui.js";
 import { edit } from "./editor.js";
 import { crown, houses, cultures, faiths, minds } from "./dynasty.js";
@@ -113,23 +117,25 @@ function menu() {
   close();
   resize();
   ui.innerHTML =
-    "<section><small>◆　 THE LIVING ATLAS　 ◆</small><h1>CHRONICLES<span>OF HUMANITY</span></h1>" +
+    "<section><small>◆　 PLAYER & CREATOR　 ◆</small><h1>CHRONICLES<span>OF HUMANITY</span></h1>" +
     btn("create", "Ciptakan Dunia", "gold") +
     btn("load", "Muat Dunia Terakhir") +
     btn("library", "Koleksi Dunia") +
     btn("settings", "Pengaturan") +
-    "<small>V 0.4</small></section>";
+    "<small>V 0.5</small></section>";
 }
 let preview;
 function create() {
   show(
     "Dunia baru",
-    '<article><div id="preview"></div><div><label>Nama<input id="name" maxlength="36" value="Aruna"></label><label>Seed<input id="seed" maxlength="36" value="' +
+    '<article><div id="preview"></div><div><label>Skenario<select id="scenario"><option value="">Kustom</option><option value="1">Pulau damai</option><option value="2">Zaman beku</option><option value="3">Dua benua klasik</option></select></label><label>Nama<input id="name" maxlength="36" value="Aruna"></label><label>Seed<input id="seed" maxlength="36" value="' +
       Math.floor(Math.random() * 999999) +
       '"></label><label>Peta' +
       options("type", maps, 0) +
       "</label><label>Kerajaan" +
       options("count", [4, 5, 6], 1) +
+      "</label><label>Era awal" +
+      options("begin", eras, 0) +
       "</label><label>Batas era" +
       options("cap", eras, 4) +
       "</label>" +
@@ -163,7 +169,31 @@ function create() {
       draw(a.getContext("2d"), world, view, { s: 10, x: 0, y: 0 }, 0, false);
     });
   }
+  $("#scenario").onchange = (e) => {
+    let i = Number(e.target.value);
+    if (!i) return;
+    let [type, count, begin, cap, war, trade] = [
+      null,
+      [1, 1, 0, 6, false, true],
+      [0, 0, 0, 0, true, false],
+      [2, 2, 3, 6, true, true],
+    ][i];
+    for (let [id, v] of Object.entries({ type, count, begin, cap }))
+      $("#" + id).value = v;
+    $("#war").checked = war;
+    $("#trade").checked = trade;
+    refresh();
+  };
+  panel.onchange = (e) => {
+    if (e.target.id !== "scenario" && $("#scenario")) $("#scenario").value = "";
+  };
   for (let id of ["seed", "type", "count"]) $("#" + id).oninput = refresh;
+  $("#begin").onchange = () => {
+    $("#cap").value = Math.max(+$("#cap").value, +$("#begin").value);
+  };
+  $("#cap").onchange = () => {
+    $("#begin").value = Math.min(+$("#cap").value, +$("#begin").value);
+  };
   refresh();
 }
 function configure(o) {
@@ -182,6 +212,7 @@ function store() {
 }
 function play(o, id = "coh-" + Date.now()) {
   w = o;
+  control.reset();
   layer = 0;
   key = id;
   speed = 1;
@@ -199,6 +230,8 @@ function play(o, id = "coh-" + Date.now()) {
     '</header><div class="zoom">' +
     btn("plus", "+") +
     btn("minus", "−") +
+    btn("modes", "M", "", "Mode bermain") +
+    btn("registry", "T", "", "Penemuan dunia") +
     btn("fit", "⊙", "", "Pusatkan") +
     "</div><nav>" +
     btn("layer", "Peta") +
@@ -214,6 +247,7 @@ function hud() {
   $("header div").innerHTML =
     "<b>Tahun " +
     w.year +
+    (w.mode === "ruler" ? " · Raja" : w.mode === "creator" ? " · Kreasi" : "") +
     "</b><br>" +
     w.ks.length +
     " negeri · " +
@@ -228,8 +262,9 @@ function detail(i) {
   let k = w.ks[i],
     { area, capacity } = survey(w, k);
   show(
-    esc(k.name),
+    arms(k) + esc(k.name),
     "<small>" +
+      (k.regent >= 0 ? "Vasal " + esc(w.ks[k.regent].name) + " · " : "") +
       traits[k.trait] +
       " · " +
       area +
@@ -262,6 +297,12 @@ function detail(i) {
       k.harvest +
       "</div>" +
       btn("royal", "Wangsa " + houses[crown(k).house] + " · Silsilah", "gold") +
+      btn("district" + i + "_0", "Provinsi · " + k.cities.length) +
+      btn("arms", "Lambang kerajaan") +
+      (w.ruler === i ? btn("decree", "Kebijakan penguasa", "gold") : "") +
+      (w.mode === "creator"
+        ? btn("quake", "Gempa") + btn("settlers", "Tambah 50 warga")
+        : "") +
       btn("tree", "Pohon teknologi") +
       btn("economy", "Kota & ekonomi") +
       btn("relations", "Diplomasi & perdagangan") +
@@ -307,7 +348,8 @@ function list(gift) {
             "k" + k.id,
             '<span style="color:' +
               colors[k.id] +
-              '">◆ ' +
+              '">' +
+              arms(k) +
               esc(k.name) +
               "</span> · " +
               k.pop +
@@ -330,6 +372,7 @@ const actions = {
   create,
   start() {
     configure(preview);
+    startEra(preview, +$("#begin").value);
     preview.name = $("#name").value.trim() || "Aruna";
     play(preview);
   },
@@ -395,6 +438,8 @@ const actions = {
         options("cap", eras, w.cap) +
         "</label><small>Era yang telah dicapai tetap dimiliki.</small>" +
         rules(w) +
+        btn("modes", "Mode bermain") +
+        btn("registry", "Penemuan dunia") +
         btn("apply", "Terapkan hukum") +
         btn("replay", "Atlas waktu") +
         btn("book", "Ensiklopedia") +
@@ -632,6 +677,25 @@ const actions = {
     zoom(1 / 1.35);
   },
 };
+const control = controls({
+  world: () => w,
+  index: () => selected,
+  show,
+  btn,
+  esc,
+  close,
+  notice,
+  detail,
+  refresh() {
+    if (w.frames.at(-1).year === w.year) {
+      w.frames.pop();
+      record(w);
+    }
+    tile = atlas(w, layer !== 1, layer);
+    hud();
+    store();
+  },
+});
 const handleAtlas = atlasUI({
   world: () => w,
   index: () => selected,
@@ -643,6 +707,7 @@ const handleAtlas = atlasUI({
 document.onclick = (e) => {
   let a = e.target.closest("button")?.dataset.a;
   if (!a) return;
+  if (control.handle(a)) return;
   if (handleAtlas(a)) return;
   if (/^person/.test(a)) {
     let [id, i] = a.slice(6).split("_");
@@ -704,11 +769,13 @@ document.onclick = (e) => {
           : "") +
         btn("royal", "Silsilah"),
     );
-  } else if (/^map[0-9]$/.test(a)) {
+  } else if (/^map([0-9]|10)$/.test(a)) {
     layer = Number(a.slice(3));
     tile = atlas(w, layer !== 1, layer);
     close();
-    notice(layers[layer] + (layer >= 6 ? " · terang = tinggi" : ""));
+    notice(
+      layers[layer] + (layer >= 6 && layer < 10 ? " · terang = tinggi" : ""),
+    );
   } else if (/^city[0-3]$/.test(a)) {
     let pos = w.ks[selected].cities[Number(a.slice(4))].pos;
     cam = {
@@ -788,7 +855,11 @@ canvas.onpointerup = (e) => {
   let x = Math.floor((e.x - cam.x) / cam.s),
     y = Math.floor((e.y - cam.y) / cam.s),
     id = w.owner[y * 96 + x];
-  if (x >= 0 && x < 96 && id >= 0) detail(id);
+  if (x >= 0 && x < 96 && control.tap(y * 96 + x)) return;
+  if (x >= 0 && x < 96 && id >= 0 && layer === 10) {
+    selected = id;
+    control.handle("district" + id + "_" + provinceIndex(w.ks[id], y * 96 + x));
+  } else if (x >= 0 && x < 96 && id >= 0) detail(id);
   else close();
 };
 function frame(t) {

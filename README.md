@@ -1,4 +1,4 @@
-# Chronicles of Humanity · v0.4 The Living Atlas
+# Chronicles of Humanity · v0.5 Player & Creator
 
 Sandbox pengamatan sejarah dengan Canvas 2D dan JavaScript ES Modules. Aset peta dan panorama digambar secara prosedural. Tidak ada CDN atau akun.
 
@@ -31,14 +31,34 @@ npx vite preview
 - Satu langkah simulasi sama dengan setahun. Angka kecepatan adalah target tahun per detik. Tab tersembunyi dan panel menghentikan waktu. Gunakan spasi atau tombol jeda. Geser, gulir, cubit, atau tekan +/− dan tombol pusatkan. Menu Peta menyediakan politik, bentang alam, perdagangan dan diplomasi.
 - Ketuk wilayah atau pilih Kerajaan untuk melihat penguasa, pangan, era dan kronik setempat. Favor menambah panen 25% selama 25 langkah berikutnya. Penerima baru menggantikan penerima lama.
 - Menu Dunia mengatur hukum dan batas riset. Menurunkan batas tidak menghapus teknologi. Gagal panen mengatur kejutan hasil panen. Kekurangan pangan karena jumlah warga tetap mungkin terjadi.
-- Petani meningkatkan kapasitas panen, penjelajah lebih sering memperluas wilayah, cendekia lebih cepat meneliti. Panen dibatasi tenaga dan lahan. Ekspansi menghabiskan pangan dan konflik mengurangi populasi penyerang. Hanya perbatasan yang dapat direbut. Semua pusat permukiman tetap dan tiap negeri memiliki batas bawah 12 jiwa. Angka ini menjaga kelangsungan simulasi awal. Belum ada kepunahan atau kelahiran kerajaan baru setelah pembuatan dunia.
+- Petani meningkatkan kapasitas panen, penjelajah lebih sering memperluas wilayah, cendekia lebih cepat meneliti. Panen dibatasi tenaga dan lahan. Ekspansi menghabiskan pangan dan konflik mengurangi populasi penyerang. Hanya perbatasan yang dapat direbut. Semua pusat permukiman tetap dan tiap negeri memiliki batas bawah 12 jiwa. Angka ini menjaga kelangsungan simulasi awal. Kerajaan baru dapat dibentuk sampai batas enam negeri.
 - Kronik menyimpan 3.000 kejadian terbaru termasuk ringkasan tiap 25 tahun. Ekspansi damai dicatat setiap kelipatan 10 petak. Angka 1 dan 0 pada perubahan hukum berarti aktif dan nonaktif.
 
-## V0.4 · The Living Atlas
+## V0.5 · Player & Creator
+
+**Era awal** berlaku sama bagi seluruh bangsa dan kerajaan. Bawaan Zaman Batu. Pilih Perunggu, Besi, Klasik, Abad Pertengahan, Renaissance atau Industrial untuk memulai dengan teknologi sebelumnya. Tahun tetap 0. Batas era otomatis disesuaikan bila lebih rendah dari era awal. Preset Pulau damai, Zaman beku dan Dua benua klasik mengubah peta, jumlah, era, konflik dan perdagangan.
+
+**T** membuka daftar penemuan lintas dunia. Buka tiap baris untuk melihat seluruh pemilik. Tanggal penemuan disimpan terpisah dari kronik. Teknologi yang sudah tersedia saat mulai, diwarisi lewat pemisahan atau berasal dari versi lama memiliki label tersendiri. Empat fondasi Zaman Batu terpisah dari 24 teknologi riset. Geser pohon mendatar atau gunakan roda mouse. Warna hijau menandai pengetahuan yang dikuasai. Garis penghubung menunjukkan dua prasyarat antarera.
+
+**Lambang kerajaan** bisa diubah melalui profil. Pilih satu dari enam motif perisai asli. Warna mengikuti kerajaan. Replay memakai lambang saat ini.
+
+**Peta → Provinsi** membagi wilayah menjadi daerah administratif menurut pusat permukiman terdekat. Ketuk wilayah untuk melihat luas, hasil pangan dasar, populasi, loyalitas dan proyek. Setiap negeri punya maksimal empat provinsi. Angka populasi provinsi dialokasikan dari total negara, bukan simulasi individu. Proyek berbiaya 30 koin per penggantian dan berdampak pada tingkat kerajaan.
+
+**M** membuka pilihan mode.
+
+- Pengamat membiarkan negeri berjalan otomatis. Favor dan pengaturan riset tetap tersedia.
+- Penguasa menentukan prioritas pembangunan dan kebijakan fiskal melalui profil. Diplomasi serta ekspansi tetap berjalan otomatis.
+- Pencipta bisa memicu gempa, menambah 50 warga, memerdekakan provinsi atau mendirikan negeri di lahan bebas. Gunakan empat kerajaan awal untuk menyisakan dua slot. Negeri bentukan baru di lahan kosong mulai dari Zaman Batu. Provinsi merdeka mewarisi teknologi negara asal.
+
+Saat konflik aktif, loyalitas provinsi nonibu kota yang turun sampai 15 dapat memicu pemberontakan. Pemisahan memerlukan minimal 12 warga dan slot kosong. Bila gagal, kerusuhan mengurangi stok pangan. Dua belas tahun kas kosong dan stabilitas paling tinggi 25 dapat menyebabkan negeri menjadi vasal negara lebih kuat. Vasal membayar upeti dan berhenti berekspansi sampai stabilitas mencapai 75 dan kas 70. Keruntuhan tidak menghapus negeri dari peta.
+
+Pada jalur perdagangan aktif, warga dapat meninggalkan negeri yang mengalami krisis untuk menuju mitra yang aman. Komposisi kelompok disimpan sebagai proporsi nasional. Asimilasi berkala dan perpindahan penduduk memengaruhi kontribusi riset budaya. Ini model agregat sederhana.
+
+## The Living Atlas
 
 ### Dua pohon teknologi
 
-Buka **Kerajaan → nama negeri → Pohon teknologi**. Pilih tab **Kerajaan** atau **Bangsa / etnis**. Ketuk simpul untuk membaca efek dan prasyarat. Prioritas mengarahkan urutan riset. Pilihan otomatis mengikuti kebutuhan masyarakat atau karakter kerajaan. Setiap era memerlukan dua simpul era sebelumnya pada pohon yang sama. Keempat cabang memiliki enam tingkat dari Perunggu sampai Industrial. Prasejarah adalah dasar.
+Buka **Kerajaan → nama negeri → Pohon teknologi**. Pilih tab **Kerajaan** atau **Bangsa / etnis**. Ketuk simpul untuk membaca efek dan prasyarat. Prioritas mengarahkan urutan riset. Pilihan otomatis mengikuti kebutuhan masyarakat atau karakter kerajaan. Setiap era memerlukan dua simpul era sebelumnya pada pohon yang sama. Keempat cabang memiliki enam tingkat dari Perunggu sampai Industrial. Zaman Batu adalah dasar.
 
 | Lingkup | Cabang | Manfaat per tingkat |
 |---|---|---|
@@ -49,7 +69,7 @@ Buka **Kerajaan → nama negeri → Pohon teknologi**. Pilih tab **Kerajaan** at
 
 Bangsa diwakili oleh budaya dominan yang dipelajari dan dapat berubah. Semua kelompok memakai aturan yang sama. Satu budaya memiliki satu pohon bersama, termasuk prioritasnya. Populasi gabungan dan perdagangan lintas budaya mempercepat kemajuan. Bila tidak ada negeri yang memakai budaya itu, pengetahuannya tersimpan dan risetnya berhenti. Kerajaan yang berganti budaya mendapat akses ke pengetahuan budaya baru dan tetap memiliki semua prasarana serta administrasinya. Perdagangan dengan negeri lebih maju menambah 15% pada faktor laju riset negara.
 
-Era kerajaan dihitung dari rata-rata kemajuan dua cabangnya. Batas era pada menu Dunia mengikat kedua pohon tanpa mencabut hasil riset lama. Contoh simulasi terpisah dari tabel pengujian, dengan Theo1, Kepulauan, lima kerajaan, batas Abad Pertengahan dan tanpa intervensi. Tahun 300, Solenne dan Orvak sama-sama menggunakan budaya Elari. Solenne masih di era Besi, sementara Orvak sudah memasuki Klasik.
+Era kerajaan dihitung dari rata-rata kemajuan dua cabangnya. Batas era pada menu Dunia mengikat kedua pohon tanpa mencabut hasil riset lama.
 
 ### Peta dan arsip
 
@@ -68,7 +88,7 @@ Pilih Kerajaan → nama kerajaan → Wangsa untuk melihat garis takhta. Pilih sa
 
 - Pengayom menambah satu poin stabilitas per tahun, Pemikir menambah laju riset 20%, Penakluk meningkatkan peluang ekspansi 25%, Diplomat menambah kepercayaan saat perdagangan.
 - Pernikahan politik dengan anggota wangsa mitra menambah 12 kepercayaan. Silsilah berfokus pada satu pewaris utama. Suksesi yang diperebutkan mengurangi stabilitas dan bisa mengakhiri wangsa. Matikan Perebutan takhta untuk mempertahankan wangsa melalui pewaris atau kerabat.
-- Setiap akumulasi 400 pangan impor dari satu mitra dapat mengubah kepercayaan agama lalu budaya negeri pembeli. Warna atap lokal mengikuti budaya. Sistem ini mewakili identitas dominan, belum memodelkan kelompok minoritas.
+- Setiap akumulasi 400 pangan impor dari satu mitra dapat mengubah kepercayaan agama lalu budaya negeri pembeli. Warna atap lokal mengikuti budaya. Lihat komposisi kelompok di panel Provinsi.
 - Untuk melihat permukiman, pilih Kota & ekonomi lalu ketuk namanya. Setiap tambahan 22 penduduk lokal membuka satu tempat bangunan, dari satu hingga 32, tergantung daratan yang tersedia. Saat kota baru berdiri, pembagian penduduk bisa mengecilkan ibu kota. Pasar, lumbung, balai, kincir, menara dan bengkel adalah visual. Bengkel baru tampak mulai era Besi jika kotanya cukup besar.
 - landscape.js menangani tekstur pesisir dan relief, towns.js menggambar kota saat zoom dekat, dynasty.js mengatur silsilah dan pengaruh budaya.
 
@@ -90,28 +110,28 @@ Dua tangkapan game dengan zoom yang sama. Angka di atas kota menunjukkan pendudu
 
 ## Save dan PWA
 
-Save lokal V0.1, V0.2 dan V0.3 yang dibuka disalin ke slot V0.4. Untuk pindah domain, ekspor JSON dari game lama dan impor melalui Koleksi Dunia. Tahun, kronik, wilayah dan populasi dipertahankan. Ekonomi dan hubungan lama V0.2 dipertahankan. Pengujian migrasi menggunakan dunia V0.1, V0.2 dan V0.3 tahun 300 yang dilanjutkan sampai tahun 301.
+Save lokal V0.1 hingga V0.4 yang dibuka disalin ke slot V0.5. Untuk pindah domain, ekspor JSON dari game lama dan impor melalui Koleksi Dunia. Tahun, kronik, wilayah dan populasi dipertahankan. Ekonomi dan hubungan lama V0.2 dipertahankan. Pengujian migrasi menggunakan dunia V0.1 hingga V0.4 tahun 300 yang dilanjutkan sampai tahun 301.
 
 
-Saat migrasi, tingkat teknologi lama menjadi nilai awal kedua cabang kerajaan. Pengetahuan budaya dimulai dari nol. Atlas mulai merekam pada tahun migrasi.
+V0.4 mempertahankan arsip dan kedua pohon tanpa mengarang tanggal penemuan lama. Untuk V0.1 hingga V0.3, tingkat teknologi lama menjadi nilai awal kedua cabang kerajaan. Pengetahuan budaya dimulai dari nol. Atlas mulai merekam pada tahun migrasi.
 
-Save versi 4 memakai localStorage per browser dan domain. Simpan otomatis saat mulai, setiap 25 tahun, saat tab disembunyikan dan saat kembali ke menu. Muat Dunia Terakhir memilih slot yang paling baru dibuat. Pilih slot lain lewat Koleksi Dunia. Impor JSON membuat slot baru. Gunakan satu tab untuk tiap dunia. Jika penyimpanan penuh, ekspor dari menu Dunia. Cadangkan sebelum membersihkan data browser, pindah domain, atau mengganti versi. Tidak ada sinkronisasi cloud.
+Save versi 5 memakai localStorage per browser dan domain. Simpan otomatis saat mulai, setiap 25 tahun, saat tab disembunyikan dan saat kembali ke menu. Muat Dunia Terakhir memilih slot yang paling baru dibuat. Pilih slot lain lewat Koleksi Dunia. Impor JSON membuat slot baru. Gunakan satu tab untuk tiap dunia. Jika penyimpanan penuh, ekspor dari menu Dunia. Cadangkan sebelum membersihkan data browser, pindah domain, atau mengganti versi. Tidak ada sinkronisasi cloud.
 
 Build produksi membuat sw.js yang menyimpan halaman, ikon dan aset build. Setelah kunjungan online pertama, buka ulang dari root tanpa parameter untuk bermain offline. Tutup semua tab game dan buka kembali saat online untuk mengaktifkan pembaruan yang sudah diunduh. Pergantian cache tidak menghapus localStorage. Versi save asing ditolak.
 
 ## Pengujian
 
-Delapan belas tes Node mencakup lima dunia 300 tahun, dua uji 1.000 tahun, reproduksi seed, kesinambungan setelah serialisasi tahun 147, batas teknologi, Favor, validasi dan pemeriksaan populasi. Hasil 300 tahun dengan batas Perunggu, hukum mati untuk Theo0 dan aktif untuk lainnya
+23 tes Node mencakup lima dunia 300 tahun, dua uji 1.000 tahun, reproduksi seed, kesinambungan setelah serialisasi tahun 147, batas teknologi, Favor, validasi dan pemeriksaan populasi. Hasil 300 tahun dengan batas Perunggu, hukum mati untuk Theo0 dan aktif untuk lainnya
 
 | Seed | Peta | Negeri | Jiwa | Catatan | Perebutan berhasil |
 |---|---|---:|---:|---:|---:|
-| Theo0 | Pangaea | 4 | 4498 | 282 | 0 |
-| Theo1 | Kepulauan | 5 | 4923 | 431 | 7 |
-| Theo2 | Dua Benua | 6 | 7393 | 481 | 4 |
-| Theo3 | Sungai Besar | 4 | 4685 | 252 | 0 |
-| Theo4 | Acak | 5 | 5919 | 342 | 0 |
+| Theo0 | Pangaea | 4 | 3944 | 292 | 0 |
+| Theo1 | Kepulauan | 5 | 5672 | 492 | 8 |
+| Theo2 | Dua Benua | 6 | 7172 | 564 | 1 |
+| Theo3 | Sungai Besar | 4 | 5180 | 281 | 0 |
+| Theo4 | Acak | 5 | 6356 | 371 | 0 |
 
-Theo1 menghasilkan 18 permukiman, 12.580 pangan diperdagangkan dan 28 pembentukan aliansi termasuk perjanjian ulang. Tes tambahan memeriksa neraca kas tahunan, jumlah penduduk kota, konservasi transaksi, masa aliansi serta migrasi.
+Theo1 menghasilkan 18 permukiman, 19.140 pangan diperdagangkan dan 34 pembentukan aliansi termasuk perjanjian ulang. Tes tambahan memeriksa neraca kas tahunan, jumlah penduduk kota, konservasi transaksi, masa aliansi serta migrasi.
 
 Chromium headless dengan server statis lokal, desktop 1260×780 dan emulasi sentuh 390×844 serta 844×390. Alur meliputi pembuatan, 20×, tombol zoom dan pusatkan, Favor, Kronik, simpan, muat dan reload offline. Belum diuji pada perangkat fisik, instalasi Android, pinch dua jari, transfer berkas JSON melalui dialog browser, Safari, atau Vercel langsung. Hasil seed sampel tidak menjamin keseimbangan semua dunia.
 
@@ -122,6 +142,6 @@ generator.js menangani peta 96×96 dan angka acak deterministik. simulation.js m
 - **0.2 Living Kingdoms** — tersedia. kingdoms.js menangani perdagangan, kota dan diplomasi. routes.js menggambar jaringan pada peta.
 - **0.3 Age of Dynasties** — tersedia. Keluarga, pewaris, budaya, kepercayaan, biografi.
 - **0.4 The Living Atlas** — tersedia. Dua pohon teknologi, editor, replay, ensiklopedia, lapisan tambahan.
-- **0.5 Player & Creator** — Ruler, Creator, skenario dan penyempurnaan mobile.
+- **0.5 Player & Creator** — tersedia. Provinsi, lambang, pilihan era, daftar penemuan, Ruler, Creator, skenario dan penyempurnaan mobile.
 
-V0.4 memakai bahasa Indonesia, ukuran tetap dan mode pengamat dengan Favor. Tokoh warga bersifat visual. Migrasi, pilihan iklim, pelabuhan, dan kapal belum disertakan.
+V0.5 memakai bahasa Indonesia dan ukuran tetap. Tokoh warga bersifat visual. Pilihan iklim, pelabuhan dan kapal belum disertakan.

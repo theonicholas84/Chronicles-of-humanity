@@ -1,3 +1,4 @@
+import { modernize, validateRealms } from "./realms.js";
 import { initialize, validateAtlas } from "./technology.js";
 import { found, validateCourt } from "./dynasty.js";
 import { upgrade } from "./kingdoms.js";
@@ -6,7 +7,7 @@ export function decode(raw) {
     int = (x, m) => Number.isInteger(x) && x >= 0 && x <= m,
     str = (s) => typeof s === "string" && s.length <= 240;
   if (
-    ![1, 2, 3, 4].includes(w.v) ||
+    ![1, 2, 3, 4, 5].includes(w.v) ||
     !str(w.seed) ||
     !str(w.name) ||
     !int(w.year, 1e8) ||
@@ -65,6 +66,8 @@ export function decode(raw) {
   validateCourt(w, int, str);
   if (w.v === 3) return initialize(w);
   validateAtlas(w, int);
+  if (w.v === 4) return modernize(w);
+  validateRealms(w, int);
   return w;
 }
 export function save(w, key) {
@@ -81,7 +84,7 @@ export function library() {
       try {
         const raw = localStorage.getItem(key);
         return {
-          key: JSON.parse(raw).v < 4 ? undefined : key,
+          key: JSON.parse(raw).v < 5 ? undefined : key,
           w: decode(raw),
         };
       } catch {

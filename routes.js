@@ -10,6 +10,7 @@ export const layers = [
   "Kas kerajaan",
   "Teknologi kerajaan",
   "Pengetahuan bangsa",
+  "Provinsi",
 ];
 export function routes(c, w, cam, t, layer) {
   const s = cam.s,

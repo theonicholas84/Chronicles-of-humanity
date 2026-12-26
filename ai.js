@@ -14,6 +14,7 @@ export function survey(w, k) {
     capacity: Math.round(
       base *
         (1 +
+          k.cities.filter((c) => c.works === 1).length * 0.04 +
           (k.cities.length - 1) * 0.035 +
           Math.floor(w.peoples[k.culture].points[0]) * 0.04 +
           (k.trait === 0 ? 0.13 : 0)),

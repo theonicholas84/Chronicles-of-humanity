@@ -158,7 +158,7 @@ export function settle(w, k, area) {
     }
   if (pos < 0) return;
   let name = ["", "Teluk ", "Bukit ", "Sari "][n] + k.name;
-  k.cities.push({ pos, name, year: w.year });
+  k.cities.push({ pos, name, year: w.year, works: 0, loyalty: 80 });
   k.cash -= 55;
   k.cost += 55;
   k.food -= 80;

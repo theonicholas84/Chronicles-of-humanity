@@ -73,7 +73,19 @@ export function towns(c, w, cam, t, labels) {
           let type = (i + city.pos) % 5,
             wall = advanced ? "#e1d2af" : "#eec892";
           box("#213f3566", x - 4, y - 1, 11, 5);
-          if (i === 0 && p >= 140) {
+          if (k.tech < 1) {
+            box("#734a2a", x - 4, y - 2, 9, 4);
+            for (let j = 0; j < 6; j++)
+              box(
+                j % 2 ? "#ae743e" : "#e1b766",
+                x - j,
+                y - 7 + j,
+                1 + 2 * j,
+                1,
+              );
+            box("#392b28", x - 1, y - 2, 3, 4);
+            if (i === 0) box("#ff8b35", x + 4, y + 2, 2, 2);
+          } else if (i === 0 && p >= 140) {
             let h = p >= 450 ? 12 : 8;
             box("#473a38", x - 6, y - h, 13, h + 2);
             box("#dfd4ac", x - 5, y - h, 11, h + 1);

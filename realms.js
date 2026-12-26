@@ -1,0 +1,296 @@
+import { cityPop, distance } from "./kingdoms.js";
+import { log } from "./history.js";
+import { generate, yields, near, eras } from "./generator.js";
+import { record } from "./technology.js";
+export const policies = ["Seimbang", "Lumbung desa", "Akademi", "Pajak ringan"];
+export const titles = ["Pusat", "Lumbung", "Niaga", "Perguruan"];
+export function dates(t, initial = -1) {
+  t.dates = t.points.map((x) =>
+    Array.from({ length: 6 }, (_, i) => (x >= i + 1 ? initial : null)),
+  );
+}
+function defaults(w, k) {
+  k.regent = -1;
+  k.fall = 0;
+  k.lost = 0;
+  k.inherited = Math.floor(k.tech);
+  k.sign = k.id;
+  k.policy = 0;
+  k.groups = w.ks.map((_, i) => +(i === k.culture));
+  for (let c of k.cities) Object.assign(c, { works: 0, loyalty: 80 });
+  dates(k.stateTech);
+}
+export function modernize(w) {
+  w.v = 5;
+  w.mode = "observer";
+  w.ruler = -1;
+  w.begin = null;
+  for (let k of w.ks) defaults(w, k);
+  for (let t of w.peoples) dates(t);
+  for (let f of w.frames)
+    f.seats = f.data.map((d, i) =>
+      w.ks[i].cities.slice(0, d[6]).map((c) => [c.name, c.pos]),
+    );
+  return w;
+}
+export function startEra(w, n) {
+  if (!Number.isInteger(n) || n < 0 || n > 6 || w.year !== 0)
+    throw Error("Era awal tidak valid");
+  if (w.events[0]?.[2].startsWith("Awal dunia ·")) w.events.shift();
+  w.begin = n;
+  w.cap = Math.max(w.cap, n);
+  for (let k of w.ks) k.tech = k.inherited = n;
+  for (let t of [...w.peoples, ...w.ks.map((k) => k.stateTech)]) {
+    t.points = [n, n];
+    dates(t, 0);
+  }
+  w.frames = [];
+  record(w);
+  log(w, null, "Awal dunia · " + eras[n]);
+  return w;
+}
+export function provinceIndex(k, pos) {
+  let best = Infinity,
+    index = 0;
+  k.cities.forEach((c, i) => {
+    let d = distance(pos, c.pos);
+    if (d < best) {
+      best = d;
+      index = i;
+    }
+  });
+  return index;
+}
+export function provinces(w, k) {
+  let data = k.cities.map((c, i) => ({
+    city: c,
+    pop: cityPop(k, i),
+    land: [],
+    yield: 0,
+  }));
+  w.owner.forEach((id, pos) => {
+    if (id === k.id) {
+      let p = data[provinceIndex(k, pos)];
+      p.land.push(pos);
+      p.yield += yields[w.land[pos]];
+    }
+  });
+  return data;
+}
+export function build(w, k, i, type) {
+  let c = k.cities[i];
+  if (!c || k.cash < 30 || type === c.works || type < 1 || type > 3)
+    return false;
+  c.works = type;
+  k.cash -= 30;
+  k.cost += 30;
+  log(w, k, c.name + " membangun " + titles[type] + " · 30 koin");
+  return true;
+}
+export function establish(w, pos, parent = null, index = -1) {
+  let id = w.ks.length;
+  if (
+    id >= 6 ||
+    !Number.isInteger(pos) ||
+    !(w.land[pos] > 1) ||
+    (!parent &&
+      (w.owner[pos] !== -1 ||
+        near(pos).filter((j) => w.land[j] > 1 && w.owner[j] === -1).length < 2))
+  )
+    return false;
+  let district = parent && provinces(w, parent)[index];
+  if (
+    parent &&
+    (!district || index === 0 || district.city.pos !== pos || district.pop < 12)
+  )
+    return false;
+  let k = generate(w.seed + "-" + w.year + "-" + pos, 0, 6).ks[id];
+  k.name = parent ? district.city.name : ["Avara", "Tirun"][id - 4];
+  k.pos = pos;
+  k.since = w.year;
+  k.line[0].start = w.year;
+  k.line[0].born = w.year - k.age;
+  k.cities = [
+    {
+      pos,
+      name: k.name,
+      year: w.year,
+      loyalty: 80,
+      works: district?.city.works || 0,
+    },
+  ];
+  k.influence = Array(id + 1).fill(0);
+  let folk = { points: [0, 0], focus: -1 };
+  dates(folk);
+  for (let a of w.ks) {
+    a.influence.push(0);
+    a.groups.push(0);
+    w.links.push({
+      a: a.id,
+      b: id,
+      trust: a === parent ? -35 : 10,
+      pact: 0,
+      peace: a === parent ? w.year + 10 : 0,
+      volume: 0,
+      last: -1,
+      flow: 0,
+    });
+  }
+  w.ks.push(k);
+  w.peoples.push(folk);
+  defaults(w, k);
+  if (parent) {
+    k.pop = district.pop;
+    parent.pop -= k.pop;
+    for (let key of ["cash", "food"]) {
+      k[key] = Math.floor(parent[key] / parent.cities.length);
+      parent[key] -= k[key];
+    }
+    parent.lost++;
+    parent.cities.splice(index, 1);
+    k.culture = parent.culture;
+    k.faith = parent.faith;
+    k.groups = parent.groups.slice();
+    k.stateTech = structuredClone(parent.stateTech);
+    k.tech = parent.tech;
+    k.inherited = Math.floor(parent.tech);
+    dates(k.stateTech, -2);
+    for (let i of district.land) w.owner[i] = id;
+    log(w, parent, k.name + " memisahkan diri");
+    w.events[0].push(id);
+  } else {
+    for (let j of [pos, ...near(pos)])
+      if (w.owner[j] === -1 && w.land[j] > 1) w.owner[j] = id;
+    log(w, k, "berdiri atas kehendak Pencipta");
+  }
+  return true;
+}
+export function govern(w) {
+  for (let k of w.ks.slice()) {
+    // A prolonged loss of authority makes the realm a tributary until recovery.
+    if (k.stability <= 25 && k.cash === 0) k.fall++;
+    else k.fall = 0;
+    if (k.fall >= 12 && k.regent < 0 && w.war) {
+      let protector = w.ks
+        .filter(
+          (x) =>
+            x.id !== k.id &&
+            x.regent === -1 &&
+            x.stability > 60 &&
+            x.pop > k.pop,
+        )
+        .sort((a, b) => distance(a.pos, k.pos) - distance(b.pos, k.pos))[0];
+      if (protector) {
+        for (let v of w.ks) if (v.regent === k.id) v.regent = protector.id;
+        k.regent = protector.id;
+        k.fall = 0;
+        log(w, k, "pemerintahan runtuh · menjadi vasal " + protector.name);
+      }
+    }
+    if (k.regent >= 0) {
+      if (k.stability >= 75 && k.cash >= 70) {
+        log(w, k, "kembali berdaulat");
+        k.regent = -1;
+      } else {
+        let tribute = Math.min(k.cash, Math.ceil(k.tax * 0.2));
+        k.cash -= tribute;
+        k.cost += tribute;
+        let protector = w.ks[k.regent];
+        protector.cash += tribute;
+        protector.tax += tribute;
+        k.stability = Math.min(100, k.stability + 5);
+      }
+    }
+    let ruling = w.mode === "ruler" && w.ruler === k.id;
+    for (let [i, c] of k.cities.entries()) {
+      c.loyalty = Math.max(
+        0,
+        Math.min(100, c.loyalty + (k.crisis ? -8 : k.stability < 45 ? -4 : 2)),
+      );
+      if (!ruling && !c.works && k.cash > 130 && w.year % 10 === 0)
+        build(w, k, i, 1 + ((i + k.trait) % 3));
+      if (i && c.loyalty <= 15 && w.war) {
+        log(w, k, "pemberontakan di " + c.name);
+        if (!establish(w, c.pos, k, i)) {
+          c.loyalty = 55;
+          k.food = Math.floor(k.food * 0.8);
+        }
+        break;
+      }
+    }
+    if (w.year % 5 === 0)
+      k.groups = k.groups.map(
+        (v, i) => v * 0.95 + (k.culture === i ? 0.05 : 0),
+      );
+  }
+  for (let l of w.links) {
+    if (!l.flow) continue;
+    let a = w.ks[l.a],
+      b = w.ks[l.b];
+    if (!a.crisis && !b.crisis) continue;
+    if (b.crisis) [a, b] = [b, a];
+    if (b.crisis || a.pop < 60) continue;
+    let n = Math.ceil(a.pop * 0.015);
+    a.pop -= n;
+    b.pop += n;
+    b.groups = b.groups.map(
+      (v, i) => (v * (b.pop - n) + n * a.groups[i]) / b.pop,
+    );
+    log(w, a, n + " jiwa bermigrasi ke " + b.name);
+    w.events[0].push(b.id);
+  }
+}
+export function validateRealms(w, int) {
+  if (
+    !["observer", "creator", "ruler"].includes(w.mode) ||
+    !(w.mode === "ruler" ? int(w.ruler, w.ks.length - 1) : w.ruler === -1) ||
+    !(w.begin === null || int(w.begin, 6))
+  )
+    throw Error("Mode tidak valid");
+  for (let k of w.ks)
+    if (
+      !(
+        k.regent === -1 ||
+        (int(k.regent, w.ks.length - 1) && k.regent !== k.id)
+      ) ||
+      !int(k.fall, 1e8) ||
+      !int(k.lost, 1e8) ||
+      !int(k.inherited, 6) ||
+      !int(k.sign, 5) ||
+      !int(k.policy, 3) ||
+      !Array.isArray(k.groups) ||
+      k.groups.length !== w.ks.length ||
+      !k.groups.every((x) => Number.isFinite(x) && x >= 0 && x < 1.001) ||
+      Math.abs(k.groups.reduce((a, b) => a + b, 0) - 1) > 0.0001 ||
+      !k.cities.every((c) => int(c.works, 3) && int(c.loyalty, 100))
+    )
+      throw Error("Provinsi tidak valid");
+  for (let t of [...w.peoples, ...w.ks.map((k) => k.stateTech)])
+    if (
+      !Array.isArray(t.dates) ||
+      t.dates.length !== 2 ||
+      !t.dates.every(
+        (row, i) =>
+          Array.isArray(row) &&
+          row.length === 6 &&
+          row.every((y, j) =>
+            j < Math.floor(t.points[i])
+              ? y === -1 || y === -2 || int(y, w.year)
+              : y === null,
+          ),
+      )
+    )
+      throw Error("Tanggal riset tidak valid");
+  for (let f of w.frames)
+    if (
+      !Array.isArray(f.seats) ||
+      f.seats.length !== f.data.length ||
+      !f.seats.every(
+        (list, i) =>
+          Array.isArray(list) &&
+          list.length === f.data[i][6] &&
+          list.every((c) => typeof c[0] === "string" && int(c[1], 9215)),
+      )
+    )
+      throw Error("Arsip provinsi tidak valid");
+}
