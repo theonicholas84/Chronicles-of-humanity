@@ -1,3 +1,18 @@
-self.oninstall=e=>e.waitUntil(caches.open(key).then(c=>c.addAll(urls)))
-self.onactivate=e=>e.waitUntil(caches.keys().then(names=>Promise.all(names.filter(n=>n.startsWith('coh-')&&n!==key).map(n=>caches.delete(n)))).then(()=>clients.claim()))
-self.onfetch=e=>{if(e.request.method==='GET')e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)))}
+self.oninstall=e=>e.waitUntil((async()=>{
+ const cache=await caches.open(key)
+ await cache.addAll(urls.map(u=>new Request(u,{cache:"reload"})))
+ await self.skipWaiting()
+})())
+self.onactivate=e=>e.waitUntil((async()=>{
+ const old=(await caches.keys()).filter(n=>n.startsWith('coh-')&&n!==key)
+ await Promise.all(old.slice(0,-1).map(n=>caches.delete(n)))
+ await clients.claim()
+})())
+self.onfetch=e=>{
+ if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return
+ e.respondWith((async()=>{
+ const cache=await caches.open(key)
+ const path=e.request.mode==='navigate'?'/':e.request
+ return await cache.match(path)||await caches.match(e.request)||fetch(e.request)
+ })())
+}

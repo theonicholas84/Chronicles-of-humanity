@@ -1,3 +1,7 @@
+import { moon } from "./moon.js";
+import { icon } from "./ornament.js";
+import "./style.css";
+import "./edition.css";
 import { record } from "./technology.js";
 import { controls } from "./play.js";
 import { arms } from "./heraldry.js";
@@ -7,12 +11,12 @@ import { edit } from "./editor.js";
 import { crown, houses, cultures, faiths, minds } from "./dynasty.js";
 import { layers } from "./routes.js";
 import { status, cityPop, rank } from "./kingdoms.js";
-import "./style.css";
+
 import { generate, eras, maps, colors } from "./generator.js";
 import { step, favor } from "./simulation.js";
 import { total, log } from "./history.js";
 import { traits, survey } from "./ai.js";
-import { atlas, draw, dusk } from "./renderer.js";
+import { atlas, draw } from "./renderer.js";
 import { save, library, decode } from "./save.js";
 const $ = (s) => document.querySelector(s),
   ui = $("main"),
@@ -103,12 +107,12 @@ function close() {
   selected = -1;
 }
 function fit() {
-  let s = Math.min(innerWidth, innerHeight - 122) / 96;
+  let s = Math.min(innerWidth, innerHeight - 140) / 88;
   cam = { s, x: (innerWidth - 96 * s) / 2, y: (innerHeight - 96 * s) / 2 };
 }
 function resize() {
-  canvas.width = w ? innerWidth : Math.round((240 * innerWidth) / innerHeight);
-  canvas.height = w ? innerHeight : 240;
+  canvas.width = w ? innerWidth : Math.round((300 * innerWidth) / innerHeight);
+  canvas.height = w ? innerHeight : 300;
   fit();
 }
 onresize = resize;
@@ -117,12 +121,18 @@ function menu() {
   close();
   resize();
   ui.innerHTML =
-    "<section><small>◆　 PLAYER & CREATOR　 ◆</small><h1>CHRONICLES<span>OF HUMANITY</span></h1>" +
-    btn("create", "Ciptakan Dunia", "gold") +
-    btn("load", "Muat Dunia Terakhir") +
-    btn("library", "Koleksi Dunia") +
-    btn("settings", "Pengaturan") +
-    "<small>V 0.5</small></section>";
+    '<section class="citadel"><div class="folio"><small>✦　EDISI ATLAS　 /　 V0.5.1</small><h1>Chronicles<span>of Humanity</span></h1><div class="rule">◆</div>' +
+    [
+      ["create", "Ciptakan dunia"],
+      ["load", "Lanjutkan dunia"],
+      ["library", "Koleksi dunia"],
+      ["settings", "Pengaturan"],
+    ]
+      .map(([id, name]) =>
+        btn(id, icon(id) + name, id === "create" ? "gold" : ""),
+      )
+      .join("") +
+    "</div></section>";
 }
 let preview;
 function create() {
@@ -230,29 +240,60 @@ function play(o, id = "coh-" + Date.now()) {
     '</header><div class="zoom">' +
     btn("plus", "+") +
     btn("minus", "−") +
-    btn("modes", "M", "", "Mode bermain") +
-    btn("registry", "T", "", "Penemuan dunia") +
-    btn("fit", "⊙", "", "Pusatkan") +
-    "</div><nav>" +
-    btn("layer", "Peta") +
-    btn("world", "Dunia") +
-    btn("realms", "Kerajaan") +
-    btn("history", "Kronik") +
-    btn("gift", "Favor") +
+    btn("fit", icon("fit"), "", "Pusatkan peta") +
+    '</div><div class="banners"></div><nav>' +
+    [
+      ["layer", "Peta"],
+      ["world", "Dunia"],
+      ["realms", "Kerajaan"],
+      ["registry", "Teknologi"],
+      ["history", "Kronik"],
+      ["gift", "Favor"],
+      ["modes", "Mode"],
+    ]
+      .map(([a, label]) => btn(a, icon(a) + label))
+      .join("") +
     "</nav>";
   hud();
   store();
 }
 function hud() {
   $("header div").innerHTML =
-    "<b>Tahun " +
+    "<b>" +
+    esc(w.name.slice(0, 16)) +
+    " · Tahun " +
     w.year +
-    (w.mode === "ruler" ? " · Raja" : w.mode === "creator" ? " · Kreasi" : "") +
-    "</b><br>" +
-    w.ks.length +
-    " negeri · " +
+    "</b><span>" +
     total(w).toLocaleString("id") +
-    " jiwa";
+    " jiwa　·　" +
+    (w.mode === "ruler"
+      ? "Penguasa"
+      : w.mode === "creator"
+        ? "Pencipta"
+        : "Pengamat") +
+    "</span>";
+  let flags = $(".banners");
+  if (flags.childElementCount !== w.ks.length)
+    flags.innerHTML = w.ks
+      .map((k) =>
+        btn(
+          "k" + k.id,
+          arms(k) + "<span>" + esc(k.name) + "<small></small></span>",
+          "",
+          esc(k.name),
+        ),
+      )
+      .join("");
+  w.ks.forEach((k, i) => {
+    let el = flags.children[i];
+    if (el.dataset.sign !== String(k.sign)) {
+      el.querySelector("img").outerHTML = arms(k);
+      el.dataset.sign = k.sign;
+    }
+    el.querySelector("small").textContent =
+      k.pop + " · " + eras[Math.floor(k.tech)];
+    el.classList.toggle("fav", w.favor === i);
+  });
   document
     .querySelectorAll("header button")
     .forEach((b) => b.classList.toggle("on", b.dataset.a === "s" + speed));
@@ -666,6 +707,7 @@ const actions = {
   bless() {
     favor(w, w.favor === selected ? -1 : selected);
     close();
+    hud();
     notice(w.events[0][2]);
     store();
   },
@@ -882,7 +924,7 @@ function frame(t) {
   if (t - paint > (quiet ? 120 : w ? 30 : 65)) {
     paint = t;
     if (w) draw(c, w, tile, cam, quiet ? 0 : t, labels, layer);
-    else dusk(c, quiet ? 0 : t);
+    else moon(c, quiet ? 0 : t);
   }
   requestAnimationFrame(frame);
 }
@@ -896,5 +938,16 @@ menu();
 requestAnimationFrame(frame);
 if (import.meta.env.PROD && "serviceWorker" in navigator)
   navigator.serviceWorker
-    .register("/sw.js")
+    .register("/sw.js", { updateViaCache: "none" })
+    .then((reg) => {
+      if (!navigator.serviceWorker.controller) return;
+      reg.update().catch(() => {});
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (!w && panel.hidden && !sessionStorage.getItem("coh-refresh")) {
+          sessionStorage.setItem("coh-refresh", "1");
+          location.reload();
+        } else if (w)
+          notice("Pembaruan tersedia. Simpan lalu buka ulang game.");
+      });
+    })
     .catch(() => notice("Mode offline tidak tersedia"));

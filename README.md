@@ -1,4 +1,4 @@
-# Chronicles of Humanity · v0.5 Player & Creator
+# Chronicles of Humanity · v0.5.1 Edisi Atlas
 
 Sandbox pengamatan sejarah dengan Canvas 2D dan JavaScript ES Modules. Aset peta dan panorama digambar secara prosedural. Tidak ada CDN atau akun.
 
@@ -21,7 +21,7 @@ npx vite preview
 
 ## GitHub dan Vercel
 
-1. Buat repositori GitHub. Unggah isi folder hasil ekstraksi sehingga package.json berada di root. Abaikan node_modules dan dist. Sertakan public, worker.txt, vite.config.js dan lockfile.
+1. Buat repositori GitHub. Unggah isi folder hasil ekstraksi sehingga package.json berada di root. Abaikan node_modules dan dist. Sertakan vercel.json, public, worker.txt, vite.config.js dan lockfile.
 2. Di Vercel, pilih Add New Project, impor repositori dan pilih preset Vite. Gunakan root proyek, perintah build `npm run build`, output `dist` dan Node 24. Tidak perlu variabel lingkungan.
 3. Deploy ke root domain HTTPS. Buka URL di Chrome Android saat online, tunggu halaman selesai dimuat, lalu pilih Instal aplikasi atau Tambahkan ke layar utama dari menu browser.
 
@@ -38,13 +38,13 @@ npx vite preview
 
 **Era awal** berlaku sama bagi seluruh bangsa dan kerajaan. Bawaan Zaman Batu. Pilih Perunggu, Besi, Klasik, Abad Pertengahan, Renaissance atau Industrial untuk memulai dengan teknologi sebelumnya. Tahun tetap 0. Batas era otomatis disesuaikan bila lebih rendah dari era awal. Preset Pulau damai, Zaman beku dan Dua benua klasik mengubah peta, jumlah, era, konflik dan perdagangan.
 
-**T** membuka daftar penemuan lintas dunia. Buka tiap baris untuk melihat seluruh pemilik. Tanggal penemuan disimpan terpisah dari kronik. Teknologi yang sudah tersedia saat mulai, diwarisi lewat pemisahan atau berasal dari versi lama memiliki label tersendiri. Empat fondasi Zaman Batu terpisah dari 24 teknologi riset. Geser pohon mendatar atau gunakan roda mouse. Warna hijau menandai pengetahuan yang dikuasai. Garis penghubung menunjukkan dua prasyarat antarera.
+**Teknologi** membuka daftar penemuan lintas dunia. Buka tiap baris untuk melihat seluruh pemilik. Tanggal penemuan disimpan terpisah dari kronik. Teknologi yang sudah tersedia saat mulai, diwarisi lewat pemisahan atau berasal dari versi lama memiliki label tersendiri. Empat fondasi Zaman Batu terpisah dari 24 teknologi riset. Geser pohon mendatar atau gunakan roda mouse. Warna hijau menandai pengetahuan yang dikuasai. Garis penghubung menunjukkan dua prasyarat antarera.
 
 **Lambang kerajaan** bisa diubah melalui profil. Pilih satu dari enam motif perisai asli. Warna mengikuti kerajaan. Replay memakai lambang saat ini.
 
 **Peta → Provinsi** membagi wilayah menjadi daerah administratif menurut pusat permukiman terdekat. Ketuk wilayah untuk melihat luas, hasil pangan dasar, populasi, loyalitas dan proyek. Setiap negeri punya maksimal empat provinsi. Angka populasi provinsi dialokasikan dari total negara, bukan simulasi individu. Proyek berbiaya 30 koin per penggantian dan berdampak pada tingkat kerajaan.
 
-**M** membuka pilihan mode.
+**Mode** membuka pilihan mode.
 
 - Pengamat membiarkan negeri berjalan otomatis. Favor dan pengaturan riset tetap tersedia.
 - Penguasa menentukan prioritas pembangunan dan kebijakan fiskal melalui profil. Diplomasi serta ekspansi tetap berjalan otomatis.
@@ -145,3 +145,14 @@ generator.js menangani peta 96×96 dan angka acak deterministik. simulation.js m
 - **0.5 Player & Creator** — tersedia. Provinsi, lambang, pilihan era, daftar penemuan, Ruler, Creator, skenario dan penyempurnaan mobile.
 
 V0.5 memakai bahasa Indonesia dan ukuran tetap. Tokoh warga bersifat visual. Pilihan iklim, pelabuhan dan kapal belum disertakan.
+
+## Edisi Atlas 0.5.1
+
+![Menu](docs/menu.png)
+![Peta](docs/map.png)
+
+Lambang di tepi layar membuka profil negeri. Teknologi dan Mode kini langsung tersedia di navigasi bawah. Format save tetap versi 5. Lihat docs/mobile.png untuk tampilan ponsel.
+
+Perbarui seluruh isi proyek di cabang produksi, termasuk vercel.json dan worker.txt. Sesudah deployment berhasil, buka URL produksi saat online. Simpan permainan lalu tutup semua tab game dan buka ulang bila tulisan EDISI ATLAS / V0.5.1 belum muncul. Jangan hapus data situs. Ekspor JSON sebelum pindah domain karena penyimpanan lokal mengikuti domain.
+
+Paket ini diuji di server statis lokal menggunakan Chromium, termasuk pergantian service worker dari 0.5 ke 0.5.1 dan pemuatan save lama saat offline.
