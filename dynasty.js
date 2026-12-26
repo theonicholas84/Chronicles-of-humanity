@@ -79,6 +79,8 @@ export function court(w, k) {
       .sort((a, b) => b.trust - a.trust)
       .find(
         (l) =>
+          !w.ks[l.a].end &&
+          !w.ks[l.b].end &&
           l.trust >= 20 &&
           crown(w.ks[l.a === k.id ? l.b : l.a]).house !== p.house,
       );
@@ -97,7 +99,7 @@ export function court(w, k) {
           " menikah dengan " +
           p.spouse.name +
           " dari Wangsa " +
-          houses[p.spouse.house],
+          w.names.houses[p.spouse.house],
       );
     }
   }
@@ -112,7 +114,10 @@ export function court(w, k) {
     log(
       w,
       k,
-      "lahir pewaris " + p.heir.name + " dari Wangsa " + houses[p.house],
+      "lahir pewaris " +
+        p.heir.name +
+        " dari Wangsa " +
+        w.names.houses[p.house],
     );
   }
   if (k.age < 84 && (k.age <= 49 || rand(w) >= (k.age - 49) / 140)) return;
@@ -128,15 +133,22 @@ export function court(w, k) {
         (p.house + 1 + pick(w, houses.length - 1)) % houses.length,
       )
     : p.heir || person(w, w.year - 20 - pick(w, 18), p.house);
+  if (k.government !== 0) {
+    dispute = false;
+    next = person(w, w.year - 28 - pick(w, 15), pick(w, houses.length));
+  }
   if (dispute) {
     k.stability = Math.max(15, k.stability - 30);
     log(w, k, "perebutan takhta · stabilitas turun");
   }
-  let reason = overthrown
-    ? "Wangsa baru"
-    : p.heir
-      ? "Pewaris langsung"
-      : "Kerabat samping";
+  let reason =
+    k.government !== 0
+      ? "Pilihan dewan"
+      : overthrown
+        ? "Wangsa baru"
+        : p.heir
+          ? "Pewaris langsung"
+          : "Kerabat samping";
   k.line.push({
     ...next,
     start: w.year,
@@ -161,7 +173,7 @@ export function court(w, k) {
       " · " +
       k.king +
       " dari Wangsa " +
-      houses[next.house],
+      w.names.houses[next.house],
   );
 }
 export function spread(w) {
@@ -181,8 +193,8 @@ export function spread(w) {
       dest.name +
         " mengadopsi " +
         (key === "faith"
-          ? "kepercayaan " + faiths[dest.faith]
-          : "budaya " + cultures[dest.culture]) +
+          ? "kepercayaan " + w.names.faiths[dest.faith]
+          : "budaya " + w.names.cultures[dest.culture]) +
         " melalui perdagangan",
     );
     l.trust = Math.min(100, l.trust + 5);
@@ -224,7 +236,7 @@ export function validateCourt(w, int, str) {
                 int(p.spouse.year, w.year))),
         ) &&
         crown(k).name === k.king &&
-        w.year - crown(k).born === k.age,
+        (k.end?.year ?? w.year) - crown(k).born === k.age,
     )
   )
     throw Error("Silsilah tidak valid");

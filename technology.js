@@ -1,3 +1,6 @@
+import { bonus, steps } from "./inventions.js";
+import { rand } from "./generator.js";
+import { stamp } from "./identity.js";
 import { modernize, startEra } from "./realms.js";
 import { log } from "./history.js";
 import { cultures } from "./dynasty.js";
@@ -66,19 +69,55 @@ function invest(w, t, amount, priority, offset, k, id) {
   if (!eligible(t, i, w.cap)) i = 1 - i;
   if (!eligible(t, i, w.cap)) return;
   let n = level(t, i);
-  t.points[i] = Math.min(n + 1, t.points[i] + amount);
+  if (t.retry > w.year) return;
+  let speed = 0.39 / (1 + n * 0.22);
+  let risk =
+    0.16 +
+    0.04 * n +
+    (k?.crisis ? 0.18 : 0) +
+    (k && k.stability < 55 ? 0.12 : 0) -
+    (k?.cities.some((c) => c.works === 3) ? 0.06 : 0);
+  const before = t.points[i];
+  t.points[i] = Math.min(n + 1, t.points[i] + amount * speed);
+  for (let m = 0; m < 2; m++) {
+    let threshold = n + 0.3 * (m + 1);
+    if (before < threshold && t.points[i] >= threshold) {
+      (t.marks ??= {})[i * 12 + n * 2 + m] = w.year;
+      log(
+        w,
+        k,
+        (k ? "menerapkan " : w.names.cultures[id] + " menemukan ") +
+          steps[offset + i][n * 2 + m],
+      );
+    }
+  }
+  if (level(t, i) > n && rand(w) < risk) {
+    t.points[i] = n + 0.65;
+    t.failures++;
+    t.retry = w.year + 6;
+    log(
+      w,
+      k,
+      (k ? "" : w.names.cultures[id] + " · ") +
+        "uji " +
+        paths[offset + i][n + 1] +
+        " gagal · coba lagi tahun " +
+        t.retry,
+    );
+    return;
+  }
   if (level(t, i) > n) t.dates[i][n] = w.year;
   if (level(t, i) > n)
     log(
       w,
       k,
-      (k ? "menerapkan " : cultures[id] + " menemukan ") +
+      (k ? "menerapkan " : w.names.cultures[id] + " menemukan ") +
         paths[offset + i][n + 1],
     );
 }
 export function traditions(w) {
   w.peoples.forEach((t, id) => {
-    let members = w.ks.filter((k) => k.culture === id);
+    let members = w.ks.filter((k) => !k.end && k.culture === id);
     if (!members.length) return;
     let pop = members.reduce((a, k) => a + k.pop, 0),
       contacts = w.links.filter(
@@ -92,7 +131,7 @@ export function traditions(w) {
       0.012 +
         Math.min(1600, pop) / 80000 +
         w.ks.reduce(
-          (s, k) => s + (k.culture === id ? 0 : k.groups[id] * 0.004),
+          (s, k) => s + (k.end || k.culture === id ? 0 : k.groups[id] * 0.004),
           0,
         ) +
         0.002 * contacts,
@@ -115,7 +154,7 @@ export function institutions(w, k, rate) {
   invest(
     w,
     t,
-    rate * 2 * (1 + 0.06 * level(folk, 1) + (cross ? 0.15 : 0)),
+    rate * 2 * (1 + bonus(folk, 1) / 100 + (cross ? 0.15 : 0)),
     k.trait === 3 || k.trait === 1 ? 1 : 0,
     2,
     k,
@@ -134,7 +173,16 @@ export function record(w) {
   w.frames.push({
     year: w.year,
     runs,
-    seats: w.ks.map((k) => k.cities.map((c) => [c.name, c.pos])),
+    labels: w.names ? stamp(w) : undefined,
+    seats: w.ks.map((k) =>
+      k.cities.map((c) => [
+        c.name,
+        c.pos,
+        c.province ?? c.name,
+        c.works ?? 0,
+        c.people ?? null,
+      ]),
+    ),
     data: w.ks.map((k) => [
       k.pop,
       k.food,
@@ -154,23 +202,37 @@ export function historical(w, f) {
   return {
     ...w,
     year: f.year,
+    shipments: [],
+    roofs: f.labels.roofs,
+    names: { ...w.names, cultures: f.labels.cultures },
     owner,
     favor: -1,
     ks: w.ks.slice(0, f.data.length).map((k, i) => {
       let [pop, food, cash, tech, culture, faith, n] = f.data[i];
       return {
         ...k,
+        end: pop ? null : k.end,
+        name: f.labels.realms[i][0],
+        color: f.labels.realms[i][1],
+        sign: f.labels.realms[i][2],
         pop,
         food,
         cash,
         tech,
         culture,
         faith,
-        cities: f.seats[i].map(([name, pos], j) => ({
-          ...k.cities[j],
-          name,
-          pos,
-        })),
+        cities: f.seats[i].map(
+          ([name, pos, province = name, works = 0, people], j) => ({
+            ...k.cities[j],
+            people,
+            port: -1,
+            ships: 0,
+            province,
+            works,
+            name,
+            pos,
+          }),
+        ),
       };
     }),
   };
@@ -185,13 +247,13 @@ export function validateAtlas(w, int) {
     Math.abs(t.points[0] - t.points[1]) <= 1;
   if (
     !Array.isArray(w.peoples) ||
-    w.peoples.length !== w.ks.length ||
+    w.peoples.length !== Math.min(w.ks.length, 6) ||
     !w.peoples.every(tree) ||
     !w.ks.every(
       (k) =>
         tree(k.stateTech) &&
-        k.culture < w.ks.length &&
-        k.faith < w.ks.length &&
+        k.culture < w.peoples.length &&
+        k.faith < w.peoples.length &&
         k.tech === (k.stateTech.points[0] + k.stateTech.points[1]) / 2,
     ) ||
     !Array.isArray(w.frames) ||
@@ -228,7 +290,6 @@ export function validateAtlas(w, int) {
           d.length === 7 &&
           d.every(Number.isFinite) &&
           int(d[0], 1e6) &&
-          d[0] > 0 &&
           int(d[1], 1e6) &&
           int(d[2], 1e8) &&
           d[3] >= 0 &&
@@ -236,7 +297,7 @@ export function validateAtlas(w, int) {
           int(d[4], w.ks.length - 1) &&
           int(d[5], w.ks.length - 1) &&
           d[6] > 0 &&
-          int(d[6], 4),
+          int(d[6], 8),
       );
     })
   )

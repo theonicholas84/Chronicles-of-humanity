@@ -1,3 +1,4 @@
+import { coast } from "./shore.js";
 import { crest } from "./heraldry.js";
 import { provinceIndex } from "./realms.js";
 import { towns } from "./towns.js";
@@ -24,7 +25,7 @@ export function atlas(w, political = true, layer = 0, base = w) {
   const shades = w.ks.map((k) => {
     if (layer === 4) return colors[k.culture];
     if (layer === 5) return colors[k.faith];
-    if (layer === 10 || layer < 6) return colors[k.id];
+    if (layer === 10 || layer < 6) return k.color;
     let value = [
       k.pop / 1800,
       k.cash / 2000,
@@ -102,21 +103,23 @@ export function draw(c, w, tile, cam, time, labels = true, layer = 0) {
   c.imageSmoothingEnabled = false;
   c.drawImage(tile, cam.x, cam.y, 96 * s, 96 * s);
   routes(c, w, cam, time, layer);
-  towns(c, w, cam, time, labels);
+  coast(c, w, cam, time);
+  towns(c, w, cam, time, labels, layer);
   if (s >= 14) return;
-  for (let k of w.ks) {
+  for (let k of w.ks.filter((k) => !k.end)) {
     let x = cam.x + ((k.pos % 96) + 0.5) * s,
       y = cam.y + (Math.floor(k.pos / 96) + 0.5) * s,
-      col = colors[k.id];
+      col = k.color;
     c.drawImage(crest(k), Math.round(x) - 9, Math.round(y) - 9);
     if (labels) {
       c.textAlign = "center";
       c.font = "bold 13px Georgia";
       c.lineWidth = 4;
       c.strokeStyle = "#102331";
-      c.strokeText(k.name, x, y - 11);
+      let label = layer === 10 ? k.cities[0].province : k.name;
+      c.strokeText(label, x, y - 11, 145);
       c.fillStyle = w.favor === k.id ? "#ffd370" : "#fff7dc";
-      c.fillText(k.name, x, y - 11);
+      c.fillText(label, x, y - 11, 145);
     }
   }
 }

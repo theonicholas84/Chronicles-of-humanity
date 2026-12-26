@@ -1,6 +1,68 @@
-# Chronicles of Humanity · v0.5.1 Edisi Atlas
+# Chronicles of Humanity · V0.8 Age of Discovery
+
+## Teknologi dunia
+
+Buka **Teknologi** di navigasi bawah. Pilih **Seluruh dunia** untuk membandingkan sejarah penemuan, atau pilih sebuah negara untuk melihat progres pemerintah dan bangsa dominannya. Cari nama teknologi, pilih era atau geser pohon. Ketuk simpul untuk melihat efek, pemilik, tanggal, prasyarat dan teknologi lanjutan. Lihat juga [tampilan HP](docs/tree-mobile.png).
+
+![Pohon teknologi](docs/world-tree.png)
+
+Terdapat 72 penemuan dalam enam era setelah Zaman Batu. Empat cabang masing-masing berisi 18 simpul. Hijau berarti dikuasai, biru berarti dapat diteliti oleh negeri terpilih. Tiap tahap memberi efek saat progres cabang mencapai 30%, 60% dan 100%. Contohnya, pengolahan lahan, irigasi alur dan seleksi benih memberi tambahan kapasitas pangan berturut-turut 1%, 1% dan 2%. Uji kegagalan berlaku pada tonggak 100%. Kedua cabang pada pohon yang sama harus mencapai tonggak era sebelum melanjutkan. Tombol prioritas berlaku untuk satu cabang. Prioritas budaya dibagi semua negeri yang memakai budaya itu.
+
+Format save tetap versi 7 dengan catatan tambahan opsional. Pada save V0.7, penemuan antara yang sudah dilewati mengikuti progres lama dan diberi label warisan bila tanggalnya tidak diketahui. Catatan pertama hanya menghitung tanggal yang tersedia. Contoh tahun 300 berasal dari V0.7. Buat dunia baru untuk melihat tanggal lengkap.
+
+## Hapus dunia
+
+Dari menu utama pilih **Koleksi dunia → Hapus**. Periksa nama, tahun dan ID slot, kemudian pilih **Batal** atau **Hapus permanen**. Hanya slot yang dipilih di browser dan domain ini yang dihapus. Slot yang berubah sejak koleksi dibuka harus diperiksa ulang. Tutup tab lain untuk mencegah penyimpanan ulang otomatis. Cadangkan melalui **Dunia → Ekspor JSON** sebelumnya bila perlu.
+
+
+**Langsung coba tahun 300** lewat Koleksi Dunia → Impor JSON → `examples/Theo1-300.json`. Gunakan jeda untuk memeriksa keadaan awal contoh. Di Kepulauan ini, Tirun sudah bergabung dengan Karth. Tujuh negara aktif mengelola 25 kota, 20 pelabuhan dan 44 kapal.
+
+| Pasar dunia | Gudang provinsi | Arsip negara |
+|---|---|---|
+| ![Pasar](docs/market.png) | ![Gudang](docs/local.png) | ![Arsip](docs/archive.png) |
+
+## Cara membaca dunia
+
+- **Kerajaan → Pasar dunia** memperlihatkan transaksi tahun berjalan. Pilih kota untuk memeriksa keenam stok, produksi bruto sebelum konsumsi dan perdagangan, pemasukan lokal, pengeluaran, defisit, pelabuhan dan kapal. Kas kerajaan juga mencakup belanja nasional dan transfer wilayah.
+- **Peta → Perdagangan** menandai perjalanan darat dengan garis emas putus dan pelayaran dengan garis biru. Kapal di jalur menunjukkan pengiriman tahunan. Perjalanan tidak dihitung per hari. Rute mencari sambungan medan, tanpa izin transit atau blokade negara ketiga.
+- **Peta → Ensiklopedia → Negara terdahulu** memuat tahun berdiri dan berakhir, sebab, penduduk dan kas terakhir, kota, pemimpin dan kronik. Nama lama dalam catatan mengikuti waktu peristiwa.
+- **Kerajaan → nama negeri → Pohon teknologi** menampilkan kegagalan dan masa tunggu pada pohon kerajaan serta bangsa. Setiap era menambah beban riset. Peluang dasar gagal 16%, bertambah 4 poin persentase per tingkat. Krisis dan instabilitas meningkatkan risiko kerajaan, perguruan menguranginya. Uji gagal menyisakan 65% progres tahap tersebut. Riset pada pohon itu bisa dilanjutkan enam tahun kemudian.
+- Pilih 4–8 kerajaan awal. Setiap 100 tahun komunitas baru dapat muncul di dataran bebas yang jauh dari kota lain. Batas 12 identitas sepanjang sejarah termasuk negara yang sudah berakhir. Enam kelompok budaya dapat dipakai bersama. Negara terakhir dilindungi.
+- Monarki, republik dagang dan dewan provinsi memiliki perbedaan dalam suksesi, kepercayaan dagang atau loyalitas. Evaluasi pemerintahan berlangsung tiap 20 tahun. Mitra aliansi yang sangat dipercaya dengan perdagangan aktif, ketimpangan populasi dan kedekatan budaya atau hubungan vasal bisa bersatu. Penduduk, wilayah, kota dan kas berpindah ke negara penerus.
+- Krisis dengan stabilitas ≤25 dan kas di bawah 8, atau populasi ≤18, menambah tekanan satu poin per tahun. Pemulihan menurunkannya dua poin. Pada 14 poin negara runtuh, wilayah bebas dan 40% penduduk mengungsi ke negeri berstok pangan terbesar. Sisanya keluar dari simulasi.
+
 
 Sandbox pengamatan sejarah dengan Canvas 2D dan JavaScript ES Modules. Aset peta dan panorama digambar secara prosedural. Tidak ada CDN atau akun.
+
+## Editor dunia
+
+Untuk membuat dunia sendiri, buka **Ciptakan dunia → Mulai & edit tahun 0**. Game dijeda di tahun nol. Tekan 1× setelah selesai. Di tengah permainan, ketuk ikon pensil di samping kontrol zoom, buka **Dunia → Editor dunia**, atau pilih kerajaan lalu **Edit kerajaan & identitas**.
+
+![Editor dunia](docs/editor.png)
+
+Pilih kerajaan pada daftar kanan atas. Geser tab secara horizontal di HP. Anda dapat berpindah kerajaan dan tab sebelum menyimpan. **Simpan perubahan** menerapkan satu kumpulan perubahan ke slot saat ini. **Batal** atau Escape membuang draf. Untuk mempertahankan versi sebelumnya, gunakan Dunia → Ekspor JSON terlebih dahulu.
+
+| Tab | Pengaturan |
+|---|---|
+| Negeri | Nama dunia, nama kerajaan, warna peta, perisai, watak AI, etnis dominan dan kepercayaan |
+| Provinsi | Nama provinsi dan kota secara terpisah, loyalitas dan proyek |
+| Etnis & iman | Nama enam kelompok, agama, warna atap, komposisi penduduk per kerajaan |
+| Wangsa | Nama dua belas wangsa dalam satu dunia |
+| Tokoh | Pilih generasi, ubah nama penguasa, wangsa, kepribadian, pasangan dan pewaris yang ada |
+| Ekonomi | Populasi, stok pangan, kas dan stabilitas |
+| Diplomasi | Kepercayaan dua arah dari −100 sampai 100. Perjanjian tetap mengikuti jangka waktunya |
+| Riset | Atur kedua cabang kerajaan atau budaya ke tingkat era pilihan hingga batas dunia. Menurunkan era menghapus kemajuan di atasnya |
+
+**Contoh** — ubah nama dunia menjadi Nusantara dan kerajaan menjadi Toba Raya. Di Provinsi, beri nama Toba dan ibu kota Balige. Ganti nama etnis pertama menjadi Batak Toba dan wangsa pertama menjadi Silitonga. Klik Simpan perubahan.
+
+| Editor HP | Hasil di peta |
+|---|---|
+| ![Editor](docs/editor-mobile.png) | ![Balige](docs/balige.png) |
+
+- Nama etnis, kepercayaan dan wangsa berlaku bagi semua pemakainya di dunia tersebut. Mengganti etnis dominan lewat Negeri hanya memengaruhi kerajaan terpilih dan mengalihkan akses riset budayanya. Bobot penduduk terpisah dari identitas dominan. Masukkan bobot 3 dan 1 dengan sisanya 0 untuk pembagian 75% dan 25%.
+- Nama baru dibatasi 36 karakter. Hindari duplikasi nama kerajaan atau kelompok sejenis. Enam slot kelompok dan dua belas wangsa tetap. Anda dapat menamai ulang tokoh yang telah tercatat, tanpa mengubah urutan suksesi atau tanggal peristiwa. Jika pewaris sudah naik takhta, ganti namanya pada generasi yang bersangkutan.
+- Riwayat sebelum penggantian nama tetap menggunakan nama pada saat kejadian. Editor menambah catatan dan memperbarui rekaman tahun berjalan. Bila ada beberapa edit dalam satu tahun, replay memakai keadaan terakhir tahun itu. Rekaman lama sebelum V0.6 memakai identitas yang tersedia saat migrasi.
+- Dermaga mengikuti pelabuhan yang dibangun. Kapal memerlukan kayu, kas serta pemeliharaan.
 
 ## Menjalankan
 
@@ -31,26 +93,26 @@ npx vite preview
 - Satu langkah simulasi sama dengan setahun. Angka kecepatan adalah target tahun per detik. Tab tersembunyi dan panel menghentikan waktu. Gunakan spasi atau tombol jeda. Geser, gulir, cubit, atau tekan +/− dan tombol pusatkan. Menu Peta menyediakan politik, bentang alam, perdagangan dan diplomasi.
 - Ketuk wilayah atau pilih Kerajaan untuk melihat penguasa, pangan, era dan kronik setempat. Favor menambah panen 25% selama 25 langkah berikutnya. Penerima baru menggantikan penerima lama.
 - Menu Dunia mengatur hukum dan batas riset. Menurunkan batas tidak menghapus teknologi. Gagal panen mengatur kejutan hasil panen. Kekurangan pangan karena jumlah warga tetap mungkin terjadi.
-- Petani meningkatkan kapasitas panen, penjelajah lebih sering memperluas wilayah, cendekia lebih cepat meneliti. Panen dibatasi tenaga dan lahan. Ekspansi menghabiskan pangan dan konflik mengurangi populasi penyerang. Hanya perbatasan yang dapat direbut. Semua pusat permukiman tetap dan tiap negeri memiliki batas bawah 12 jiwa. Angka ini menjaga kelangsungan simulasi awal. Kerajaan baru dapat dibentuk sampai batas enam negeri.
+- Petani meningkatkan kapasitas panen, penjelajah lebih sering memperluas wilayah, cendekia lebih cepat meneliti. Panen dibatasi tenaga dan lahan. Ekspansi menghabiskan pangan dan konflik mengurangi populasi penyerang. Hanya perbatasan yang dapat direbut. Pusat kota terlindung dari perebutan petak biasa.
 - Kronik menyimpan 3.000 kejadian terbaru termasuk ringkasan tiap 25 tahun. Ekspansi damai dicatat setiap kelipatan 10 petak. Angka 1 dan 0 pada perubahan hukum berarti aktif dan nonaktif.
 
 ## V0.5 · Player & Creator
 
 **Era awal** berlaku sama bagi seluruh bangsa dan kerajaan. Bawaan Zaman Batu. Pilih Perunggu, Besi, Klasik, Abad Pertengahan, Renaissance atau Industrial untuk memulai dengan teknologi sebelumnya. Tahun tetap 0. Batas era otomatis disesuaikan bila lebih rendah dari era awal. Preset Pulau damai, Zaman beku dan Dua benua klasik mengubah peta, jumlah, era, konflik dan perdagangan.
 
-**Teknologi** membuka daftar penemuan lintas dunia. Buka tiap baris untuk melihat seluruh pemilik. Tanggal penemuan disimpan terpisah dari kronik. Teknologi yang sudah tersedia saat mulai, diwarisi lewat pemisahan atau berasal dari versi lama memiliki label tersendiri. Empat fondasi Zaman Batu terpisah dari 24 teknologi riset. Geser pohon mendatar atau gunakan roda mouse. Warna hijau menandai pengetahuan yang dikuasai. Garis penghubung menunjukkan dua prasyarat antarera.
+**Teknologi** membuka pohon lengkap. Profil kerajaan menyediakan ringkasan 24 tonggak utama dalam dua pohon dan empat fondasi Zaman Batu.
 
 **Lambang kerajaan** bisa diubah melalui profil. Pilih satu dari enam motif perisai asli. Warna mengikuti kerajaan. Replay memakai lambang saat ini.
 
-**Peta → Provinsi** membagi wilayah menjadi daerah administratif menurut pusat permukiman terdekat. Ketuk wilayah untuk melihat luas, hasil pangan dasar, populasi, loyalitas dan proyek. Setiap negeri punya maksimal empat provinsi. Angka populasi provinsi dialokasikan dari total negara, bukan simulasi individu. Proyek berbiaya 30 koin per penggantian dan berdampak pada tingkat kerajaan.
+**Peta → Provinsi** membagi wilayah menjadi daerah administratif menurut pusat permukiman terdekat. Ketuk wilayah untuk melihat luas, hasil pangan dasar, populasi, loyalitas dan proyek. Pemukiman tumbuh sampai empat kota secara mandiri atau delapan melalui penyatuan. Proyek seharga 30 koin memberi manfaat setempat atau mendukung riset nasional.
 
 **Mode** membuka pilihan mode.
 
 - Pengamat membiarkan negeri berjalan otomatis. Favor dan pengaturan riset tetap tersedia.
 - Penguasa menentukan prioritas pembangunan dan kebijakan fiskal melalui profil. Diplomasi serta ekspansi tetap berjalan otomatis.
-- Pencipta bisa memicu gempa, menambah 50 warga, memerdekakan provinsi atau mendirikan negeri di lahan bebas. Gunakan empat kerajaan awal untuk menyisakan dua slot. Negeri bentukan baru di lahan kosong mulai dari Zaman Batu. Provinsi merdeka mewarisi teknologi negara asal.
+- Pencipta bisa memicu gempa, menambah 50 warga, memerdekakan provinsi atau mendirikan negeri di lahan bebas. Negeri bentukan baru di lahan kosong mulai dari Zaman Batu. Provinsi merdeka mewarisi teknologi negara asal.
 
-Saat konflik aktif, loyalitas provinsi nonibu kota yang turun sampai 15 dapat memicu pemberontakan. Pemisahan memerlukan minimal 12 warga dan slot kosong. Bila gagal, kerusuhan mengurangi stok pangan. Dua belas tahun kas kosong dan stabilitas paling tinggi 25 dapat menyebabkan negeri menjadi vasal negara lebih kuat. Vasal membayar upeti dan berhenti berekspansi sampai stabilitas mencapai 75 dan kas 70. Keruntuhan tidak menghapus negeri dari peta.
+Saat konflik aktif, loyalitas provinsi nonibu kota yang turun sampai 15 dapat memicu pemberontakan. Pemisahan memerlukan minimal 12 warga dan slot kosong. Bila gagal, kerusuhan mengurangi stok pangan. Dua belas tahun kas kosong dan stabilitas paling tinggi 25 dapat menyebabkan negeri menjadi vasal negara lebih kuat. Vasal membayar upeti dan berhenti berekspansi sampai stabilitas mencapai 75 dan kas 70.
 
 Pada jalur perdagangan aktif, warga dapat meninggalkan negeri yang mengalami krisis untuk menuju mitra yang aman. Komposisi kelompok disimpan sebagai proporsi nasional. Asimilasi berkala dan perpindahan penduduk memengaruhi kontribusi riset budaya. Ini model agregat sederhana.
 
@@ -88,7 +150,7 @@ Pilih Kerajaan → nama kerajaan → Wangsa untuk melihat garis takhta. Pilih sa
 
 - Pengayom menambah satu poin stabilitas per tahun, Pemikir menambah laju riset 20%, Penakluk meningkatkan peluang ekspansi 25%, Diplomat menambah kepercayaan saat perdagangan.
 - Pernikahan politik dengan anggota wangsa mitra menambah 12 kepercayaan. Silsilah berfokus pada satu pewaris utama. Suksesi yang diperebutkan mengurangi stabilitas dan bisa mengakhiri wangsa. Matikan Perebutan takhta untuk mempertahankan wangsa melalui pewaris atau kerabat.
-- Setiap akumulasi 400 pangan impor dari satu mitra dapat mengubah kepercayaan agama lalu budaya negeri pembeli. Warna atap lokal mengikuti budaya. Lihat komposisi kelompok di panel Provinsi.
+- Setiap akumulasi 400 unit barang impor dari satu mitra dapat mengubah kepercayaan agama lalu budaya negeri pembeli. Warna atap lokal mengikuti budaya. Lihat komposisi kelompok di panel Provinsi.
 - Untuk melihat permukiman, pilih Kota & ekonomi lalu ketuk namanya. Setiap tambahan 22 penduduk lokal membuka satu tempat bangunan, dari satu hingga 32, tergantung daratan yang tersedia. Saat kota baru berdiri, pembagian penduduk bisa mengecilkan ibu kota. Pasar, lumbung, balai, kincir, menara dan bengkel adalah visual. Bengkel baru tampak mulai era Besi jika kotanya cukup besar.
 - landscape.js menangani tekstur pesisir dan relief, towns.js menggambar kota saat zoom dekat, dynasty.js mengatur silsilah dan pengaruh budaya.
 
@@ -100,59 +162,47 @@ Dua tangkapan game dengan zoom yang sama. Angka di atas kota menunjukkan pendudu
 |---|---|
 | ![Karth awal](docs/start.png) | ![Karth berkembang](docs/end.png) |
 
-## Living Kingdoms
+## Ekonomi kota
 
-- Pilih Kerajaan, lalu Kota & ekonomi. Ketuk nama permukiman untuk mengarahkan kamera. Negara berkembang sampai empat permukiman termasuk ibu kota. Setiap pendirian memerlukan minimal 240 penduduk dan 22 petak per permukiman yang sudah ada, stabilitas 55, lokasi yang cukup jauh, 55 koin dan 80 pangan. Penduduk dibagi secara agregat dengan bobot ibu kota dua kali kota lain. Desa menjadi kota saat mencapai 140 jiwa dan metropolis pada 450 jiwa.
-- Kas awal 35 koin. Pajak berasal dari estimasi kegiatan produktif berdasarkan penduduk, kapasitas lahan, teknologi dan stabilitas. Belanja meliputi perawatan wilayah dan pembangunan. Krisis pangan serta kas kosong menurunkan stabilitas. Di bawah 40, ekspansi terhenti.
-- Saudagar dapat berdagang lebih jauh dan menjual lebih banyak cadangan. Perdagangan otomatis mengirim lima pangan per koin dari penjual surplus ke pembeli dengan cadangan kurang dari 35% kebutuhan setahun. Hukum perdagangan bisa dimatikan di Dunia. Teknologi memperluas jangkauan.
-- Diplomasi & perdagangan menampilkan skor kepercayaan dari −100 sampai 100. Jual beli menambah kepercayaan. Aliansi 30 tahun mensyaratkan kepercayaan 55, kontak dagang baru-baru ini dan stabilitas minimal 50 di kedua negeri. Setiap sekutu menambah bobot pertahanan 25%. Hanya tetangga dengan hubungan negatif yang boleh diserang. Selesai serangan berlaku gencatan 12 tahun.
-- Garis perdagangan dan penghubung antarkota adalah visualisasi hubungan langsung. Belum ada simulasi lintasan jalan, kapal, pasar multi-komoditas atau populasi mandiri per kota.
+Setiap kota memiliki penduduk dan persediaannya sendiri. Luas dan jenis lahan, pekerja, hasil panen dan kebutuhan konsumsi menentukan pertumbuhan. Hutan memasok kayu, pegunungan memasok batu dan besi, pesisir dan gurun menghasilkan garam. Bengkel memakai dua kayu dan satu besi atau garam untuk menghasilkan barang dagang. Lumbung menaikkan kapasitas panen provinsi 18%. AI mempertimbangkan pangan, stabilitas, cadangan kas, karakter serta kondisi pesisir saat memilih kebijakan dan proyek.
+
+Pelabuhan membutuhkan 45 warga, 10 kayu, 5 batu dan 12 koin dengan kas awal minimal 22. Kapal memakai 8 kayu dan 6 koin dengan kas minimal 18. Saudagar dapat memiliki tiga kapal per pelabuhan, lainnya dua. Kedua ujung jalur laut memerlukan kapal dan perairan tersambung.
+
+Bantuan antarkota dalam satu negara didahulukan. Tiap pasangan negara memilih maksimal satu pengiriman per tahun menurut kebutuhan, surplus, jarak dan daya beli. Harga tetap per koin adalah lima pangan atau satu kayu, batu atau garam. Besi seharga dua koin, barang dagang tiga. Biaya angkutan dan pasar dengan harga dinamis belum dimodelkan.
+
+
+
+
+
+
+
 
 ## Save dan PWA
 
-Save lokal V0.1 hingga V0.4 yang dibuka disalin ke slot V0.5. Untuk pindah domain, ekspor JSON dari game lama dan impor melalui Koleksi Dunia. Tahun, kronik, wilayah dan populasi dipertahankan. Ekonomi dan hubungan lama V0.2 dipertahankan. Pengujian migrasi menggunakan dunia V0.1 hingga V0.4 tahun 300 yang dilanjutkan sampai tahun 301.
+Save V0.1 sampai V0.6 dibuka sebagai salinan V0.7. Ekspor dahulu sebelum pindah domain. Saat migrasi, penduduk dan pangan lama dibagi ke kota dengan bobot ganda untuk ibu kota. Komoditas baru dan armada mulai dari nol.
 
 
 V0.4 mempertahankan arsip dan kedua pohon tanpa mengarang tanggal penemuan lama. Untuk V0.1 hingga V0.3, tingkat teknologi lama menjadi nilai awal kedua cabang kerajaan. Pengetahuan budaya dimulai dari nol. Atlas mulai merekam pada tahun migrasi.
 
-Save versi 5 memakai localStorage per browser dan domain. Simpan otomatis saat mulai, setiap 25 tahun, saat tab disembunyikan dan saat kembali ke menu. Muat Dunia Terakhir memilih slot yang paling baru dibuat. Pilih slot lain lewat Koleksi Dunia. Impor JSON membuat slot baru. Gunakan satu tab untuk tiap dunia. Jika penyimpanan penuh, ekspor dari menu Dunia. Cadangkan sebelum membersihkan data browser, pindah domain, atau mengganti versi. Tidak ada sinkronisasi cloud.
+Save versi 7 memakai localStorage per browser dan domain. Simpan otomatis saat mulai, setiap 25 tahun, saat tab disembunyikan dan saat kembali ke menu. Muat Dunia Terakhir memilih slot yang paling baru dibuat. Pilih slot lain lewat Koleksi Dunia. Impor JSON membuat slot baru. Gunakan satu tab untuk tiap dunia. Jika penyimpanan penuh, ekspor dari menu Dunia. Cadangkan sebelum membersihkan data browser, pindah domain, atau mengganti versi. Tidak ada sinkronisasi cloud.
 
 Build produksi membuat sw.js yang menyimpan halaman, ikon dan aset build. Setelah kunjungan online pertama, buka ulang dari root tanpa parameter untuk bermain offline. Tutup semua tab game dan buka kembali saat online untuk mengaktifkan pembaruan yang sudah diunduh. Pergantian cache tidak menghapus localStorage. Versi save asing ditolak.
 
-## Pengujian
+## Pengujian dan roadmap
 
-23 tes Node mencakup lima dunia 300 tahun, dua uji 1.000 tahun, reproduksi seed, kesinambungan setelah serialisasi tahun 147, batas teknologi, Favor, validasi dan pemeriksaan populasi. Hasil 300 tahun dengan batas Perunggu, hukum mati untuk Theo0 dan aktif untuk lainnya
+Jalankan `npm test` untuk 32 tes otomatis. Jalankan `node benchmark.mjs` untuk simulasi Theo0–Theo4 selama 1.000 tahun. Tiap baris menunjukkan indeks seed, tahun, penduduk, progres negara (X berarti berakhir), jumlah kumulatif kargo laut, jumlah kegagalan riset kerajaan, sebab negara berakhir, dan kota aktif.
 
-| Seed | Peta | Negeri | Jiwa | Catatan | Perebutan berhasil |
-|---|---|---:|---:|---:|---:|
-| Theo0 | Pangaea | 4 | 3944 | 292 | 0 |
-| Theo1 | Kepulauan | 5 | 5672 | 492 | 8 |
-| Theo2 | Dua Benua | 6 | 7172 | 564 | 1 |
-| Theo3 | Sungai Besar | 4 | 5180 | 281 | 0 |
-| Theo4 | Acak | 5 | 6356 | 371 | 0 |
+Pengujian antarmuka V0.8 dilakukan dengan Chromium lokal pada 1260×780, 390×844 dan 844×390. Skenario meliputi 72 simpul, pemilihan kerajaan, pencarian Lokomotif, prioritas cabang, pembatalan dan penghapusan slot uji. Perangkat fisik dan deployment Vercel belum diuji.
 
-Theo1 menghasilkan 18 permukiman, 19.140 pangan diperdagangkan dan 34 pembentukan aliansi termasuk perjanjian ulang. Tes tambahan memeriksa neraca kas tahunan, jumlah penduduk kota, konservasi transaksi, masa aliansi serta migrasi.
+Implementasi ekonomi ada di economy.js, pemerintahan di politics.js, provinsi di realms.js, siklus tahunan di simulation.js dan riset di technology.js. Rencana berikutnya meliputi perubahan harga, ongkos angkut, perjanjian transit dan arsip perdagangan jangka panjang. Bahasa Indonesia, ukuran 96×96. Beberapa gambar panduan fitur lama berasal dari versi saat fitur itu diperkenalkan.
 
-Chromium headless dengan server statis lokal, desktop 1260×780 dan emulasi sentuh 390×844 serta 844×390. Alur meliputi pembuatan, 20×, tombol zoom dan pusatkan, Favor, Kronik, simpan, muat dan reload offline. Belum diuji pada perangkat fisik, instalasi Android, pinch dua jari, transfer berkas JSON melalui dialog browser, Safari, atau Vercel langsung. Hasil seed sampel tidak menjamin keseimbangan semua dunia.
 
-## Struktur dan roadmap
-
-generator.js menangani peta 96×96 dan angka acak deterministik. simulation.js menjalankan perubahan tahunan, ai.js mengevaluasi lahan, history.js mencatat kejadian, renderer.js menggambar peta, save.js menangani persistensi dan main.js menangani antarmuka serta waktu.
-
-- **0.2 Living Kingdoms** — tersedia. kingdoms.js menangani perdagangan, kota dan diplomasi. routes.js menggambar jaringan pada peta.
-- **0.3 Age of Dynasties** — tersedia. Keluarga, pewaris, budaya, kepercayaan, biografi.
-- **0.4 The Living Atlas** — tersedia. Dua pohon teknologi, editor, replay, ensiklopedia, lapisan tambahan.
-- **0.5 Player & Creator** — tersedia. Provinsi, lambang, pilihan era, daftar penemuan, Ruler, Creator, skenario dan penyempurnaan mobile.
-
-V0.5 memakai bahasa Indonesia dan ukuran tetap. Tokoh warga bersifat visual. Pilihan iklim, pelabuhan dan kapal belum disertakan.
-
-## Edisi Atlas 0.5.1
+## Antarmuka dan pembaruan
 
 ![Menu](docs/menu.png)
 ![Peta](docs/map.png)
 
-Lambang di tepi layar membuka profil negeri. Teknologi dan Mode kini langsung tersedia di navigasi bawah. Format save tetap versi 5. Lihat docs/mobile.png untuk tampilan ponsel.
+Lambang di tepi layar membuka profil negeri. Teknologi dan Mode kini langsung tersedia di navigasi bawah. Format save sekarang versi 7. Lihat docs/mobile.png untuk tampilan ponsel.
 
-Perbarui seluruh isi proyek di cabang produksi, termasuk vercel.json dan worker.txt. Sesudah deployment berhasil, buka URL produksi saat online. Simpan permainan lalu tutup semua tab game dan buka ulang bila tulisan EDISI ATLAS / V0.5.1 belum muncul. Jangan hapus data situs. Ekspor JSON sebelum pindah domain karena penyimpanan lokal mengikuti domain.
+Perbarui seluruh isi proyek di cabang produksi, termasuk vercel.json dan worker.txt. Sesudah deployment berhasil, buka URL produksi saat online. Simpan permainan lalu tutup semua tab game dan buka ulang bila tulisan AGE OF DISCOVERY / V0.8 belum muncul. Jangan hapus data situs. Ekspor JSON sebelum pindah domain karena penyimpanan lokal mengikuti domain.
 
-Paket ini diuji di server statis lokal menggunakan Chromium, termasuk pergantian service worker dari 0.5 ke 0.5.1 dan pemuatan save lama saat offline.

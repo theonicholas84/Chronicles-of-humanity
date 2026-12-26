@@ -1,3 +1,5 @@
+import { identities, verifyNames } from "./identity.js";
+import { upgrade7, validateEconomy } from "./economy.js";
 import { modernize, validateRealms } from "./realms.js";
 import { initialize, validateAtlas } from "./technology.js";
 import { found, validateCourt } from "./dynasty.js";
@@ -7,7 +9,7 @@ export function decode(raw) {
     int = (x, m) => Number.isInteger(x) && x >= 0 && x <= m,
     str = (s) => typeof s === "string" && s.length <= 240;
   if (
-    ![1, 2, 3, 4, 5].includes(w.v) ||
+    ![1, 2, 3, 4, 5, 6, 7].includes(w.v) ||
     !str(w.seed) ||
     !str(w.name) ||
     !int(w.year, 1e8) ||
@@ -17,7 +19,7 @@ export function decode(raw) {
     ![w.war, w.plague, w.famine].every((x) => typeof x === "boolean") ||
     !Array.isArray(w.ks) ||
     w.ks.length < 4 ||
-    w.ks.length > 6 ||
+    w.ks.length > (w.v === 7 ? 12 : 6) ||
     !int(w.until, 1e8 + 25) ||
     !(
       w.favor === -1 ||
@@ -34,7 +36,7 @@ export function decode(raw) {
       (k, i) =>
         k.id === i &&
         int(k.pos, 9215) &&
-        w.owner[k.pos] === i &&
+        ((w.v === 7 && k.end) || w.owner[k.pos] === i) &&
         str(k.name) &&
         str(k.king) &&
         int(k.age, 84) &&
@@ -45,7 +47,7 @@ export function decode(raw) {
         k.tech >= 0 &&
         k.tech <= 6 &&
         int(k.pop, 1e6) &&
-        k.pop > 0 &&
+        ((w.v === 7 && k.end) || k.pop > 0) &&
         int(k.food, 1e6) &&
         typeof k.crisis === "boolean",
     ) ||
@@ -68,6 +70,21 @@ export function decode(raw) {
   validateAtlas(w, int);
   if (w.v === 4) return modernize(w);
   validateRealms(w, int);
+  if (w.v === 5) return identities(w);
+  verifyNames(w);
+  if (w.v === 6) return upgrade7(w);
+  validateEconomy(w, int);
+  for (const t of [...w.peoples, ...w.ks.map((k) => k.stateTech)])
+    if (
+      t.marks !== undefined &&
+      (!t.marks ||
+        Array.isArray(t.marks) ||
+        typeof t.marks !== "object" ||
+        Object.entries(t.marks).some(
+          ([i, y]) => !/^([0-9]|1[0-9]|2[0-3])$/.test(i) || !int(y, w.year),
+        ))
+    )
+      throw Error("Tanggal penemuan rusak");
   return w;
 }
 export function save(w, key) {
@@ -84,11 +101,13 @@ export function library() {
       try {
         const raw = localStorage.getItem(key);
         return {
-          key: JSON.parse(raw).v < 5 ? undefined : key,
+          source: key,
+          raw,
+          key: JSON.parse(raw).v < 7 ? undefined : key,
           w: decode(raw),
         };
       } catch {
-        return { key };
+        return { source: key, raw: localStorage.getItem(key), key };
       }
     });
 }
@@ -122,17 +141,26 @@ function validate(w, int, str) {
         ) &&
         Array.isArray(k.cities) &&
         k.cities.length >= 1 &&
-        k.cities.length <= 4 &&
+        k.cities.length <= 8 &&
         k.cities[0].pos === k.pos &&
         new Set(k.cities.map((c) => c.pos)).size === k.cities.length &&
         k.cities.every(
           (c) =>
             str(c.name) &&
             int(c.pos, 9215) &&
-            w.owner[c.pos] === k.id &&
+            ((w.v === 7 && k.end) || w.owner[c.pos] === k.id) &&
             int(c.year, w.year),
         ),
     )
   )
     throw Error("Data kerajaan tidak valid");
+}
+export function erase(slot, storage = localStorage) {
+  if (
+    !/^coh-\d+$/.test(slot.source) ||
+    typeof slot.raw !== "string" ||
+    storage.getItem(slot.source) !== slot.raw
+  )
+    throw Error("Slot sudah berubah. Periksa ulang koleksi.");
+  storage.removeItem(slot.source);
 }

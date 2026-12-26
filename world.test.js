@@ -17,10 +17,11 @@ for (let i = 0; i < 5; i++)
       step(b);
       if (t === 147) b = decode(JSON.stringify(b));
       assert.ok(total(w) > 0 && total(w) < 200000);
-      for (let k of w.ks) assert.ok(k.pop >= 12 && k.tech <= 1 && k.food >= 0);
+      for (let k of w.ks)
+        assert.ok((k.end || k.pop >= 12) && k.tech <= 1 && k.food >= 0);
     }
     assert.deepEqual(b, w);
-    assert.ok(w.ks.every((k) => k.n > 1));
+    assert.ok(w.ks.every((k) => k.end || w.year - k.born < 80 || k.n > 1));
     assert.ok(w.ks.some((k) => k.tech === 1));
     if (!i) assert.ok(!w.events.some((e) => /merebut|wabah/.test(e[2])));
     console.log(
@@ -40,7 +41,7 @@ test("favor dan pencabutan", () => {
   favor(a, 0);
   step(a);
   step(b);
-  assert.equal(a.ks[0].harvest, Math.round(b.ks[0].harvest * 1.25));
+  assert.ok(Math.abs(a.ks[0].harvest - b.ks[0].harvest * 1.25) <= 1);
   favor(a, 1);
   assert.equal(a.favor, 1);
   for (let i = 0; i < 25; i++) step(a);
@@ -56,7 +57,7 @@ test("save dan validasi", () => {
   save(a, "x");
   assert.deepEqual(decode(localStorage.get("x")), a);
   for (let bad of [
-    { v: 6 },
+    { v: 8 },
     { owner: [] },
     { state: -1 },
     { cap: 7 },
@@ -74,23 +75,41 @@ test("seribu tahun, konflik dan batas lahan", () => {
   assert.ok(a.events.some((e) => e[2].includes("merebut")));
   decode(JSON.stringify(a));
 });
-import { cityPop, exchange, diplomacy } from "./kingdoms.js";
+import { sync, market, aggregate } from "./economy.js";
+import { cityPop, diplomacy } from "./kingdoms.js";
 test("pangan dan koin berpindah secara berimbang", () => {
   const w = generate(),
     [a, b] = w.ks,
     l = w.links[0];
   l.trust = 15;
-  a.food = 100;
+  w.land.fill(0);
+  let x = a.cities[0],
+    y = b.cities[0];
+  x.pos = 100;
+  y.pos = 105;
+  w.land[100] = w.land[105] = 3;
+  x.port = 101;
+  y.port = 104;
+  a.food = 500;
   b.food = 0;
   w.year = 10;
-  exchange(w, l);
+  sync(a);
+  sync(b);
+  market(w, l);
+  assert.equal(w.shipments.length, 0);
+  x.ships = y.ships = 1;
+  market(w, l);
+  aggregate(a);
+  aggregate(b);
   assert.ok(l.flow > 0);
-  assert.equal(a.food + b.food, 100);
+  assert.equal(a.food + b.food, 500);
   assert.equal(a.cash + b.cash, 70);
   assert.equal(a.exports, b.imports);
   assert.equal(b.food, b.imports * 5);
   w.trade = false;
-  exchange(w, l);
+  market(w, l);
+  aggregate(a);
+  aggregate(b);
   assert.equal(l.flow, 0);
 });
 test("aliansi, masa berlaku dan jeda", () => {
@@ -113,7 +132,7 @@ test("migrasi dan penolakan save cacat", () => {
   delete w.trade;
   for (let k of w.ks) delete k.cities;
   let a = decode(JSON.stringify(w));
-  assert.equal(a.v, 5);
+  assert.equal(a.v, 7);
   step(a);
   decode(JSON.stringify(a));
   a.links[0].trust = 120;
@@ -126,7 +145,12 @@ test("neraca kas, penduduk kota dan perdagangan 300 tahun", () => {
     const cash = w.ks.map((k) => k.cash);
     step(w);
     for (let k of w.ks) {
-      assert.equal(k.cash, cash[k.id] + k.tax + k.exports - k.imports - k.cost);
+      if (k.end) continue;
+      if (k.born < w.year)
+        assert.equal(
+          k.cash,
+          cash[k.id] + k.transfer + k.tax + k.exports - k.imports - k.cost,
+        );
       assert.equal(
         k.pop,
         k.cities.reduce((n, c, j) => n + cityPop(k, j), 0),
@@ -169,10 +193,11 @@ test("silsilah dan biografi konsisten dalam 1000 tahun", () => {
   let w = generate("Theo1", 1, 5);
   for (let i = 0; i < 1000; i++) step(w);
   for (let k of w.ks) {
-    assert.ok(k.line.length > 8);
+    assert.ok(k.line.length >= 1);
+    if ((k.end?.year ?? w.year) - k.born > 800) assert.ok(k.line.length > 8);
     assert.equal(
       k.line.reduce((n, r) => n + r.cities, 0),
-      k.cities.length - 1 + k.lost,
+      k.cities.length - 1 + k.lost - k.absorbed,
     );
     assert.equal(
       k.line.reduce((n, r) => n + r.eras, 0),
@@ -207,11 +232,11 @@ test("warisan bersama, kebijakan negara terpisah, pergantian budaya", () => {
   let before = w.ks.slice(0, 2).map((k) => survey(w, k).capacity);
   let t = w.peoples[a.culture];
   t.focus = 0;
-  for (let i = 0; i < 80; i++) traditions(w);
+  for (let i = 0; i < 260; i++) traditions(w);
   assert.equal(t.points[0], 1);
   for (let k of [a, b]) assert.ok(survey(w, k).capacity > before[k.id]);
   a.stateTech.focus = 1;
-  institutions(w, a, 1);
+  institutions(w, a, 2);
   assert.deepEqual(a.stateTech.points, [0, 1]);
   assert.deepEqual(b.stateTech.points, [0, 0]);
   a.culture = 1;
@@ -222,7 +247,7 @@ test("warisan bersama, kebijakan negara terpisah, pergantian budaya", () => {
 test("kedua pohon mengikuti batas, kemajuan tidak terhapus", () => {
   let w = generate();
   w.cap = 1;
-  for (let i = 0; i < 300; i++) step(w);
+  for (let i = 0; i < 550; i++) step(w);
   let tech = () =>
     [...w.peoples, ...w.ks.map((k) => k.stateTech)].flatMap((t) => t.points);
   let before = tech();
@@ -343,4 +368,167 @@ test("runtuhnya pemerintahan dan pemulihan", () => {
   k.cash = 120;
   govern(w);
   assert.equal(k.regent, -1);
+});
+import { applyDraft } from "./identity.js";
+test("identitas per dunia, arsip lama, dan nama kota terpisah", () => {
+  let w = generate("Toba");
+  for (let i = 0; i < 12; i++) step(w);
+  let old = structuredClone(w),
+    d = structuredClone(w),
+    k = d.ks[0];
+  d.name = "Nusantara";
+  d.names.cultures[0] = "Batak Toba";
+  d.names.faiths[0] = "Sinar Danau";
+  d.names.houses[0] = "Silitonga";
+  k.name = "Toba Raya";
+  k.color = "#ed9540";
+  k.cities[0].name = "Balige";
+  k.cities[0].province = "Toba";
+  let next = applyDraft(w, d);
+  assert.deepEqual(w, old);
+  assert.notEqual(generate("Toba").names.cultures[0], next.names.cultures[0]);
+  let past = historical(next, next.frames[0]);
+  assert.equal(past.ks[0].name, w.ks[0].name);
+  assert.equal(past.ks[0].color, w.ks[0].color);
+  assert.equal(past.names.cultures[0], w.names.cultures[0]);
+  assert.equal(next.ks[0].cities[0].province, "Toba");
+  assert.equal(next.ks[0].cities[0].name, "Balige");
+  assert.ok(next.events.some((e) => e[2].includes("→ Toba Raya")));
+  assert.deepEqual(decode(JSON.stringify(next)), next);
+});
+test("penyuntingan penguasa terhubung dengan pewaris generasi sebelumnya", () => {
+  let w = generate("Raja");
+  w.succession = false;
+  for (let i = 0; i < 200; i++) step(w);
+  let d = structuredClone(w),
+    line = d.ks[0].line,
+    i = line.findIndex((p) => p.parent >= 0);
+  assert.ok(i > 0);
+  line[i].name = "Raja Satu";
+  line.at(-1).name = "Raja Theo";
+  let next = applyDraft(w, d);
+  assert.equal(next.ks[0].line[i - 1].heir.name, line[i].name);
+  assert.equal(next.ks[0].king, "Raja Theo");
+  step(next);
+  decode(JSON.stringify(next));
+});
+test("tolak nama ganda, nama kosong dan warna tidak valid", () => {
+  let w = generate(),
+    d = structuredClone(w);
+  d.ks[0].name = d.ks[1].name;
+  assert.throws(() => applyDraft(w, d));
+  d.ks[0].name = " ";
+  assert.throws(() => applyDraft(w, d));
+  d.ks[0].color = "invalid";
+  assert.throws(() => decode(JSON.stringify(d)));
+});
+
+import { retire, politics } from "./politics.js";
+test("arsip, transfer kas dan pengungsi", () => {
+  const w = generate(),
+    [a, b, c] = w.ks,
+    p = total(w),
+    kas = a.cash + b.cash;
+  assert.ok(retire(w, b, a));
+  assert.equal(a.cash, kas);
+  assert.equal(total(w), p);
+  assert.equal(w.owner[b.pos], a.id);
+  let old = c.pop;
+  c.distress = 13;
+  c.stability = 20;
+  c.crisis = true;
+  c.cash = 0;
+  w.year = 0;
+  politics(w);
+  assert.ok(c.end);
+  assert.equal(w.owner[c.pos], -1);
+  assert.equal(total(w), p - old + Math.floor(old * 0.4));
+  let d = decode(JSON.stringify(w));
+  step(d);
+  assert.equal(d.ks[1].end.pop, b.end.pop);
+});
+test("batas 12 identitas negara dan stok lokal", () => {
+  const w = generate();
+  while (w.ks.length < 12)
+    assert.ok(w.land.some((v, i) => v === 3 && establish(w, i)));
+  assert.equal(
+    w.land.some((v, i) => v === 3 && establish(w, i)),
+    false,
+  );
+  for (let i = 0; i < 25; i++) step(w);
+  decode(JSON.stringify(w));
+  assert.ok(w.ks.some((k) => k.cities[0].output.slice(1).some((x) => x > 0)));
+  w.ks[0].cities[0].stock[1] = -1;
+  assert.throws(() => decode(JSON.stringify(w)));
+});
+test("uji gagal menyimpan 65 persen dan menunda riset enam tahun", () => {
+  let w = generate(),
+    k = w.ks[0],
+    t = k.stateTech;
+  w.state = 0;
+  k.crisis = true;
+  k.stability = 30;
+  t.focus = 0;
+  t.points[0] = 0.999;
+  institutions(w, k, 2);
+  assert.equal(t.failures, 1);
+  assert.equal(t.points[0], 0.65);
+  assert.equal(t.dates[0][0], null);
+  w.year = 5;
+  institutions(w, k, 2);
+  assert.equal(t.points[0], 0.65);
+  w.year = 6;
+  institutions(w, k, 0.05);
+  assert.ok(t.points[0] > 0.65);
+});
+test("negeri terisolasi di lahan tandus runtuh tanpa intervensi lanjutan", () => {
+  const w = generate("Tandus"),
+    k = w.ks[0];
+  w.trade = false;
+  w.war = false;
+  w.owner.forEach((id, i) => {
+    if (id === 0) {
+      w.land[i] = i === k.pos ? 5 : 0;
+      w.owner[i] = i === k.pos ? 0 : -1;
+    }
+  });
+  for (let i = 0; i < 60; i++) step(w);
+  assert.ok(k.end && k.end.reason.includes("Runtuh"));
+  assert.equal(k.pop, 0);
+  assert.equal(w.owner[k.pos], -1);
+  decode(JSON.stringify(w));
+});
+import { erase } from "./save.js";
+import { bonus, steps, when } from "./inventions.js";
+test("hapus hanya slot yang dikonfirmasi dan tolak konflik perubahan", () => {
+  let data = new Map([
+    ["coh-1", "a"],
+    ["coh-2", "b"],
+  ]);
+  const db = { getItem: (k) => data.get(k), removeItem: (k) => data.delete(k) };
+  assert.throws(() => erase({ source: "coh-1", raw: "lama" }, db));
+  assert.throws(() => erase({ source: "lain", raw: "a" }, db));
+  assert.equal(data.size, 2);
+  erase({ source: "coh-1", raw: "a" }, db);
+  assert.deepEqual([...data], [["coh-2", "b"]]);
+});
+test("penemuan antara tercatat, memengaruhi pajak dan tunduk pada batas", () => {
+  const w = generate(),
+    k = w.ks[0],
+    t = k.stateTech;
+  t.focus = 0;
+  w.cap = 0;
+  institutions(w, k, 0.5);
+  assert.equal(when(t, 0, 0, 0), null);
+  w.cap = 1;
+  step(w);
+  institutions(w, k, 0.5);
+  assert.equal(when(t, 0, 0, 0), 1);
+  assert.equal(bonus(t, 2), 1);
+  assert.equal(when(t, 0, 0, 1), null);
+  const copy = decode(JSON.stringify(w));
+  assert.equal(copy.ks[0].stateTech.marks[0], 1);
+  t.marks[0] = 999;
+  assert.throws(() => decode(JSON.stringify(w)));
+  assert.equal(new Set(steps.flat()).size, 48);
 });

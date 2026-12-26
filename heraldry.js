@@ -9,7 +9,7 @@ const motifs = [
 ];
 const cache = new Map();
 export function crest(k) {
-  let id = k.id + "-" + k.sign;
+  let id = k.color + k.id + "-" + k.sign;
   if (cache.has(id)) return cache.get(id);
   let canvas = document.createElement("canvas");
   canvas.width = 18;
@@ -24,7 +24,7 @@ export function crest(k) {
     fill("#10192a", x, y, 18 - 2 * x, 1);
     if (y > 0 && y < 19) fill("#ffe29a", x + 1, y, 16 - 2 * x, 1);
     if (y > 1 && y < 18) {
-      fill(colors[k.id], x + 2, y, 14 - 2 * x, 1);
+      fill(k.color, x + 2, y, 14 - 2 * x, 1);
       if (k.sign % 2) fill("#00000032", 9, y, 7 - x, 1);
     }
   }
@@ -33,6 +33,7 @@ export function crest(k) {
       if (bit === "1") fill("#162538", 4 + i * 2, 4 + j * 2, 2, 2);
     }),
   );
+  if (cache.size > 100) cache.clear();
   cache.set(id, canvas);
   return canvas;
 }

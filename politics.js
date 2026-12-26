@@ -1,0 +1,149 @@
+import { active, aggregate, governments, room, sync } from "./economy.js";
+import { establish } from "./realms.js";
+import { near, rand } from "./generator.js";
+import { log } from "./history.js";
+export function policy(w, k) {
+  if (w.ruler === k.id) return k.policy;
+  if (k.stability < 47 && k.cash > 25) return 3;
+  if (k.crisis || k.food < k.pop * 0.24) return 1;
+  if (
+    k.tech < w.cap &&
+    k.cash > 110 &&
+    k.food > k.pop * 0.55 &&
+    (k.trait === 2 || k.tech < 2)
+  )
+    return 2;
+  return 0;
+}
+export function retire(w, k, target = null) {
+  if (
+    k.end ||
+    active(w).length <= 1 ||
+    (target &&
+      (target.end ||
+        target === k ||
+        target.cities.length + k.cities.length > 8))
+  )
+    return false;
+  const cause = target
+    ? "Bersatu dengan " + target.name
+    : "Runtuh karena krisis berkepanjangan";
+  k.end = { year: w.year, pop: k.pop, cash: k.cash, reason: cause };
+  for (let i = 0; i < 9216; i++)
+    if (w.owner[i] === k.id) w.owner[i] = target?.id ?? -1;
+  if (target) {
+    target.groups = target.groups.map(
+      (v, i) => (v * target.pop + k.groups[i] * k.pop) / (target.pop + k.pop),
+    );
+    target.cities.push(...structuredClone(k.cities));
+    target.transfer += k.cash;
+    target.cash += k.cash;
+    target.absorbed += k.cities.length;
+    target.government = 2;
+    aggregate(target);
+  } else {
+    // Some residents seek refuge. The remaining population leaves the simulated economy.
+    let host = active(w).sort((a, b) => b.food - a.food)[0];
+    let n = Math.floor(k.pop * 0.4);
+    host.cities[0].people += n;
+    aggregate(host);
+    log(w, host, n + " pengungsi dari " + k.name);
+  }
+  k.pop = k.cash = k.food = 0;
+  k.regent = -1;
+  for (let v of w.ks) if (v.regent === k.id) v.regent = -1;
+  for (let l of w.links)
+    if (l.a === k.id || l.b === k.id) {
+      l.flow = 0;
+      l.pact = 0;
+      l.last = -1;
+    }
+  w.shipments = w.shipments.filter((s) => s.a !== k.id && s.b !== k.id);
+  if (w.ruler === k.id) {
+    w.ruler = -1;
+    w.mode = "observer";
+  }
+  if (w.favor === k.id) w.favor = -1;
+  log(w, k, cause);
+  if (target) w.events[0].push(target.id);
+  return true;
+}
+export function politics(w) {
+  for (let k of active(w)) {
+    sync(k);
+    k.distress =
+      (k.stability <= 25 && k.crisis && k.cash < 8) || k.pop <= 18
+        ? k.distress + 1
+        : Math.max(0, k.distress - 2);
+    if (k.distress >= 14 && retire(w, k)) continue;
+    if (w.year % 20 === 0) {
+      let g =
+        k.stability < 42
+          ? 0
+          : k.cities.length >= 3 && k.cities.some((c) => c.loyalty < 65)
+            ? 2
+            : k.prosper >= 5 && k.cities.some((c) => c.port >= 0)
+              ? 1
+              : k.government;
+      if (g !== k.government) {
+        k.government = g;
+        log(w, k, "pemerintahan berubah menjadi " + governments[g]);
+      }
+    }
+    k.prosper =
+      k.exports + k.imports > 0
+        ? Math.min(40, k.prosper + 2)
+        : Math.max(0, k.prosper - 1);
+  }
+  if (!w.year || w.year % 25 !== 0) return;
+  for (let l of w.links) {
+    let a = w.ks[l.a],
+      b = w.ks[l.b];
+    if (
+      a.end ||
+      b.end ||
+      l.trust < 80 ||
+      l.pact <= w.year ||
+      l.volume < 80 ||
+      l.last < w.year - 8
+    )
+      continue;
+    if (a.pop > b.pop) [a, b] = [b, a];
+    if (
+      (a.culture === b.culture || a.regent === b.id) &&
+      a.pop < b.pop * 0.55 &&
+      rand(w) < 0.18
+    )
+      retire(w, a, b);
+  }
+  if (!room(w) || w.year % 100 !== 0) return;
+  // A frontier community must be viable and remote from existing towns.
+  let start = Math.floor(rand(w) * 9216);
+  for (let j = 0; j < 9216; j++) {
+    let i = (start + j) % 9216;
+    if (
+      w.land[i] !== 3 ||
+      w.owner[i] !== -1 ||
+      near(i).some((v) => w.land[v] < 2 || w.owner[v] >= 0)
+    )
+      continue;
+    if (
+      active(w).some((k) =>
+        k.cities.some(
+          (c) =>
+            Math.hypot(
+              (c.pos % 96) - (i % 96),
+              Math.floor(c.pos / 96) - Math.floor(i / 96),
+            ) < 12,
+        ),
+      )
+    )
+      continue;
+    if (establish(w, i)) {
+      let k = w.ks.at(-1);
+      w.events.shift();
+      log(w, k, "komunitas perbatasan mendirikan negeri merdeka");
+      break;
+    }
+  }
+}

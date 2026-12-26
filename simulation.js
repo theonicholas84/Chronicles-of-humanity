@@ -1,3 +1,5 @@
+import { produce, consume, active, sync } from "./economy.js";
+import { politics, policy as choose } from "./politics.js";
 import { govern } from "./realms.js";
 import { record, traditions, institutions } from "./technology.js";
 import { court, crown, spread } from "./dynasty.js";
@@ -16,54 +18,36 @@ export function favor(w, id) {
 }
 export function step(w) {
   w.year++;
+  for (const k of w.ks) if (k.end) k.exports = k.imports = k.transfer = 0;
   const stats = w.ks.map((k) => survey(w, k));
-  for (let k of w.ks) {
-    let { capacity: c, area } = stats[k.id],
-      p = k.pop,
-      r = () => rand(w);
-    let policy = w.mode === "ruler" && w.ruler === k.id ? k.policy : 0;
-    let harvest = Math.round(
-      Math.min(c, p * 1.32) *
-        (policy === 1 ? 1.12 : 1) *
-        (0.87 + r() * 0.29) *
-        (w.favor === k.id ? 1.25 : 1) *
-        (w.famine && r() < 0.055 ? 0.38 : 1),
-    );
-    k.harvest = harvest;
-    k.food += harvest - p;
-    k.exports = k.imports = 0;
-    // Surplus artisans pay a levy. A distributed treasury pays settlement upkeep.
-    k.tax = Math.floor(
-      ((policy === 3 ? 0.65 : policy === 1 ? 0.8 : 1) *
-        (1 + k.cities.filter((c) => c.works === 2).length * 0.08) *
-        Math.min(p, c) *
-        (1 + Math.floor(k.stateTech.points[0]) * 0.05) *
-        k.stability) /
-        3800,
-    );
-    k.tax = Math.min(k.tax, Math.max(0, p * 2 - k.cash));
-    k.cash += k.tax;
-    k.cost = Math.min(
-      k.cash,
-      (policy === 2 ? 3 : 0) + Math.ceil(area / 22) + 2 * (k.cities.length - 1),
-    );
-    k.cash -= k.cost;
+  w.shipments = [];
+  for (let k of active(w)) {
+    let policy = choose(w, k);
+    k.plan = [
+      "Seimbang",
+      "Amankan pangan",
+      "Percepat riset",
+      "Tenangkan warga",
+    ][policy];
+    produce(w, k, policy);
   }
   diplomacy(w);
   spread(w);
   traditions(w);
-  for (let k of w.ks) {
+  for (let k of active(w)) {
     let { capacity: c, area } = stats[k.id],
       p = k.pop,
       r = () => rand(w);
-    let policy = w.mode === "ruler" && w.ruler === k.id ? k.policy : 0;
+    let policy = choose(w, k);
+    consume(w, k);
     if (policy === 3) k.stability = Math.min(100, k.stability + 4);
-    let balance = k.food;
+    let balance =
+      k.cities.reduce((s, c) => s + c.shortage, 0) > k.pop * 0.05 ? -1 : 1;
     let oldStability = k.stability;
     k.stability = bound(
       k.stability +
         (crown(k).mind === 0 ? 1 : 0) +
-        (balance < 0 ? -12 : k.cash === 0 ? -3 : 2),
+        (balance < 0 ? -12 : k.cash === 0 ? -1 : 2),
       15,
       100,
     );
@@ -76,19 +60,6 @@ export function step(w) {
       );
     if (oldStability < 45 && k.stability >= 45) log(w, k, "ketertiban pulih");
 
-    k.food = Math.max(0, Math.min(c, balance));
-    if (balance < 0 && !k.crisis)
-      log(w, k, "kekurangan " + -balance + " pangan");
-    k.crisis = balance < 0;
-    let change =
-      p * 0.07 * (0.5 + k.stability / 180) * (1 - p / (c * 1.1)) +
-      Math.min(0, balance) * 0.24;
-    if (w.plague && r() < 0.018) {
-      let loss = Math.floor(p * 0.16);
-      change -= loss;
-      log(w, k, "wabah merenggut " + loss + " jiwa");
-    }
-    k.pop = Math.max(12, Math.floor(p + change + r()));
     court(w, k);
     if (k.tech < w.cap) {
       let old = Math.floor(k.tech);
@@ -111,6 +82,7 @@ export function step(w) {
     settle(w, k, area);
     crown(k).cities += k.cities.length - before;
     if (
+      balance >= 0 &&
       k.regent === -1 &&
       k.stability >= 40 &&
       p > c * 0.65 &&
@@ -164,7 +136,9 @@ export function step(w) {
     log(w, w.ks[w.favor], "berkah berakhir");
     w.favor = -1;
   }
+  for (let k of active(w)) sync(k);
   govern(w);
+  politics(w);
   if (w.year % 10 === 0) record(w);
   if (w.year % 25 === 0)
     log(
@@ -172,6 +146,6 @@ export function step(w) {
       null,
       total(w) +
         " jiwa · terpadat " +
-        w.ks.reduce((a, b) => (a.pop > b.pop ? a : b)).name,
+        active(w).reduce((a, b) => (a.pop > b.pop ? a : b)).name,
     );
 }

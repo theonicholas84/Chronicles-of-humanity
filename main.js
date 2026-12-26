@@ -1,3 +1,6 @@
+import { sync, active, governments, goods } from "./economy.js";
+import { studio } from "./studio.js";
+import "./studio.css";
 import { moon } from "./moon.js";
 import { icon } from "./ornament.js";
 import "./style.css";
@@ -5,7 +8,7 @@ import "./edition.css";
 import { record } from "./technology.js";
 import { controls } from "./play.js";
 import { arms } from "./heraldry.js";
-import { startEra, provinceIndex } from "./realms.js";
+import { establish, startEra, provinceIndex } from "./realms.js";
 import { atlasUI } from "./atlas-ui.js";
 import { edit } from "./editor.js";
 import { crown, houses, cultures, faiths, minds } from "./dynasty.js";
@@ -17,7 +20,8 @@ import { step, favor } from "./simulation.js";
 import { total, log } from "./history.js";
 import { traits, survey } from "./ai.js";
 import { atlas, draw } from "./renderer.js";
-import { save, library, decode } from "./save.js";
+import "./atlas8.css";
+import { erase, save, library, decode } from "./save.js";
 const $ = (s) => document.querySelector(s),
   ui = $("main"),
   panel = $("aside"),
@@ -72,7 +76,7 @@ const options = (id, list, n) =>
 const rules = (o) =>
   [
     ["succession", "Perebutan takhta"],
-    ["trade", "Perdagangan pangan"],
+    ["trade", "Perdagangan komoditas"],
     ["war", "Konflik perbatasan"],
     ["plague", "Wabah"],
     ["famine", "Gagal panen"],
@@ -121,7 +125,7 @@ function menu() {
   close();
   resize();
   ui.innerHTML =
-    '<section class="citadel"><div class="folio"><small>✦　EDISI ATLAS　 /　 V0.5.1</small><h1>Chronicles<span>of Humanity</span></h1><div class="rule">◆</div>' +
+    '<section class="citadel"><div class="folio"><small>✦　AGE OF DISCOVERY　 /　 V0.8</small><h1>Chronicles<span>of Humanity</span></h1><div class="rule">◆</div>' +
     [
       ["create", "Ciptakan dunia"],
       ["load", "Lanjutkan dunia"],
@@ -143,7 +147,7 @@ function create() {
       '"></label><label>Peta' +
       options("type", maps, 0) +
       "</label><label>Kerajaan" +
-      options("count", [4, 5, 6], 1) +
+      options("count", [4, 5, 6, 7, 8], 1) +
       "</label><label>Era awal" +
       options("begin", eras, 0) +
       "</label><label>Batas era" +
@@ -157,14 +161,40 @@ function create() {
         famine: true,
       }) +
       btn("start", "Mulai sejarah", "gold") +
+      btn("customize", "Mulai & edit tahun 0") +
       "</div></article>",
   );
   function refresh() {
     preview = generate(
       $("#seed").value,
       +$("#type").value,
-      4 + Number($("#count").value),
+      Math.min(6, 4 + Number($("#count").value)),
     );
+    for (let j = 6; j < 4 + Number($("#count").value); j++) {
+      let best = -1,
+        score = -1;
+      preview.land.forEach((v, i) => {
+        if (v !== 3 || preview.owner[i] >= 0) return;
+        let d = Math.min(
+          ...preview.ks.map((k) =>
+            Math.hypot(
+              (k.pos % 96) - (i % 96),
+              Math.floor(k.pos / 96) - Math.floor(i / 96),
+            ),
+          ),
+        );
+        if (
+          d > score &&
+          [1, -1, 96, -96].every(
+            (t) => preview.land[i + t] > 1 && preview.owner[i + t] < 0,
+          )
+        ) {
+          score = d;
+          best = i;
+        }
+      });
+      if (!establish(preview, best)) break;
+    }
     let a = atlas(preview);
     draw(a.getContext("2d"), preview, a, { s: 10, x: 0, y: 0 }, 0, false);
     $("#preview").replaceChildren(
@@ -240,6 +270,7 @@ function play(o, id = "coh-" + Date.now()) {
     '</header><div class="zoom">' +
     btn("plus", "+") +
     btn("minus", "−") +
+    btn("rewrite", icon("rewrite"), "", "Editor dunia") +
     btn("fit", icon("fit"), "", "Pusatkan peta") +
     '</div><div class="banners"></div><nav>' +
     [
@@ -265,7 +296,9 @@ function hud() {
     w.year +
     "</b><span>" +
     total(w).toLocaleString("id") +
-    " jiwa　·　" +
+    " jiwa · " +
+    active(w).length +
+    " negeri · " +
     (w.mode === "ruler"
       ? "Penguasa"
       : w.mode === "creator"
@@ -286,6 +319,7 @@ function hud() {
       .join("");
   w.ks.forEach((k, i) => {
     let el = flags.children[i];
+    el.style.display = k.end ? "none" : "";
     if (el.dataset.sign !== String(k.sign)) {
       el.querySelector("img").outerHTML = arms(k);
       el.dataset.sign = k.sign;
@@ -299,12 +333,29 @@ function hud() {
     .forEach((b) => b.classList.toggle("on", b.dataset.a === "s" + speed));
 }
 function detail(i) {
+  if (w.ks[i].end) return actions.archive();
   selected = i;
   let k = w.ks[i],
     { area, capacity } = survey(w, k);
   show(
     arms(k) + esc(k.name),
     "<small>" +
+      governments[k.government] +
+      " · " +
+      esc(k.plan) +
+      "</small>" +
+      btn("market", "Jalur niaga") +
+      '<div class="realmstrip" style="border-color:' +
+      k.color +
+      '"><b>' +
+      esc(w.names.cultures[k.culture]) +
+      "</b>　·　" +
+      esc(w.names.faiths[k.faith]) +
+      "<br><small>" +
+      esc(k.cities[0].name) +
+      "　 /　" +
+      esc(k.cities[0].province) +
+      "</small></div><small>" +
       (k.regent >= 0 ? "Vasal " + esc(w.ks[k.regent].name) + " · " : "") +
       traits[k.trait] +
       " · " +
@@ -319,8 +370,10 @@ function detail(i) {
       k.pop +
       " jiwa · " +
       k.food +
-      " cadangan pangan<br>Kapasitas panen dasar " +
-      capacity +
+      " cadangan pangan<br>Kapasitas panen " +
+      (w.year
+        ? k.cities.reduce((s, c) => s + (c.capacity ?? 0), 0)
+        : capacity) +
       "/tahun<br>" +
       eras[Math.floor(k.tech)] +
       " · " +
@@ -337,7 +390,11 @@ function detail(i) {
       " permukiman · Panen " +
       k.harvest +
       "</div>" +
-      btn("royal", "Wangsa " + houses[crown(k).house] + " · Silsilah", "gold") +
+      btn("rewrite", "Edit kerajaan & identitas", "gold") +
+      btn(
+        "royal",
+        "Wangsa " + esc(w.names.houses[crown(k).house]) + " · Silsilah",
+      ) +
       btn("district" + i + "_0", "Provinsi · " + k.cities.length) +
       btn("arms", "Lambang kerajaan") +
       (w.ruler === i ? btn("decree", "Kebijakan penguasa", "gold") : "") +
@@ -383,12 +440,14 @@ function list(gift) {
   show(
     gift ? "Divine Favor" : "Kerajaan",
     (gift ? "Pilih penerima berkah panen." : "") +
-      w.ks
+      btn("archive", "Negara terdahulu") +
+      btn("market", "Pasar dunia") +
+      active(w)
         .map((k) =>
           btn(
             "k" + k.id,
             '<span style="color:' +
-              colors[k.id] +
+              k.color +
               '">' +
               arms(k) +
               esc(k.name) +
@@ -411,6 +470,23 @@ let slots;
 const actions = {
   close,
   create,
+  customize() {
+    actions.start();
+    speed = 0;
+    hud();
+    actions.rewrite();
+  },
+  rewrite() {
+    studio(w, Math.max(0, selected), esc, (next, i) => {
+      save(next, key);
+      w = next;
+      $(".banners").replaceChildren();
+      tile = atlas(w, layer !== 1, layer);
+      hud();
+      detail(i);
+      notice("Dunia tersimpan");
+    });
+  },
   start() {
     configure(preview);
     startEra(preview, +$("#begin").value);
@@ -429,22 +505,26 @@ const actions = {
       btn("import", "Impor JSON") +
         (slots.length ? "" : "<p>Belum ada dunia tersimpan.</p>") +
         slots
-          .map(({ w, key }, i) =>
-            w
-              ? btn(
-                  "open" + i,
-                  '<img src="' +
-                    thumb(w) +
-                    '">' +
-                    esc(w.name) +
-                    " · Tahun " +
-                    w.year +
-                    " · " +
-                    w.ks.length +
-                    " negeri" +
-                    (key ? "" : " · versi lama"),
-                )
-              : "<p>Save tidak terbaca</p>",
+          .map(
+            ({ w, key }, i) =>
+              '<div class="slot8">' +
+              (w
+                ? btn(
+                    "open" + i,
+                    '<img src="' +
+                      thumb(w) +
+                      '">' +
+                      esc(w.name) +
+                      " · Tahun " +
+                      w.year +
+                      " · " +
+                      active(w).length +
+                      " negeri" +
+                      (key ? "" : " · versi lama"),
+                  )
+                : "<p>Save tidak terbaca · " + slots[i].source + "</p>") +
+              btn("erase" + i, "Hapus", "red8") +
+              "</div>",
           )
           .join(""),
     );
@@ -471,7 +551,8 @@ const actions = {
   world() {
     show(
       "Dunia · " + esc(w.name),
-      "<p>" +
+      btn("rewrite", "Editor dunia", "gold") +
+        "<p>" +
         maps[w.type] +
         " · Seed " +
         esc(w.seed) +
@@ -533,15 +614,15 @@ const actions = {
     const k = w.ks[selected],
       p = crown(k);
     show(
-      "Wangsa " + houses[p.house],
+      "Wangsa " + esc(w.names.houses[p.house]),
       "<small>" +
         esc(k.name) +
         " · Tahun " +
         w.year +
         "</small><p>Budaya " +
-        cultures[k.culture] +
+        esc(w.names.cultures[k.culture]) +
         " · Kepercayaan " +
-        faiths[k.faith] +
+        esc(w.names.faiths[k.faith]) +
         '</p><div class="ledger"><b>' +
         esc(p.name) +
         " · " +
@@ -577,7 +658,7 @@ const actions = {
               "bio" + i,
               esc(r.name) +
                 " · " +
-                houses[r.house] +
+                esc(w.names.houses[r.house]) +
                 "<br><small>" +
                 r.start +
                 " – " +
@@ -594,7 +675,7 @@ const actions = {
   },
   economy() {
     let k = w.ks[selected],
-      net = k.tax + k.exports - k.cost - k.imports;
+      net = k.transfer + k.tax + k.exports - k.cost - k.imports;
     show(
       "Kota & ekonomi",
       "<small>" +
@@ -606,7 +687,9 @@ const actions = {
         " koin</b> · Perubahan " +
         (net > 0 ? "+" : "") +
         net +
-        "<br>Pajak +" +
+        "<br>Transfer wilayah " +
+        k.transfer +
+        " · Pajak +" +
         k.tax +
         " · Ekspor +" +
         k.exports +
@@ -639,8 +722,98 @@ const actions = {
               " · Lihat peta</small></button>",
           )
           .join("") +
-        "<p>Setiap permukiman baru membutuhkan 55 koin dan 80 pangan, menambah kapasitas panen dasar 3,5% dan biaya tahunan 2 koin.</p>" +
+        "<p>Setiap permukiman baru membutuhkan 55 koin dan 80 pangan, lalu menerima warga dari kota terpadat.</p>" +
         btn("k" + selected, "Kembali"),
+    );
+  },
+  archive() {
+    show(
+      "Negara terdahulu",
+      w.ks
+        .filter((k) => k.end)
+        .map(
+          (k) =>
+            "<h3>" +
+            arms(k) +
+            esc(k.name) +
+            "</h3><small>" +
+            k.born +
+            " – " +
+            k.end.year +
+            " · " +
+            governments[k.government] +
+            "</small><p>" +
+            esc(k.end.reason) +
+            "<br>" +
+            k.end.pop +
+            " jiwa · " +
+            k.end.cash +
+            " koin<br>" +
+            k.cities.map((c) => esc(c.name)).join(" · ") +
+            "</p>" +
+            btn(
+              "person" + k.id + "_" + (k.line.length - 1),
+              "Pemimpin terakhir",
+            ) +
+            btn("past" + k.id, "Baca kronik"),
+        )
+        .join("") || "<p>Semua negara masih berdiri.</p>",
+    );
+  },
+  market() {
+    const city = (id, pos) =>
+      esc(w.ks[id].cities.find((c) => c.pos === pos)?.name ?? w.ks[id].name);
+    const cs = active(w).flatMap((k) => k.cities);
+    show(
+      "Pasar dunia",
+      "<small>TAHUN " +
+        w.year +
+        " · " +
+        cs.filter((c) => c.port >= 0).length +
+        " pelabuhan · " +
+        cs.reduce((n, c) => n + c.ships, 0) +
+        " kapal</small>" +
+        btn("map2", "Lihat jalur di peta", "gold") +
+        "<h3>Pengiriman tahun ini</h3>" +
+        (w.shipments
+          .map(
+            (s) =>
+              "<p><b>" +
+              city(s.a, s.from) +
+              " → " +
+              city(s.b, s.to) +
+              "</b><br>" +
+              s.qty +
+              " " +
+              goods[s.j] +
+              " · " +
+              s.cost +
+              " koin · " +
+              (s.sea ? "Laut" : "Darat") +
+              "</p>",
+          )
+          .join("") || "<p>Belum ada pengiriman tahun ini.</p>") +
+        "<h3>Gudang provinsi</h3>" +
+        active(w)
+          .map(
+            (k) =>
+              "<h4>" +
+              esc(k.name) +
+              "</h4>" +
+              k.cities
+                .map((c, i) =>
+                  btn(
+                    "district" + k.id + "_" + i,
+                    esc(c.name) +
+                      " · " +
+                      c.people +
+                      " jiwa" +
+                      (c.port >= 0 ? " · " + c.ships + " kapal" : ""),
+                  ),
+                )
+                .join(""),
+          )
+          .join(""),
     );
   },
   relations() {
@@ -650,17 +823,22 @@ const actions = {
       "<small>" +
         esc(k.name) +
         " · " +
-        (w.trade ? "5 pangan per koin" : "Perdagangan ditutup") +
+        (w.trade ? "Perdagangan terbuka" : "Perdagangan ditutup") +
         "</small>" +
         w.links
-          .filter((l) => l.a === selected || l.b === selected)
+          .filter(
+            (l) =>
+              !w.ks[l.a].end &&
+              !w.ks[l.b].end &&
+              (l.a === selected || l.b === selected),
+          )
           .map((l) => {
             let id = l.a === selected ? l.b : l.a,
               flow = l.a === selected ? l.flow : -l.flow,
               end = Math.max(l.pact, l.peace);
             return (
               '<p><b style="color:' +
-              colors[id] +
+              w.ks[id].color +
               '">' +
               esc(w.ks[id].name) +
               "</b> · " +
@@ -670,11 +848,19 @@ const actions = {
               l.trust +
               " / 100<br>" +
               (flow
-                ? (flow > 0 ? "Ekspor " : "Impor ") + Math.abs(flow)
+                ? (flow > 0 ? "Ekspor " : "Impor ") +
+                  Math.abs(flow) +
+                  " " +
+                  (goods[
+                    w.shipments.find(
+                      (s) =>
+                        s.a + s.b === selected + id && [s.a, s.b].includes(id),
+                    )?.j
+                  ] ?? "unit")
                 : "Tanpa transaksi") +
               " · Total " +
               l.volume +
-              " pangan</p>"
+              " unit</p>"
             );
           })
           .join("") +
@@ -684,12 +870,13 @@ const actions = {
   layer() {
     show(
       "Lapisan peta",
-      btn("replay", "Atlas waktu", "gold") +
+      btn("market", "Pasar dunia · Kargo", "gold") +
+        btn("replay", "Atlas waktu", "gold") +
         btn("book", "Ensiklopedia") +
         layers
           .map((s, i) => btn("map" + i, s, i === layer ? "on" : ""))
           .join("") +
-        "<p>Budaya dan kepercayaan memakai warna kelompok. Untuk penduduk, kas, teknologi kerajaan dan pengetahuan bangsa, semakin terang semakin tinggi.</p><p>Perdagangan · Garis emas menunjukkan pengiriman tahun ini. Garis putus menunjukkan rute dalam 10 tahun terakhir.</p><p>Diplomasi · Hijau untuk aliansi, merah untuk ketegangan, putih putus untuk gencatan senjata.</p>",
+        "<p>Budaya dan kepercayaan memakai warna kelompok. Untuk penduduk, kas, teknologi kerajaan dan pengetahuan bangsa, semakin terang semakin tinggi.</p><p>Perdagangan · Emas untuk kargo darat, biru untuk pelayaran tahun ini.</p><p>Diplomasi · Hijau untuk aliansi, merah untuk ketegangan, putih putus untuk gencatan senjata.</p>",
     );
   },
   gift() {
@@ -729,6 +916,7 @@ const control = controls({
   notice,
   detail,
   refresh() {
+    active(w).forEach(sync);
     if (w.frames.at(-1).year === w.year) {
       w.frames.pop();
       record(w);
@@ -749,6 +937,33 @@ const handleAtlas = atlasUI({
 document.onclick = (e) => {
   let a = e.target.closest("button")?.dataset.a;
   if (!a) return;
+  if (/^past[0-9]+$/.test(a)) return history(+a.slice(4));
+  if (a.startsWith("district")) selected = Number(a.slice(8).split("_")[0]);
+  if (!w && /^(erase|purge)\d+$/.test(a)) {
+    let slot = slots[+a.slice(5)];
+    if (a.startsWith("erase"))
+      return show(
+        "Hapus dunia?",
+        "<p><b>" +
+          (slot.w
+            ? esc(slot.w.name) + " · Tahun " + slot.w.year
+            : "Save tidak terbaca") +
+          "</b><br>" +
+          slot.source +
+          "</p><p>Seluruh riwayat slot di perangkat ini akan dihapus permanen. File JSON yang sudah diekspor tetap aman.</p>" +
+          btn("library", "Batal", "gold") +
+          btn("purge" + a.slice(5), "Hapus permanen", "red8"),
+      );
+    try {
+      erase(slot);
+      actions.library();
+      notice("Dunia dihapus");
+    } catch (e) {
+      actions.library();
+      notice(e.message);
+    }
+    return;
+  }
   if (control.handle(a)) return;
   if (handleAtlas(a)) return;
   if (/^person/.test(a)) {
@@ -760,11 +975,11 @@ document.onclick = (e) => {
     let k = w.ks[selected],
       i = Number(a.slice(3)),
       p = k.line[i],
-      end = k.line[i + 1]?.start;
+      end = k.line[i + 1]?.start ?? k.end?.year;
     show(
       esc(p.name),
       "<small>Wangsa " +
-        houses[p.house] +
+        esc(w.names.houses[p.house]) +
         " · " +
         minds[p.mind] +
         "</small><p>Lahir " +
@@ -776,7 +991,11 @@ document.onclick = (e) => {
         " pada usia " +
         (p.start - p.born) +
         " tahun. " +
-        (end ? "Wafat tahun " + end + "." : "Masih memerintah.") +
+        (k.line[i + 1]
+          ? "Wafat tahun " + end + "."
+          : k.end
+            ? "Masa jabatan berakhir tahun " + end + "."
+            : "Masih memerintah.") +
         "</p>" +
         (p.parent >= 0
           ? btn("bio" + p.parent, "Orang tua · " + esc(k.line[p.parent].name))
@@ -785,7 +1004,7 @@ document.onclick = (e) => {
           ? "<p>Menikahi " +
             esc(p.spouse.name) +
             " dari Wangsa " +
-            houses[p.spouse.house] +
+            esc(w.names.houses[p.spouse.house]) +
             " pada tahun " +
             p.spouse.year +
             ".</p>"
@@ -806,10 +1025,10 @@ document.onclick = (e) => {
         " permukiman dan melewati " +
         p.eras +
         " batas era.</p>" +
-        (end
+        (k.line[i + 1]
           ? btn("bio" + (i + 1), "Penerus · " + esc(k.line[i + 1].name))
           : "") +
-        btn("royal", "Silsilah"),
+        (k.end ? btn("archive", "Negara terdahulu") : btn("royal", "Silsilah")),
     );
   } else if (/^map([0-9]|10)$/.test(a)) {
     layer = Number(a.slice(3));
@@ -818,7 +1037,7 @@ document.onclick = (e) => {
     notice(
       layers[layer] + (layer >= 6 && layer < 10 ? " · terang = tinggi" : ""),
     );
-  } else if (/^city[0-3]$/.test(a)) {
+  } else if (/^city[0-7]$/.test(a)) {
     let pos = w.ks[selected].cities[Number(a.slice(4))].pos;
     cam = {
       s: 68,
@@ -848,6 +1067,7 @@ $("#file").onchange = async (e) => {
   e.target.value = "";
 };
 onkeydown = (e) => {
+  if (document.querySelector("dialog[open]")) return;
   if (e.key === "Escape") close();
   if (w && panel.hidden && e.code === "Space") {
     e.preventDefault();
@@ -907,7 +1127,12 @@ canvas.onpointerup = (e) => {
 function frame(t) {
   let dt = Math.min(250, t - last);
   last = t;
-  if (w && panel.hidden && !document.hidden) {
+  if (
+    w &&
+    panel.hidden &&
+    !document.hidden &&
+    !document.querySelector("dialog[open]")
+  ) {
     acc += dt * speed;
     if (acc >= 1000) {
       let event = w.events[0];

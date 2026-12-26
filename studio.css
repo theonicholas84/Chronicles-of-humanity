@@ -1,0 +1,194 @@
+.studio {
+  background: #0b252b;
+  color: #fff2d4;
+  width: min(720px, 96vw);
+  height: min(760px, 94dvh);
+  padding: 0;
+  border: 1px solid #c49c56;
+  border-radius: 13px;
+  box-shadow: 0 8px 70px #020f18;
+}
+.studio::backdrop {
+  background: #041119bd;
+  backdrop-filter: blur(3px);
+}
+.studio form {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  height: 100%;
+}
+.mast,
+.apply,
+.portrait {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 15px 20px;
+  justify-content: space-between;
+}
+.mast h2 {
+  font-size: 26px;
+}
+.mast select {
+  width: 47%;
+  color: #ffdb90;
+}
+.chapters {
+  display: flex;
+  overflow-x: auto;
+  background: #071b22;
+  padding: 5px;
+  scrollbar-width: thin;
+}
+.chapters button {
+  border: none;
+  white-space: nowrap;
+  font-size: 14px;
+  flex: 1;
+  padding: 8px;
+}
+.chapters .on {
+  box-shadow: inset 0 -2px #ebb864;
+}
+.sheet {
+  overflow: auto;
+  padding: 14px 22px 22px;
+  overscroll-behavior: contain;
+}
+.sheet h3 {
+  color: #ffd589;
+  margin: 16px 0;
+  font-size: 21px;
+}
+.sheet input,
+.sheet select,
+.mast select {
+  background: #081c23;
+  min-width: 0;
+}
+.sheet input[type="color"] {
+  padding: 3px;
+}
+.sheet label {
+  overflow-wrap: anywhere;
+  margin: 10px 0;
+}
+.sheet p {
+  color: #b9d2cb;
+  font-size: 14px;
+  padding: 12px 0;
+}
+.portrait {
+  justify-content: start;
+  background: #11353a;
+  border-left: 3px solid #dfbd74;
+  overflow-wrap: anywhere;
+}
+.portrait img.arms {
+  width: 50px;
+}
+.portrait h3 {
+  font-size: 25px;
+  margin: 2px 0;
+}
+.apply {
+  border-top: 1px solid #526159;
+  justify-content: end;
+  flex-wrap: wrap;
+}
+.apply span {
+  margin-right: auto;
+  color: #ffba96;
+  font-size: 13px;
+}
+.banners span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+aside h2,
+aside button {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  .studio {
+    height: 96dvh;
+  }
+  .mast,
+  .sheet,
+  .apply {
+    padding: 12px;
+  }
+  .mast h2 {
+    font-size: 21px;
+  }
+  .sheet label {
+    font-size: 14px;
+  }
+  .sheet input,
+  .sheet select {
+    width: 56%;
+    font-size: 16px;
+  }
+  .apply button {
+    font-size: 14px;
+  }
+  .apply span:not(:empty) {
+    width: 100%;
+  }
+}
+@media (max-height: 480px) {
+  .mast,
+  .apply {
+    padding: 4px 12px;
+  }
+  .mast small {
+    display: none;
+  }
+  .mast h2 {
+    font-size: 18px;
+  }
+  .chapters button {
+    min-height: 34px;
+  }
+}
+.realmstrip {
+  background: #123339;
+  padding: 10px 14px;
+  border-left: 4px solid;
+  margin-bottom: 10px;
+  overflow-wrap: anywhere;
+}
+.studio input,
+.studio select {
+  color: #fff4d8;
+}
+table.ledger {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+}
+table.ledger td,
+table.ledger th {
+  padding: 7px 2px;
+  border-bottom: 1px solid #ba95514a;
+  text-align: right;
+}
+table.ledger th {
+  color: #ebcb8c;
+}
+table.ledger :first-child {
+  text-align: left;
+}
+.banners {
+  max-height: 60dvh;
+  overflow: auto;
+}
+@media (max-width: 900px) {
+  .banners {
+    max-width: 88vw;
+  }
+  .banners button {
+    flex: 0 0 40px;
+    width: 40px;
+  }
+}

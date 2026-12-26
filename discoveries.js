@@ -2,7 +2,7 @@ import { paths, effects } from "./technology.js";
 import { eras } from "./generator.js";
 import { cultures } from "./dynasty.js";
 import { arms } from "./heraldry.js";
-const icons = [
+export const icons = [
   "M12 22V3M12 17Q3 17 4 9Q12 10 12 17M12 12Q20 11 20 4Q12 5 12 12",
   "M4 21L16 7M10 4L14 2L22 10L19 14Z",
   "M4 20H20M6 17V10M12 17V10M18 17V10M3 7L12 2L21 7Z",
@@ -11,17 +11,19 @@ const icons = [
 export const dateText = (y) =>
   y === null
     ? "Belum ditemukan"
-    : y === -2
-      ? "Warisan pemisahan"
-      : y < 0
-        ? "Warisan save"
-        : y === 0
-          ? "Sejak awal"
-          : "Tahun " + y;
+    : y === -3
+      ? "Editor"
+      : y === -2
+        ? "Warisan pemisahan"
+        : y < 0
+          ? "Warisan save"
+          : y === 0
+            ? "Sejak awal"
+            : "Tahun " + y;
 export function graph(w, k, t, folk, btn, esc) {
   let offset = folk ? 0 : 2,
     group = w.ks
-      .filter((x) => x.culture === k.culture)
+      .filter((x) => !x.end && x.culture === k.culture)
       .map((x) => esc(x.name))
       .join(", ");
   let body =
@@ -31,10 +33,10 @@ export function graph(w, k, t, folk, btn, esc) {
     '</div><div class="researchName">' +
     arms(k) +
     "<div><b>" +
-    (folk ? cultures[k.culture] : esc(k.name)) +
+    (folk ? esc(w.names.cultures[k.culture]) : esc(k.name)) +
     "</b> · " +
     t.dates.flat().filter((x) => x !== null).length +
-    " / 12<br><small>" +
+    " / 12 tonggak utama<br><small>" +
     (folk ? group : "Batas " + eras[w.cap]) +
     "</small></div></div>";
   body +=
@@ -93,61 +95,11 @@ export function graph(w, k, t, folk, btn, esc) {
   }
   return (
     body +
-    '</div></div><div id="explain">Geser mendatar dan pilih teknologi. Kedua simpul dalam satu era diperlukan untuk membuka era berikutnya.</div>' +
-    btn("registry", "Daftar penemuan dunia", "gold") +
+    "</div></div><p>Uji gagal · " +
+    t.failures +
+    (t.retry > w.year ? " · Riset dilanjutkan tahun " + t.retry : "") +
+    '</p><div id="explain">Geser mendatar dan pilih teknologi. Kedua simpul dalam satu era diperlukan untuk membuka era berikutnya.</div>' +
+    btn("registry", "Pohon dunia · 72 teknologi", "gold") +
     btn("k" + k.id, "Kembali ke kerajaan")
-  );
-}
-export function registry(w, esc, btn) {
-  let entries = [];
-  for (let j = 0; j < 4; j++)
-    for (let n = 1; n <= 6; n++) {
-      let list = (j < 2 ? w.peoples : w.ks.map((k) => k.stateTech))
-        .map((t, i) => ({
-          y: t.dates[j % 2][n - 1],
-          name: j < 2 ? cultures[i] : esc(w.ks[i].name),
-        }))
-        .filter((e) => e.y !== null)
-        .sort(
-          (a, b) =>
-            (a.y === -2 ? Infinity : a.y) - (b.y === -2 ? Infinity : b.y),
-        );
-      entries.push({ n, j, list });
-    }
-  entries.sort((a, b) => a.n - b.n);
-  return (
-    "<p><b>" +
-    entries.filter((e) => e.list.length).length +
-    " / 24</b> teknologi ditemukan atau diwarisi. Pilih nama untuk melihat seluruh pemilik dan tanggalnya.</p>" +
-    entries
-      .map(
-        ({ n, j, list }) =>
-          "<details><summary><b>" +
-          paths[j][n] +
-          "</b> · " +
-          (list.length
-            ? list[0].name + " · " + dateText(list[0].y)
-            : "Belum ada") +
-          "</summary><small>" +
-          eras[n] +
-          " · " +
-          (j < 2 ? "Bangsa" : "Kerajaan") +
-          " · " +
-          effects[j] +
-          "</small>" +
-          list
-            .map(
-              (e) =>
-                '<div class="row">' +
-                e.name +
-                "<b>" +
-                dateText(e.y) +
-                "</b></div>",
-            )
-            .join("") +
-          "</details>",
-      )
-      .join("") +
-    btn("realms", "Pilih kerajaan")
   );
 }

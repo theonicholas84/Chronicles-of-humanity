@@ -10,5 +10,5 @@
     "test": "node --test"
   },
   "name": "chronicles-of-humanity",
-  "version": "0.5.1"
+  "version": "0.8.0"
 }

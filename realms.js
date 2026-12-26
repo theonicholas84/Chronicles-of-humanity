@@ -1,3 +1,5 @@
+import { economy, active, aggregate, sync } from "./economy.js";
+import { identities } from "./identity.js";
 import { cityPop, distance } from "./kingdoms.js";
 import { log } from "./history.js";
 import { generate, yields, near, eras } from "./generator.js";
@@ -5,6 +7,7 @@ import { record } from "./technology.js";
 export const policies = ["Seimbang", "Lumbung desa", "Akademi", "Pajak ringan"];
 export const titles = ["Pusat", "Lumbung", "Niaga", "Perguruan"];
 export function dates(t, initial = -1) {
+  delete t.marks;
   t.dates = t.points.map((x) =>
     Array.from({ length: 6 }, (_, i) => (x >= i + 1 ? initial : null)),
   );
@@ -31,7 +34,7 @@ export function modernize(w) {
     f.seats = f.data.map((d, i) =>
       w.ks[i].cities.slice(0, d[6]).map((c) => [c.name, c.pos]),
     );
-  return w;
+  return identities(w);
 }
 export function startEra(w, n) {
   if (!Number.isInteger(n) || n < 0 || n > 6 || w.year !== 0)
@@ -84,13 +87,13 @@ export function build(w, k, i, type) {
   c.works = type;
   k.cash -= 30;
   k.cost += 30;
-  log(w, k, c.name + " membangun " + titles[type] + " · 30 koin");
+  log(w, k, c.province + " membangun " + titles[type] + " · 30 koin");
   return true;
 }
 export function establish(w, pos, parent = null, index = -1) {
   let id = w.ks.length;
   if (
-    id >= 6 ||
+    id >= 12 ||
     !Number.isInteger(pos) ||
     !(w.land[pos] > 1) ||
     (!parent &&
@@ -104,8 +107,27 @@ export function establish(w, pos, parent = null, index = -1) {
     (!district || index === 0 || district.city.pos !== pos || district.pop < 12)
   )
     return false;
-  let k = generate(w.seed + "-" + w.year + "-" + pos, 0, 6).ks[id];
-  k.name = parent ? district.city.name : ["Avara", "Tirun"][id - 4];
+  let k = generate(w.seed + "-" + w.year + "-" + pos, 0, 6).ks[id % 6];
+  k.id = id;
+  k.color = [
+    "#ff7868",
+    "#66daff",
+    "#ffcf51",
+    "#ce99ff",
+    "#7af4b2",
+    "#ff98bc",
+    "#d5e356",
+    "#ba93ff",
+    "#ffbc86",
+    "#91cce2",
+    "#f49873",
+    "#b9dbb0",
+  ][id];
+  k.name = parent
+    ? district.city.province
+    : ["Avara", "Tirun", "Maris", "Kelana", "Aluna", "Veyra", "Nusa", "Adara"][
+        id - 4
+      ];
   k.pos = pos;
   k.since = w.year;
   k.line[0].start = w.year;
@@ -114,6 +136,7 @@ export function establish(w, pos, parent = null, index = -1) {
     {
       pos,
       name: k.name,
+      province: district?.city.province || k.name,
       year: w.year,
       loyalty: 80,
       works: district?.city.works || 0,
@@ -124,7 +147,7 @@ export function establish(w, pos, parent = null, index = -1) {
   dates(folk);
   for (let a of w.ks) {
     a.influence.push(0);
-    a.groups.push(0);
+    if (id < 6) a.groups.push(0);
     w.links.push({
       a: a.id,
       b: id,
@@ -137,21 +160,33 @@ export function establish(w, pos, parent = null, index = -1) {
     });
   }
   w.ks.push(k);
-  w.peoples.push(folk);
+  if (id < 6) w.peoples.push({ ...folk, failures: 0, retry: 0 });
   defaults(w, k);
+  k.sign = id % 6;
+  k.culture = k.faith = id % 6;
+  k.groups = w.peoples.map((_, i) => +(i === k.culture));
+  economy(k);
   if (parent) {
+    k.cities = [structuredClone(district.city)];
+    k.cities[0].loyalty = 75;
     k.pop = district.pop;
     parent.pop -= k.pop;
-    for (let key of ["cash", "food"]) {
+    for (let key of ["cash"]) {
       k[key] = Math.floor(parent[key] / parent.cities.length);
       parent[key] -= k[key];
+      parent.transfer -= k[key];
+      k.transfer += k[key];
     }
     parent.lost++;
     parent.cities.splice(index, 1);
+    aggregate(parent);
+    aggregate(k);
     k.culture = parent.culture;
     k.faith = parent.faith;
     k.groups = parent.groups.slice();
     k.stateTech = structuredClone(parent.stateTech);
+    k.stateTech.retry = 0;
+    k.stateTech.failures = 0;
     k.tech = parent.tech;
     k.inherited = Math.floor(parent.tech);
     dates(k.stateTech, -2);
@@ -166,12 +201,12 @@ export function establish(w, pos, parent = null, index = -1) {
   return true;
 }
 export function govern(w) {
-  for (let k of w.ks.slice()) {
+  for (let k of active(w)) {
     // A prolonged loss of authority makes the realm a tributary until recovery.
     if (k.stability <= 25 && k.cash === 0) k.fall++;
     else k.fall = 0;
     if (k.fall >= 12 && k.regent < 0 && w.war) {
-      let protector = w.ks
+      let protector = active(w)
         .filter(
           (x) =>
             x.id !== k.id &&
@@ -205,12 +240,22 @@ export function govern(w) {
     for (let [i, c] of k.cities.entries()) {
       c.loyalty = Math.max(
         0,
-        Math.min(100, c.loyalty + (k.crisis ? -8 : k.stability < 45 ? -4 : 2)),
+        Math.min(
+          100,
+          c.loyalty +
+            (k.government === 2 ? 1 : 0) +
+            (c.shortage ? -8 : k.stability < 45 ? -4 : 2),
+        ),
       );
       if (!ruling && !c.works && k.cash > 130 && w.year % 10 === 0)
-        build(w, k, i, 1 + ((i + k.trait) % 3));
+        build(
+          w,
+          k,
+          i,
+          c.shortage || k.food < k.pop * 0.25 ? 1 : c.port >= 0 ? 2 : 3,
+        );
       if (i && c.loyalty <= 15 && w.war) {
-        log(w, k, "pemberontakan di " + c.name);
+        log(w, k, "pemberontakan di " + c.province);
         if (!establish(w, c.pos, k, i)) {
           c.loyalty = 55;
           k.food = Math.floor(k.food * 0.8);
@@ -259,7 +304,7 @@ export function validateRealms(w, int) {
       !int(k.sign, 5) ||
       !int(k.policy, 3) ||
       !Array.isArray(k.groups) ||
-      k.groups.length !== w.ks.length ||
+      k.groups.length !== Math.min(6, w.ks.length) ||
       !k.groups.every((x) => Number.isFinite(x) && x >= 0 && x < 1.001) ||
       Math.abs(k.groups.reduce((a, b) => a + b, 0) - 1) > 0.0001 ||
       !k.cities.every((c) => int(c.works, 3) && int(c.loyalty, 100))
@@ -275,7 +320,7 @@ export function validateRealms(w, int) {
           row.length === 6 &&
           row.every((y, j) =>
             j < Math.floor(t.points[i])
-              ? y === -1 || y === -2 || int(y, w.year)
+              ? y === -3 || y === -1 || y === -2 || int(y, w.year)
               : y === null,
           ),
       )
@@ -289,7 +334,16 @@ export function validateRealms(w, int) {
         (list, i) =>
           Array.isArray(list) &&
           list.length === f.data[i][6] &&
-          list.every((c) => typeof c[0] === "string" && int(c[1], 9215)),
+          list.every(
+            (c) =>
+              typeof c[0] === "string" &&
+              int(c[1], 9215) &&
+              (c.length === 2 ||
+                ((c.length === 4 ||
+                  (c.length === 5 && (c[4] === null || int(c[4], 1e6)))) &&
+                  typeof c[2] === "string" &&
+                  int(c[3], 3))),
+          ),
       )
     )
       throw Error("Arsip provinsi tidak valid");

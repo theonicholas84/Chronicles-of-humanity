@@ -1,3 +1,4 @@
+import { market, local, sync } from "./economy.js";
 import { log } from "./history.js";
 export const distance = (a, b) =>
   Math.hypot((a % 96) - (b % 96), Math.floor(a / 96) - Math.floor(b / 96));
@@ -46,61 +47,21 @@ export const status = (w, l) =>
           ? "Bersahabat"
           : "Netral";
 export const cityPop = (k, i) =>
-  i
+  k.cities[i].people ??
+  (i
     ? Math.floor(k.pop / (k.cities.length + 1))
-    : k.pop - (k.cities.length - 1) * Math.floor(k.pop / (k.cities.length + 1));
+    : k.pop -
+      (k.cities.length - 1) * Math.floor(k.pop / (k.cities.length + 1)));
 export const rank = (p) => (p < 140 ? "Desa" : p < 450 ? "Kota" : "Metropolis");
 export function report(w, l, s) {
   log(w, w.ks[l.a], w.ks[l.b].name + " · " + s);
   w.events[0].push(l.b);
 }
-export function exchange(w, l) {
-  let a = w.ks[l.a],
-    b = w.ks[l.b];
-  l.flow = 0;
-  if (!w.trade || l.trust < 0 || l.peace > w.year) return;
-  let [seller, buyer] = a.food / a.pop > b.food / b.pop ? [a, b] : [b, a];
-  let d = distance(a.pos, b.pos);
-  if (
-    d >
-    36 +
-      Math.floor(Math.max(a.stateTech.points[1], b.stateTech.points[1])) * 5 +
-      (a.trait === 3 || b.trait === 3 ? 18 : 0)
-  )
-    return;
-  let reserve = seller.trait === 3 ? 0.3 : 0.48;
-  let need = Math.ceil(buyer.pop * 0.35) - buyer.food;
-  let units = Math.min(
-    Math.floor((seller.food - seller.pop * reserve) / 5),
-    Math.ceil(need / 5),
-    buyer.cash,
-    5 + seller.cities.length * 3 + Math.floor(seller.tech) * 2,
-  );
-  if (units <= 0) return;
-  seller.food -= units * 5;
-  buyer.food += units * 5;
-  seller.cash += units;
-  buyer.cash -= units;
-  seller.exports += units;
-  buyer.imports += units;
-  l.flow = units * 5 * (seller === a ? 1 : -1);
-  l.volume += units * 5;
-  if (l.last < 0 || w.year - l.last > 20)
-    report(
-      w,
-      l,
-      seller.name + " mengirim " + units * 5 + " pangan ke " + buyer.name,
-    );
-  l.last = w.year;
-  l.trust = Math.min(
-    100,
-    l.trust + (a.line.at(-1).mind === 3 || b.line.at(-1).mind === 3 ? 6 : 4),
-  );
-}
 export function diplomacy(w) {
   for (let l of w.links) {
     let a = w.ks[l.a],
       b = w.ks[l.b];
+    if (a.end || b.end) continue;
     if (l.peace === w.year) report(w, l, "gencatan senjata usai");
     if (l.pact === w.year) {
       report(w, l, "aliansi berakhir");
@@ -121,7 +82,7 @@ export function diplomacy(w) {
         100,
       );
     }
-    exchange(w, l);
+    market(w, l);
     if (
       l.trust >= 55 &&
       (l.pact === 0 || l.pact + 5 <= w.year) &&
@@ -158,9 +119,23 @@ export function settle(w, k, area) {
     }
   if (pos < 0) return;
   let name = ["", "Teluk ", "Bukit ", "Sari "][n] + k.name;
-  k.cities.push({ pos, name, year: w.year, works: 0, loyalty: 80 });
+  k.cities.push({
+    pos,
+    name,
+    province: name,
+    year: w.year,
+    works: 0,
+    loyalty: 80,
+  });
+  const donor = k.cities
+    .slice(0, -1)
+    .reduce((a, b) => (a.people > b.people ? a : b));
+  const moved = Math.floor(donor.people * 0.32);
+  donor.people -= moved;
+  local(k.cities.at(-1), moved, 0);
   k.cash -= 55;
   k.cost += 55;
   k.food -= 80;
+  sync(k);
   log(w, k, "mendirikan " + name + " · 55 koin dan 80 pangan");
 }

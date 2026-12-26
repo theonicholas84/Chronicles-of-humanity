@@ -1,3 +1,4 @@
+import { goods, deposits } from "./economy.js";
 import { build, establish, policies, provinces, titles } from "./realms.js";
 import { arms } from "./heraldry.js";
 import { cultures } from "./dynasty.js";
@@ -18,16 +19,18 @@ export function controls({
     let w = world();
     show(
       "Cara bermain",
-      btn("observe", "Pengamat", w.mode === "observer" ? "on" : "") +
+      btn("rewrite", "Editor dunia", "gold") +
+        btn("observe", "Pengamat", w.mode === "observer" ? "on" : "") +
         btn("creator", "Pencipta", w.mode === "creator" ? "on" : "") +
         (w.mode === "creator"
           ? "<p>Ketuk kerajaan untuk menambah warga, memicu bencana, atau memerdekakan provinsi.</p>" +
-            (w.ks.length < 6
+            (w.ks.length < 12
               ? btn("found", "Dirikan kerajaan baru", "gold")
-              : "Enam slot kerajaan terisi.")
+              : "Batas 12 negara sepanjang sejarah tercapai.")
           : "") +
         "<h3>Memerintah sebagai</h3>" +
         w.ks
+          .filter((k) => !k.end)
           .map((k) =>
             btn(
               "rule" + k.id,
@@ -49,14 +52,56 @@ export function controls({
       '<div class="switch">' +
       data
         .map(({ city }, i) =>
-          btn("district" + id + "_" + i, esc(city.name), n === i ? "on" : ""),
+          btn(
+            "district" + id + "_" + i,
+            esc(city.province),
+            n === i ? "on" : "",
+          ),
         )
         .join("") +
       "</div>";
     body +=
+      "<h3>" +
+      esc(c.name) +
+      " · " +
+      c.people +
+      " jiwa</h3><small>" +
+      (c.port >= 0 ? "Pelabuhan · " + c.ships + " kapal" : "Tanpa pelabuhan") +
+      '</small><table class="ledger"><tr><th>Komoditas</th><th>Produksi</th><th>Stok</th></tr>' +
+      goods
+        .map(
+          (g, i) =>
+            "<tr><td>" +
+            g +
+            "</td><td>+" +
+            c.output[i] +
+            "</td><td>" +
+            c.stock[i] +
+            "</td></tr>",
+        )
+        .join("") +
+      "</table><p>Sumber lokal · " +
+      (goods
+        .slice(0, 5)
+        .filter((_, j) => d.land.some((i) => deposits(w, i)[j] > 0))
+        .join(", ") || "–") +
+      "</p><p>Penerimaan " +
+      c.income +
+      " · Biaya " +
+      c.expense +
+      "<br>Saldo lokal " +
+      c.balance +
+      " koin · Defisit pangan " +
+      c.shortage +
+      "</p>" +
+      btn("market", "Pasar dunia");
+    body +=
       "<p>" +
       arms(k) +
       esc(k.name) +
+      " · " +
+      "Pusat " +
+      esc(c.name) +
       " · " +
       d.land.length +
       " petak · " +
@@ -73,21 +118,25 @@ export function controls({
     if (w.ruler === id)
       body +=
         "<small>30 koin per proyek. Proyek baru mengganti yang lama.</small>" +
-        ["Lumbung · panen +4%", "Niaga · pajak +8%", "Perguruan · riset +10%"]
+        [
+          "Lumbung · kapasitas +18%",
+          "Niaga · bengkel lebih produktif",
+          "Perguruan · riset +10%",
+        ]
           .map((name, i) =>
             c.works === i + 1
               ? ""
               : btn("work" + id + "_" + n + "_" + (i + 1), name),
           )
           .join("");
-    if (w.mode === "creator" && n > 0 && w.ks.length < 6)
+    if (w.mode === "creator" && n > 0 && w.ks.length < 12)
       body += btn("split" + id + "_" + n, "Merdekakan provinsi");
     body +=
       "<p>Komposisi penduduk kerajaan<br>" +
       k.groups
         .map((share, i) =>
           share > 0.0005
-            ? cultures[i] + " " + (share * 100).toFixed(1) + "%"
+            ? esc(w.names.cultures[i]) + " " + (share * 100).toFixed(1) + "%"
             : "",
         )
         .filter(Boolean)
@@ -100,9 +149,9 @@ export function controls({
     let w = world();
     if (!w) return false;
     if (a === "modes") modes();
-    else if (a === "observe" || a === "creator" || /^rule[0-5]$/.test(a)) {
+    else if (a === "observe" || a === "creator" || /^rule[0-9]+$/.test(a)) {
       founding = false;
-      w.ruler = a.startsWith("rule") ? Number(a.at(-1)) : -1;
+      w.ruler = a.startsWith("rule") ? Number(a.slice(4)) : -1;
       w.mode =
         w.ruler >= 0 ? "ruler" : a === "creator" ? "creator" : "observer";
       refresh();
@@ -133,8 +182,8 @@ export function controls({
       show(
         "Lambang kerajaan",
         '<div class="switch">' +
-          w.ks
-            .concat(Array(6 - w.ks.length).fill(null))
+          Array(6)
+            .fill(null)
             .map((_, i) =>
               btn(
                 "sign" + i,

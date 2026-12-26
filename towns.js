@@ -18,10 +18,10 @@ for (let i = 1; i <= 4; i++)
       Math.round(Math.sin(angle) * i * 11),
     ]);
   }
-export function towns(c, w, cam, t, labels) {
+export function towns(c, w, cam, t, labels, layer) {
   const s = cam.s;
   if (s < 8) return;
-  for (let k of w.ks)
+  for (let k of w.ks.filter((k) => !k.end))
     k.cities.forEach((city, index) => {
       let X = cam.x + ((city.pos % 96) + 0.5) * s,
         Y = cam.y + (Math.floor(city.pos / 96) + 0.5) * s;
@@ -34,7 +34,7 @@ export function towns(c, w, cam, t, labels) {
         return;
       let p = cityPop(k, index),
         count = buildings(p),
-        roof = roofs[k.culture],
+        roof = w.roofs[k.culture],
         advanced = k.tech >= 2;
       c.save();
       c.translate(Math.round(X), Math.round(Y));
@@ -73,7 +73,34 @@ export function towns(c, w, cam, t, labels) {
           let type = (i + city.pos) % 5,
             wall = advanced ? "#e1d2af" : "#eec892";
           box("#213f3566", x - 4, y - 1, 11, 5);
-          if (k.tech < 1) {
+          if (i === 1 && city.works && w.year >= city.year) {
+            let kind = city.works;
+            box("#493328", x - 5, y - 6, 11, 9);
+            box("#f5e2b6", x - 4, y - 5, 9, 7);
+            if (kind === 1) {
+              for (let j = 0; j < 3; j++)
+                box("#be813c", x - 4, y - 4 + 2 * j, 9, 1);
+              for (let j = 0; j < 5; j++)
+                box(
+                  j < 4 ? "#f6cf5d" : "#815a2c",
+                  x - j - 1,
+                  y - 10 + j,
+                  3 + 2 * j,
+                  1,
+                );
+            } else if (kind === 2) {
+              for (let j = 0; j < 6; j++)
+                box(j % 2 ? k.color : "#fff2cc", x - 6 + 2 * j, y - 8, 2, 5);
+              box("#6e432c", x - 5, y - 1, 11, 3);
+              box("#ffb933", x - 3, y - 2, 7, 2);
+            } else {
+              for (let j = 0; j < 3; j++)
+                box("#654b40", x - 3 + 3 * j, y - 4, 1, 6);
+              for (let j = 0; j < 6; j++)
+                box(roof, x - j, y - 11 + j, 1 + 2 * j, 1);
+              box("#fee07c", x, y - 13, 1, 4);
+            }
+          } else if (k.tech < 1) {
             box("#734a2a", x - 4, y - 2, 9, 4);
             for (let j = 0; j < 6; j++)
               box(
@@ -97,7 +124,7 @@ export function towns(c, w, cam, t, labels) {
             }
             box("#5b4032", x - 1, y - 4, 3, 5);
             box("#523e30", x, y - h - 9, 1, 10);
-            box(colors[k.id], x + 1, y - h - 9, 5, 3);
+            box(k.color, x + 1, y - h - 9, 5, 3);
           } else if (i === 5) {
             box("#855132", x - 5, y - 3, 10, 5);
             for (let j = 0; j < 6; j++)
@@ -142,7 +169,7 @@ export function towns(c, w, cam, t, labels) {
             box("#c6bba5", x - 3, y - 8, 7, 10);
             for (let j = -4; j < 5; j += 3) box("#655e59", x + j, y - 11, 2, 3);
             box("#423931", x - 1, y - 5, 3, 6);
-            box(colors[k.id], x - 1, y - 8, 3, 2);
+            box(k.color, x - 1, y - 8, 3, 2);
           } else if (type === 0) {
             // Granary on wooden piers
             for (let u of [-3, 2]) box("#583a28", x + u, y - 2, 2, 5);
@@ -206,7 +233,7 @@ export function towns(c, w, cam, t, labels) {
         c.textAlign = "center";
         c.lineWidth = 4;
         c.strokeStyle = "#132332";
-        let title = city.name + " · " + p,
+        let title = (layer === 10 ? city.province : city.name) + " · " + p,
           y = Y - s * (count > 18 ? 2.05 : count > 6 ? 1.65 : 1.25);
         c.strokeText(title, X, y);
         c.fillStyle = w.favor === k.id ? "#ffcf60" : "#fff5ce";

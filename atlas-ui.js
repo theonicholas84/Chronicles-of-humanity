@@ -1,4 +1,5 @@
-import { graph, registry, dateText } from "./discoveries.js";
+import { worldTree } from "./world-tree.js";
+import { graph, dateText } from "./discoveries.js";
 import { historical, eligible, paths, effects } from "./technology.js";
 import { eras, colors } from "./generator.js";
 import { cultures, faiths, houses } from "./dynasty.js";
@@ -51,10 +52,11 @@ export function atlasUI({ world, index, show, btn, esc, store }) {
       box.querySelector("h3").textContent =
         "Tahun " + v.year + " · " + total(v) + " jiwa";
       box.querySelector("#record").innerHTML = v.ks
+        .filter((k) => !k.end)
         .map(
           (k) =>
             '<p><b style="color:' +
-            colors[k.id] +
+            k.color +
             '">' +
             esc(k.name) +
             "</b> · " +
@@ -62,7 +64,7 @@ export function atlasUI({ world, index, show, btn, esc, store }) {
             " jiwa<br>" +
             eras[Math.floor(k.tech)] +
             " · " +
-            cultures[k.culture] +
+            esc(v.names.cultures[k.culture]) +
             " · " +
             k.cities.length +
             " permukiman</p>",
@@ -75,8 +77,11 @@ export function atlasUI({ world, index, show, btn, esc, store }) {
     let w = world();
     show(
       "Ensiklopedia",
-      "<h3>Kerajaan & kota</h3>" +
+      btn("archive", "Negara terdahulu") +
+        btn("market", "Pasar dunia") +
+        "<h3>Kerajaan & kota</h3>" +
         w.ks
+          .filter((k) => !k.end)
           .map((k) =>
             btn(
               "k" + k.id,
@@ -90,17 +95,17 @@ export function atlasUI({ world, index, show, btn, esc, store }) {
           )
           .join("") +
         "<h3>Budaya & kepercayaan</h3>" +
-        [cultures, faiths]
+        [w.names.cultures, w.names.faiths]
           .map((names, j) =>
             names
               .slice(0, w.ks.length)
               .map((name, i) => {
                 let members = w.ks.filter(
-                  (k) => (j ? k.faith : k.culture) === i,
+                  (k) => !k.end && (j ? k.faith : k.culture) === i,
                 );
                 return (
                   "<details><summary>" +
-                  name +
+                  esc(name) +
                   " · " +
                   members.reduce((n, k) => n + k.pop, 0) +
                   " jiwa</summary>" +
@@ -120,7 +125,7 @@ export function atlasUI({ world, index, show, btn, esc, store }) {
           )
           .join("") +
         "<h3>Wangsa & tokoh</h3>" +
-        houses
+        w.names.houses
           .map((h, id) => {
             let rulers = w.ks
               .flatMap((k) =>
@@ -136,7 +141,7 @@ export function atlasUI({ world, index, show, btn, esc, store }) {
               .filter(Boolean);
             return rulers.length
               ? "<details><summary>" +
-                  h +
+                  esc(h) +
                   " · " +
                   rulers.length +
                   " penguasa</summary>" +
@@ -150,7 +155,7 @@ export function atlasUI({ world, index, show, btn, esc, store }) {
   }
   function handle(a) {
     if (a === "registry") {
-      show("Penemuan dunia", registry(world(), esc, btn), true);
+      worldTree(world(), esc, show, store, index());
     } else if (a === "tree" || a === "institutions" || a === "traditions") {
       folk = a === "traditions";
       tree();
