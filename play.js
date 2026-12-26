@@ -1,3 +1,7 @@
+import { townSites, sites } from "./village.js";
+import { route, linked, price as roadPrice, pave, roadTech } from "./roads.js";
+import { panorama } from "./pixel.js";
+import { forts, buildFort, quote, unlocked } from "./defense.js";
 import { goods, deposits } from "./economy.js";
 import { build, establish, policies, provinces, titles } from "./realms.js";
 import { arms } from "./heraldry.js";
@@ -60,6 +64,58 @@ export function controls({
         )
         .join("") +
       "</div>";
+    body +=
+      panorama(w, k, c, true) + btn("city" + n, "Lihat kota · " + esc(c.name));
+    const path = n ? route(w, k, c) : [];
+    body +=
+      '<div class="lane10"><b>Jalan tanah</b> · ' +
+      (!n
+        ? "Ibu kota"
+        : linked(w, c)
+          ? "Terhubung · pajak dasar +10%"
+          : c.road
+            ? "Pekerjaan hingga " + c.road.finish
+            : !path.length
+              ? "Tidak tersambung lewat darat"
+              : !roadTech(w, k)
+                ? "Perlu Jalan tanah dan Cor perunggu"
+                : roadPrice(path) + " koin · 4 kayu dari ibu kota · 3 tahun") +
+      (c.road
+        ? btn("trail" + n, "Ikuti jalur", "gold")
+        : n && path.length && roadTech(w, k) && w.ruler === id
+          ? btn("pave" + id + "_" + n, "Bangun jalan", "gold")
+          : btn("network" + id, "Jaringan jalan")) +
+      "</div>";
+    body +=
+      "<details><summary>Bangunan khas · " +
+      townSites(w, k, c).length +
+      "</summary><p>" +
+      townSites(w, k, c)
+        .map((i) => sites[i][0])
+        .join(" · ") +
+      "</p></details>";
+    let level = c.fort || 0,
+      price = quote(k, c);
+    body += "<p>" + forts[level] + " · Pertahanan +" + level * 18 + "%</p>";
+    if (level < 6)
+      body +=
+        "<small>" +
+        forts[level + 1] +
+        " · " +
+        price[0] +
+        " koin · " +
+        price[1] +
+        " kayu · " +
+        price[2] +
+        " batu · " +
+        price[3] +
+        " besi</small>" +
+        (level >= unlocked(k, w)
+          ? "<p>Teknologi belum terbuka</p>"
+          : w.ruler === id
+            ? btn("fort" + id + "_" + n, "Bangun " + forts[level + 1], "gold")
+            : "<p>Pembangunan otomatis oleh AI</p>");
+    body += btn("defense" + id, "Riset benteng & perang");
     body +=
       "<h3>" +
       esc(c.name) +
@@ -148,7 +204,21 @@ export function controls({
   function handle(a) {
     let w = world();
     if (!w) return false;
-    if (a === "modes") modes();
+    if (/^pave\d+_\d+$/.test(a)) {
+      let [id, n] = a.match(/\d+/g).map(Number),
+        k = w.ks[id];
+      if (w.ruler === id && pave(w, k, k.cities[n])) {
+        refresh();
+        province(id, n);
+      } else notice("Periksa kas dan kayu ibu kota.");
+    } else if (/^fort[0-9]+_[0-9]+$/.test(a)) {
+      let [id, n] = a.match(/\d+/g).map(Number),
+        k = w.ks[id];
+      if (w.ruler === id && buildFort(w, k, k.cities[n])) {
+        refresh();
+        province(id, n);
+      } else notice("Periksa stok lokal, teknologi dan kas.");
+    } else if (a === "modes") modes();
     else if (a === "observe" || a === "creator" || /^rule[0-9]+$/.test(a)) {
       founding = false;
       w.ruler = a.startsWith("rule") ? Number(a.slice(4)) : -1;

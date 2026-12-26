@@ -1,4 +1,75 @@
-# Chronicles of Humanity · V0.8 Age of Discovery
+# Chronicles of Humanity · V0.10 Tribes & Trails
+
+**Lihat jalan dalam satu menit.** Buka Koleksi dunia → Impor JSON → `examples/Trails.json`. Jeda di tahun 254. Pilih Kerajaan → Namar → Jalan → Ikuti jalur. Tiga rute yang selesai pada tahun 253 menghubungkan Namar dengan Teluk Namar, Bukit Namar dan Sari Namar. Perbesar untuk melihat gerobak, warga dan fauna.
+
+![Jalan antarprovinsi](docs/roads.png)
+
+| Profil negeri | Pembangunan | Riset terpadu |
+|---|---|---|
+| ![Profil](docs/nation.png) | ![Proyek](docs/works.png) | ![Teknologi](docs/research.png) |
+
+## Dari suku ke negara
+
+Dunia baru Zaman Batu dimulai sebagai suku dengan suksesi keluarga. Dua permukiman atau 300 warga dan stabilitas minimal 45 memicu konfederasi suku. Dewan memilih penerus dan memberi tambahan satu poin loyalitas provinsi per tahun. Pemerintahan selanjutnya memerlukan paling sedikit 400 penduduk, stabilitas 55, Arsip wilayah milik kerajaan dan Seleksi benih milik etnis. Perdagangan, pelabuhan dan jumlah kota menentukan bentuk pemerintahan. Jika memilih era awal Perunggu, negeri dimulai sebagai konfederasi. Besi atau lebih tinggi dimulai dengan monarki. Dunia tersimpan mempertahankan pemerintahan yang sudah ada.
+
+## Membangun jalan
+
+1. Gunakan Mode → pilih negeri. Buka profil → Jalan → kota tujuan. Dalam mode Pengamat, AI memeriksa proyek setiap lima tahun jika kas melebihi 50 koin.
+2. Teliti Jalan tanah pada Prasarana kerajaan dan Cor perunggu pada Kerajinan etnis. Jalan memerlukan sedikitnya dua kota dan jalur daratan di dalam wilayah sendiri.
+3. Siapkan empat kayu di ibu kota dan 12 koin ditambah dua koin per langkah. Tekan Bangun jalan lalu Ikuti jalur. Pekerjaan berlangsung tiga tahun. Pajak dasar kota tujuan naik 10% setelah jalur selesai. Batas penerimaan kas masih berlaku.
+4. Jalur berpusat pada ibu kota dan putus jika koridornya kehilangan wilayah. Pekerja dan gerobak menggambarkan status jalan secara visual. Setiap gerobak tidak memiliki inventaris sendiri. Atlas waktu merekam jalur mulai V0.10. Save lama tidak memiliki rekaman jalan.
+
+## Peta dan teknologi
+
+Pohon yang sama dapat dibuka melalui menu Teknologi atau profil kerajaan. Gunakan pemilih negeri untuk membandingkan progres dua kelompok berisi masing-masing 36 simpul. Mayoritas fasilitas memerlukan kombinasi pengetahuan etnis dan teknologi negara. Prioritas riset etnis berlaku untuk semua negeri dengan etnis dominan tersebut.
+
+Ada 17 jenis bangunan dan fasilitas khas, termasuk balai adat, bengkel perunggu, kandang, rumah kurir, pemandian, kincir air, menara jam, percetakan dan stasiun. Panel provinsi menampilkan daftar fasilitas berdasarkan populasi dan syarat teknologi. Ruang peta membatasi jumlah yang digambar. Fasilitas ini menjadi penanda visual perkembangan. Proyek provinsi, benteng, pelabuhan dan jalan memiliki dampak simulasi tersendiri.
+
+Rusa, domba dan burung kini ditemani kuda, sapi, rubah, kelinci, kambing gunung, unta dan ikan. Fauna bersifat visual dan dibatasi hingga 48 sprite di layar.
+
+Uji V0.10 mencakup lima dunia hingga tahun 1.000, pengujian otomatis Node dan Chromium lokal pada 1260×780, 390×844 dan 844×390. Pengujian UI menggunakan salinan dunia dengan satu jalan dikosongkan dan bahan disediakan untuk menguji tombol pembangunan, animasi, penyelesaian, riset dan muat ulang offline. Belum diuji di Android fisik atau Vercel.
+
+## Contoh lain dari V0.9
+
+
+**Mulai dari konflik nyata dalam simulasi.** Di Koleksi dunia pilih Impor JSON dan buka `examples/Frontier.json`. Jeda segera di tahun 125. Namar sedang menyerang Orvak untuk merebut lahan subur di (33, 62). Periksa **Kerajaan → Perang dunia**. Jika bekal cukup, pertempuran diputuskan tahun 128.
+
+| Potret | Kota | Provinsi |
+|---|---|---|
+| ![Penguasa](docs/ruler.png) | ![Kota](docs/city9.png) | ![Provinsi](docs/province9.png) |
+
+## Perang dan casus belli
+
+Buka Mode → pilih negeri, lalu Perang & benteng. Dalam mode Penguasa, AI menyerahkan keputusan menyerang dan membangun benteng kepadamu. Pilih Nyatakan perang pada klaim yang tersedia. Pengamat dapat memeriksa alasan dan riwayat. AI menilai kemungkinan menyerang setiap lima tahun.
+
+- Sasaran harus berupa petak perbatasan selain pusat kota. Empat alasan yang sah adalah merebut kembali petak terakhir yang hilang dalam 60 tahun, mengambil ladang subur saat stok pangan di bawah setengah populasi, hutan saat kayu di bawah 10 atau tambang saat besi di bawah 6.
+- Konflik harus aktif. Penyerang bukan vasal, punya minimal 80 warga, stabilitas 40, 12 koin dan stok pangan 8% populasi. Kedua pihak harus bebas dari perang lain, aliansi bersama dan gencatan senjata.
+- Kampanye berjalan tiga tahun. Setiap tahun penyerang membelanjakan 4 koin dan pangan sebesar 3% penduduk, kehilangan sekitar 1,2% warga dan 2 stabilitas. Perdagangan bilateral dijeda. Kekurangan bekal, perubahan sasaran atau pencabutan hukum perang bisa mengakhiri kampanye lebih awal.
+- Kekuatan memperhitungkan penduduk, teknologi, sifat pemimpin, aliansi bertahan dan benteng provinsi. Kemenangan memindahkan satu petak. Setelah perang ada masa damai 12 tahun. Garis merah di peta menandai sasaran. Belum ada unit tentara individual, pengepungan bertahap atau pendudukan ibu kota.
+
+## Teknologi dan benteng
+
+Enam teknologi pertahanan terbuka otomatis saat Administrasi, Prasarana dan Kerajinan etnis sama-sama selesai di era terkait. Lihat syarat melalui Perang & benteng atau simpul akhir kedua cabang di Teknologi dunia. Ini enam hasil gabungan dari 72 simpul riset. Bangunan fisik memerlukan kas negara dan bahan lokal. Penguasa membangun di panel provinsi, sedangkan AI mengecek stok dan kas setiap lima tahun. Peningkatan harus berurutan.
+
+| Era | Bangunan | Koin | Kayu | Batu | Besi | Bonus total |
+|---|---|---:|---:|---:|---:|---:|
+| Perunggu | Palisade | 20 | 8 | 0 | 0 | 18% |
+| Besi | Menara kayu | 25 | 8 | 0 | 0 | 36% |
+| Klasik | Tembok batu | 30 | 4 | 8 | 0 | 54% |
+| Abad Pertengahan | Benteng berlapis | 35 | 4 | 8 | 0 | 72% |
+| Renaissance | Bastion | 40 | 4 | 8 | 4 | 90% |
+| Industrial | Benteng baja | 45 | 4 | 8 | 4 | 108% |
+
+## Pemimpin dan peta
+
+Di Editor dunia → Tokoh, ubah sifat strategis di samping kepribadian. Ahli siasat memberi bonus serangan 15%, Penjaga batas memberi bonus bertahan 15%, Insinyur menghemat koin pembangunan benteng 25% dengan pembulatan ke atas, Pendamai hanya memulai perang pemulihan wilayah saat dikendalikan AI, dan Logistik mengurangi biaya pangan kampanye separuh.
+
+Ketuk pusat permukiman untuk panorama provinsi, lalu Lihat kota untuk pemandangan kota. Arsitektur, populasi, warna atap, pelabuhan dan benteng mengikuti kondisi setempat. Panorama adalah ilustrasi prosedural. Perbesar peta untuk melihat rusa di hutan, domba di padang dan burung di atas air. Hewan bergerak sebagai unsur visual tanpa simulasi ekosistem.
+
+![Peta dekat](docs/map9.png)
+
+Save V0.8 dapat dibuka. Benteng dan kampanye lama mulai kosong. Pada Chromium lokal ukuran 1260×780, 390×844 dan 844×390 telah diuji tampilan profil, biografi, kota, provinsi, teknologi, pembangunan palisade dan deklarasi perang. Uji tombol memakai salinan lokal contoh dengan kondisi awal yang disesuaikan. Belum diuji pada Android fisik atau Vercel.
+
 
 ## Teknologi dunia
 
@@ -26,7 +97,7 @@ Dari menu utama pilih **Koleksi dunia → Hapus**. Periksa nama, tahun dan ID sl
 - **Kerajaan → Pasar dunia** memperlihatkan transaksi tahun berjalan. Pilih kota untuk memeriksa keenam stok, produksi bruto sebelum konsumsi dan perdagangan, pemasukan lokal, pengeluaran, defisit, pelabuhan dan kapal. Kas kerajaan juga mencakup belanja nasional dan transfer wilayah.
 - **Peta → Perdagangan** menandai perjalanan darat dengan garis emas putus dan pelayaran dengan garis biru. Kapal di jalur menunjukkan pengiriman tahunan. Perjalanan tidak dihitung per hari. Rute mencari sambungan medan, tanpa izin transit atau blokade negara ketiga.
 - **Peta → Ensiklopedia → Negara terdahulu** memuat tahun berdiri dan berakhir, sebab, penduduk dan kas terakhir, kota, pemimpin dan kronik. Nama lama dalam catatan mengikuti waktu peristiwa.
-- **Kerajaan → nama negeri → Pohon teknologi** menampilkan kegagalan dan masa tunggu pada pohon kerajaan serta bangsa. Setiap era menambah beban riset. Peluang dasar gagal 16%, bertambah 4 poin persentase per tingkat. Krisis dan instabilitas meningkatkan risiko kerajaan, perguruan menguranginya. Uji gagal menyisakan 65% progres tahap tersebut. Riset pada pohon itu bisa dilanjutkan enam tahun kemudian.
+- **Kerajaan → nama negeri → Teknologi** menampilkan kegagalan dan masa tunggu pada pohon kerajaan serta bangsa. Setiap era menambah beban riset. Peluang dasar gagal 16%, bertambah 4 poin persentase per tingkat. Krisis dan instabilitas meningkatkan risiko kerajaan, perguruan menguranginya. Uji gagal menyisakan 65% progres tahap tersebut. Riset pada pohon itu bisa dilanjutkan enam tahun kemudian.
 - Pilih 4–8 kerajaan awal. Setiap 100 tahun komunitas baru dapat muncul di dataran bebas yang jauh dari kota lain. Batas 12 identitas sepanjang sejarah termasuk negara yang sudah berakhir. Enam kelompok budaya dapat dipakai bersama. Negara terakhir dilindungi.
 - Monarki, republik dagang dan dewan provinsi memiliki perbedaan dalam suksesi, kepercayaan dagang atau loyalitas. Evaluasi pemerintahan berlangsung tiap 20 tahun. Mitra aliansi yang sangat dipercaya dengan perdagangan aktif, ketimpangan populasi dan kedekatan budaya atau hubungan vasal bisa bersatu. Penduduk, wilayah, kota dan kas berpindah ke negara penerus.
 - Krisis dengan stabilitas ≤25 dan kas di bawah 8, atau populasi ≤18, menambah tekanan satu poin per tahun. Pemulihan menurunkannya dua poin. Pada 14 poin negara runtuh, wilayah bebas dan 40% penduduk mengungsi ke negeri berstok pangan terbesar. Sisanya keluar dari simulasi.
@@ -100,7 +171,7 @@ npx vite preview
 
 **Era awal** berlaku sama bagi seluruh bangsa dan kerajaan. Bawaan Zaman Batu. Pilih Perunggu, Besi, Klasik, Abad Pertengahan, Renaissance atau Industrial untuk memulai dengan teknologi sebelumnya. Tahun tetap 0. Batas era otomatis disesuaikan bila lebih rendah dari era awal. Preset Pulau damai, Zaman beku dan Dua benua klasik mengubah peta, jumlah, era, konflik dan perdagangan.
 
-**Teknologi** membuka pohon lengkap. Profil kerajaan menyediakan ringkasan 24 tonggak utama dalam dua pohon dan empat fondasi Zaman Batu.
+**Teknologi** membuka pohon lengkap. Profil menampilkan dua meter riset dan membuka pohon yang sama.
 
 **Lambang kerajaan** bisa diubah melalui profil. Pilih satu dari enam motif perisai asli. Warna mengikuti kerajaan. Replay memakai lambang saat ini.
 
@@ -120,7 +191,7 @@ Pada jalur perdagangan aktif, warga dapat meninggalkan negeri yang mengalami kri
 
 ### Dua pohon teknologi
 
-Buka **Kerajaan → nama negeri → Pohon teknologi**. Pilih tab **Kerajaan** atau **Bangsa / etnis**. Ketuk simpul untuk membaca efek dan prasyarat. Prioritas mengarahkan urutan riset. Pilihan otomatis mengikuti kebutuhan masyarakat atau karakter kerajaan. Setiap era memerlukan dua simpul era sebelumnya pada pohon yang sama. Keempat cabang memiliki enam tingkat dari Perunggu sampai Industrial. Zaman Batu adalah dasar.
+Buka **Kerajaan → nama negeri → Teknologi**. Pilih tab **Kerajaan** atau **Bangsa / etnis**. Ketuk simpul untuk membaca efek dan prasyarat. Prioritas mengarahkan urutan riset. Pilihan otomatis mengikuti kebutuhan masyarakat atau karakter kerajaan. Setiap era memerlukan dua simpul era sebelumnya pada pohon yang sama. Keempat cabang memiliki enam tingkat dari Perunggu sampai Industrial. Zaman Batu adalah dasar.
 
 | Lingkup | Cabang | Manfaat per tingkat |
 |---|---|---|
@@ -190,7 +261,7 @@ Build produksi membuat sw.js yang menyimpan halaman, ikon dan aset build. Setela
 
 ## Pengujian dan roadmap
 
-Jalankan `npm test` untuk 32 tes otomatis. Jalankan `node benchmark.mjs` untuk simulasi Theo0–Theo4 selama 1.000 tahun. Tiap baris menunjukkan indeks seed, tahun, penduduk, progres negara (X berarti berakhir), jumlah kumulatif kargo laut, jumlah kegagalan riset kerajaan, sebab negara berakhir, dan kota aktif.
+Jalankan `npm test` untuk 40 tes otomatis. Jalankan `node benchmark.mjs` untuk simulasi Theo0–Theo4 selama 1.000 tahun. Tiap baris menunjukkan indeks seed, tahun, penduduk, progres negara (X berarti berakhir), jumlah kumulatif kargo laut, jumlah kegagalan riset kerajaan, sebab negara berakhir, dan kota aktif.
 
 Pengujian antarmuka V0.8 dilakukan dengan Chromium lokal pada 1260×780, 390×844 dan 844×390. Skenario meliputi 72 simpul, pemilihan kerajaan, pencarian Lokomotif, prioritas cabang, pembatalan dan penghapusan slot uji. Perangkat fisik dan deployment Vercel belum diuji.
 
@@ -204,5 +275,5 @@ Implementasi ekonomi ada di economy.js, pemerintahan di politics.js, provinsi di
 
 Lambang di tepi layar membuka profil negeri. Teknologi dan Mode kini langsung tersedia di navigasi bawah. Format save sekarang versi 7. Lihat docs/mobile.png untuk tampilan ponsel.
 
-Perbarui seluruh isi proyek di cabang produksi, termasuk vercel.json dan worker.txt. Sesudah deployment berhasil, buka URL produksi saat online. Simpan permainan lalu tutup semua tab game dan buka ulang bila tulisan AGE OF DISCOVERY / V0.8 belum muncul. Jangan hapus data situs. Ekspor JSON sebelum pindah domain karena penyimpanan lokal mengikuti domain.
+Perbarui seluruh isi proyek di cabang produksi, termasuk vercel.json dan worker.txt. Sesudah deployment berhasil, buka URL produksi saat online. Simpan permainan lalu tutup semua tab game dan buka ulang bila tulisan TRIBES & TRAILS / V0.10 belum muncul. Jangan hapus data situs. Ekspor JSON sebelum pindah domain karena penyimpanan lokal mengikuti domain.
 

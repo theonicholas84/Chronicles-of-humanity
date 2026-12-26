@@ -37,15 +37,17 @@ export function upgrade(w) {
 export const pair = (w, a, b) =>
   w.links.find((l) => l.a === Math.min(a, b) && l.b === Math.max(a, b));
 export const status = (w, l) =>
-  l.peace > w.year
-    ? "Gencatan senjata"
-    : l.pact > w.year
-      ? "Aliansi"
-      : l.trust < 0
-        ? "Tegang"
-        : l.trust >= 30
-          ? "Bersahabat"
-          : "Netral";
+  l.war
+    ? "Perang"
+    : l.peace > w.year
+      ? "Gencatan senjata"
+      : l.pact > w.year
+        ? "Aliansi"
+        : l.trust < 0
+          ? "Tegang"
+          : l.trust >= 30
+            ? "Bersahabat"
+            : "Netral";
 export const cityPop = (k, i) =>
   k.cities[i].people ??
   (i
@@ -61,7 +63,10 @@ export function diplomacy(w) {
   for (let l of w.links) {
     let a = w.ks[l.a],
       b = w.ks[l.b];
-    if (a.end || b.end) continue;
+    if (a.end || b.end || l.war) {
+      l.flow = 0;
+      continue;
+    }
     if (l.peace === w.year) report(w, l, "gencatan senjata usai");
     if (l.pact === w.year) {
       report(w, l, "aliansi berakhir");

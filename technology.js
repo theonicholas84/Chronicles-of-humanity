@@ -173,6 +173,14 @@ export function record(w) {
   w.frames.push({
     year: w.year,
     runs,
+    trails: w.ks.flatMap((k) =>
+      k.end
+        ? []
+        : k.cities
+            .filter((c) => c.road)
+            .map((c) => [k.id, c.pos, c.road.finish, c.road.path]),
+    ),
+
     labels: w.names ? stamp(w) : undefined,
     seats: w.ks.map((k) =>
       k.cities.map((c) => [
@@ -181,6 +189,7 @@ export function record(w) {
         c.province ?? c.name,
         c.works ?? 0,
         c.people ?? null,
+        c.fort ?? 0,
       ]),
     ),
     data: w.ks.map((k) => [
@@ -195,6 +204,10 @@ export function record(w) {
   });
   if (w.frames.length > 121) w.frames.splice(1, 1);
 }
+function oldRoad(f, i, pos) {
+  const r = f.trails?.find((a) => a[0] === i && a[1] === pos);
+  return r ? { finish: r[2], path: r[3] } : undefined;
+}
 export function historical(w, f) {
   let owner = Array(9216).fill(-1);
   for (let i = 0; i < f.runs.length; i += 3)
@@ -203,6 +216,7 @@ export function historical(w, f) {
     ...w,
     year: f.year,
     shipments: [],
+    links: [],
     roofs: f.labels.roofs,
     names: { ...w.names, cultures: f.labels.cultures },
     owner,
@@ -222,9 +236,11 @@ export function historical(w, f) {
         culture,
         faith,
         cities: f.seats[i].map(
-          ([name, pos, province = name, works = 0, people], j) => ({
+          ([name, pos, province = name, works = 0, people, fort = 0], j) => ({
             ...k.cities[j],
+            road: oldRoad(f, i, pos),
             people,
+            fort,
             port: -1,
             ships: 0,
             province,
@@ -266,6 +282,21 @@ export function validateAtlas(w, int) {
         !Array.isArray(f.data) ||
         f.data.length < 4 ||
         f.data.length > w.ks.length ||
+        (f.trails !== undefined &&
+          (!Array.isArray(f.trails) ||
+            f.trails.length > 84 ||
+            !f.trails.every(
+              (r) =>
+                Array.isArray(r) &&
+                int(r[0], f.data.length - 1) &&
+                int(r[1], 9215) &&
+                int(r[2], f.year + 3) &&
+                Array.isArray(r[3]) &&
+                r[3].length >= 2 &&
+                r[3].length <= 9216 &&
+                r[3].at(-1) === r[1] &&
+                r[3].every((x) => int(x, 9215)),
+            ))) ||
         !Array.isArray(f.runs) ||
         f.runs.length % 3
       )

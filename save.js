@@ -74,6 +74,26 @@ export function decode(raw) {
   verifyNames(w);
   if (w.v === 6) return upgrade7(w);
   validateEconomy(w, int);
+  if (
+    w.ks.some((k) =>
+      k.cities.some((c) => c.fort !== undefined && !int(c.fort, 6)),
+    ) ||
+    w.links.some(
+      (l) =>
+        (l.war !== undefined &&
+          (!l.war ||
+            ![l.a, l.b].includes(l.war.attacker) ||
+            !int(l.war.start, w.year) ||
+            !int(l.war.cause, 3) ||
+            !int(l.war.pos, 9215))) ||
+        (l.loss !== undefined &&
+          (!l.loss ||
+            ![l.a, l.b].includes(l.loss.owner) ||
+            !int(l.loss.year, w.year) ||
+            !int(l.loss.pos, 9215))),
+    )
+  )
+    throw Error("Data pertahanan rusak");
   for (const t of [...w.peoples, ...w.ks.map((k) => k.stateTech)])
     if (
       t.marks !== undefined &&

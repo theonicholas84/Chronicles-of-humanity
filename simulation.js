@@ -1,3 +1,5 @@
+import { roads } from "./roads.js";
+import { campaigns } from "./defense.js";
 import { produce, consume, active, sync } from "./economy.js";
 import { politics, policy as choose } from "./politics.js";
 import { govern } from "./realms.js";
@@ -93,40 +95,8 @@ export function step(w) {
     ) {
       let j = frontier(w, k);
       if (j < 0) continue;
-      let enemy = w.ks[w.owner[j]];
       k.food = Math.max(0, k.food - Math.ceil(p * 0.09));
-      if (enemy) {
-        k.pop = Math.max(12, Math.floor(k.pop * 0.97));
-        let l = pair(w, k.id, enemy.id);
-        l.trust = Math.max(-100, l.trust - 20);
-        l.peace = w.year + 12;
-        let support = w.links.filter(
-          (x) => x.pact > w.year && (x.a === enemy.id || x.b === enemy.id),
-        ).length;
-        k.stability = Math.max(15, k.stability - 8);
-        if (r() > p / (p + enemy.pop * (1 + support * 0.25))) {
-          report(
-            w,
-            l,
-            "serangan " + k.name + " dipukul mundur · damai 12 tahun",
-          );
-          continue;
-        }
-        enemy.stability = Math.max(15, enemy.stability - 10);
-
-        log(
-          w,
-          k,
-          "merebut perbatasan " +
-            enemy.name +
-            " di " +
-            (j % 96) +
-            ", " +
-            Math.floor(j / 96) +
-            " · damai 12 tahun",
-        );
-        w.events[0].push(enemy.id);
-      } else if ((area + 1) % 10 === 0)
+      if ((area + 1) % 10 === 0)
         log(w, k, "meluas menjadi " + (area + 1) + " petak");
       w.owner[j] = k.id;
       crown(k).lands++;
@@ -139,6 +109,9 @@ export function step(w) {
   for (let k of active(w)) sync(k);
   govern(w);
   politics(w);
+  roads(w);
+  campaigns(w);
+  roads(w, false);
   if (w.year % 10 === 0) record(w);
   if (w.year % 25 === 0)
     log(

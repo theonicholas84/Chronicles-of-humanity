@@ -35,11 +35,16 @@ export function retire(w, k, target = null) {
     target.groups = target.groups.map(
       (v, i) => (v * target.pop + k.groups[i] * k.pop) / (target.pop + k.pop),
     );
-    target.cities.push(...structuredClone(k.cities));
+    target.cities.push(
+      ...structuredClone(k.cities).map((c) => {
+        delete c.road;
+        return c;
+      }),
+    );
     target.transfer += k.cash;
     target.cash += k.cash;
     target.absorbed += k.cities.length;
-    target.government = 2;
+    target.government = target.government >= 3 ? 4 : 2;
     aggregate(target);
   } else {
     // Some residents seek refuge. The remaining population leaves the simulated economy.
@@ -76,7 +81,28 @@ export function politics(w) {
         ? k.distress + 1
         : Math.max(0, k.distress - 2);
     if (k.distress >= 14 && retire(w, k)) continue;
-    if (w.year % 20 === 0) {
+    if (
+      k.government === 3 &&
+      (k.cities.length >= 2 || k.pop >= 300) &&
+      k.stability >= 45
+    ) {
+      k.government = 4;
+      log(w, k, "para tetua membentuk konfederasi suku");
+    } else if (
+      k.government === 4 &&
+      k.stateTech.points[0] >= 2 &&
+      w.peoples[k.culture].points[0] >= 1 &&
+      k.stability >= 55 &&
+      k.pop >= 400
+    ) {
+      k.government =
+        k.prosper >= 5 && k.cities.some((c) => c.port >= 0)
+          ? 1
+          : k.cities.length >= 3
+            ? 2
+            : 0;
+      log(w, k, "konfederasi menjadi " + governments[k.government]);
+    } else if (k.government < 3 && w.year % 20 === 0) {
       let g =
         k.stability < 42
           ? 0

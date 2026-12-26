@@ -133,7 +133,7 @@ export function court(w, k) {
         (p.house + 1 + pick(w, houses.length - 1)) % houses.length,
       )
     : p.heir || person(w, w.year - 20 - pick(w, 18), p.house);
-  if (k.government !== 0) {
+  if (k.government !== 0 && k.government !== 3) {
     dispute = false;
     next = person(w, w.year - 28 - pick(w, 15), pick(w, houses.length));
   }
@@ -142,7 +142,7 @@ export function court(w, k) {
     log(w, k, "perebutan takhta · stabilitas turun");
   }
   let reason =
-    k.government !== 0
+    k.government !== 0 && k.government !== 3
       ? "Pilihan dewan"
       : overthrown
         ? "Wangsa baru"
@@ -208,7 +208,8 @@ export function validateCourt(w, int, str) {
     p.born >= -84 &&
     p.born <= w.year &&
     int(p.house, 11) &&
-    int(p.mind, 3);
+    int(p.mind, 3) &&
+    (p.talent === undefined || int(p.talent, 4));
   if (
     typeof w.succession !== "boolean" ||
     !w.ks.every(

@@ -1,3 +1,4 @@
+import { drawRoad } from "./roads.js";
 import { colors } from "./generator.js";
 export const layers = [
   "Politik",
@@ -32,7 +33,7 @@ export function routes(c, w, cam, t, layer) {
     let origin = point(k.pos);
     for (let city of k.cities.slice(1)) {
       let [x, y] = point(city.pos);
-      if (s > 5) line(origin, [x, y], "#ffe1a8bb", 2, [3, 2]);
+      if (city.road) drawRoad(c, city.road, point, s, t, w.year);
       if (s >= 8) continue;
       c.fillStyle = "#182437";
       c.fillRect(x - 4, y - 3, 9, 8);
@@ -80,8 +81,9 @@ export function routes(c, w, cam, t, layer) {
       if (w.ks[l.a].end || w.ks[l.b].end) continue;
       let a = point(w.ks[l.a].pos),
         b = point(w.ks[l.b].pos);
-      let color =
-        l.peace > w.year
+      let color = l.war
+        ? "#ff413d"
+        : l.peace > w.year
           ? "#e9e5dc"
           : l.pact > w.year
             ? "#6effd6"

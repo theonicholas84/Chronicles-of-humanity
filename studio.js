@@ -1,5 +1,6 @@
 import { arms } from "./heraldry.js";
 import { applyDraft } from "./identity.js";
+import { talent, traits as roles } from "./defense.js";
 import { minds } from "./dynasty.js";
 import { traits } from "./ai.js";
 import { titles } from "./realms.js";
@@ -26,7 +27,7 @@ export function studio(w, initial, esc, commit) {
   el.innerHTML =
     '<form><div class="mast"><div><small>TAHUN ' +
     w.year +
-    '　 /　 V0.8</small><h2>Editor dunia</h2></div><select aria-label="Pilih kerajaan" id="pickRealm"></select></div><div class="chapters">' +
+    '　 /　 V0.10</small><h2>Editor dunia</h2></div><select aria-label="Pilih kerajaan" id="pickRealm"></select></div><div class="chapters">' +
     tabs
       .map(
         (s, i) =>
@@ -197,6 +198,7 @@ export function studio(w, initial, esc, commit) {
     } else if (tab === 4) {
       if (person < 0) person = k.line.length - 1;
       let p = k.line[person];
+      p.talent ??= talent(p);
       html =
         '<label>Generasi<select id="gen">' +
         choices(
@@ -206,7 +208,8 @@ export function studio(w, initial, esc, commit) {
         "</select></label>" +
         field("Penguasa", p, "name", "rulerName") +
         field("Wangsa", p, "house", "rulerHouse", names.houses) +
-        field("Kepribadian", p, "mind", "rulerMind", minds);
+        field("Kepribadian", p, "mind", "rulerMind", minds) +
+        field("Sifat strategis", p, "talent", "talent", roles);
       if (p.spouse) html += field("Pasangan", p.spouse, "name", "partner");
       if (p.heir) {
         if (k.line[person + 1]?.parent === person)

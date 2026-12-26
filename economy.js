@@ -1,3 +1,4 @@
+import { linked, validRoad } from "./roads.js";
 import { bonus } from "./inventions.js";
 import { near, rand, yields } from "./generator.js";
 import { provinces } from "./realms.js";
@@ -10,7 +11,13 @@ export const goods = [
   "Garam",
   "Barang dagang",
 ];
-export const governments = ["Monarki", "Republik dagang", "Dewan provinsi"];
+export const governments = [
+  "Monarki",
+  "Republik dagang",
+  "Dewan provinsi",
+  "Suku",
+  "Konfederasi suku",
+];
 export const active = (w) => w.ks.filter((k) => !k.end);
 export const room = (w) => w.ks.length < 12;
 const zeros = () => Array(6).fill(0);
@@ -30,7 +37,7 @@ export function local(c, pop, food) {
 export function economy(k) {
   Object.assign(k, {
     transfer: 0,
-    government: 0,
+    government: k.tech >= 2 ? 0 : k.tech >= 1 ? 4 : 3,
     end: null,
     born: k.line[0].start,
     plan: "Menata permukiman",
@@ -212,6 +219,7 @@ export function produce(w, k, policy) {
         ((policy === 3 ? 0.65 : policy === 1 ? 0.8 : 1) *
           (1 + bonus(k.stateTech, 2) / 100) *
           Math.min(pop, cap) *
+          (linked(w, c) ? 1.1 : 1) *
           k.stability) /
           3700,
       ) + Math.floor(craft / 2),
@@ -398,7 +406,8 @@ export function validateEconomy(w, int) {
     !w.ks.every(
       (k) =>
         Number.isSafeInteger(k.transfer) &&
-        int(k.government, 2) &&
+        int(k.government, 4) &&
+        k.cities.every((c) => validRoad(w, k, c)) &&
         int(k.distress, 1e8) &&
         int(k.absorbed, 100) &&
         int(k.prosper, 40) &&

@@ -72,7 +72,13 @@ test("seribu tahun, konflik dan batas lahan", () => {
     step(a);
     assert.ok(total(a) < 200000);
   }
-  assert.ok(a.events.some((e) => e[2].includes("merebut")));
+  // The capped islands can remain peaceful. Also exercise conquest on contiguous land.
+  let land = generate("Theo0", 0, 4);
+  land.cap = 6;
+  for (let i = 0; i < 300; i++) step(land);
+  assert.ok(land.events.some((e) => e[2].includes("merebut")));
+  assert.ok(land.events.some((e) => e[2].includes("menyatakan perang")));
+  decode(JSON.stringify(land));
   decode(JSON.stringify(a));
 });
 import { sync, market, aggregate } from "./economy.js";
@@ -531,4 +537,155 @@ test("penemuan antara tercatat, memengaruhi pajak dan tunduk pada batas", () => 
   t.marks[0] = 999;
   assert.throws(() => decode(JSON.stringify(w)));
   assert.equal(new Set(steps.flat()).size, 48);
+});
+import { buildFort, claim, declare, campaigns } from "./defense.js";
+import { readFileSync } from "node:fs";
+test("benteng butuh teknologi dan stok lokal, insinyur menghemat kas", () => {
+  const w = generate(),
+    k = w.ks[0],
+    c = k.cities[0];
+  c.stock[1] = 8;
+  k.line.at(-1).talent = 2;
+  assert.equal(buildFort(w, k, c), false);
+  startEra(w, 1);
+  assert.ok(buildFort(w, k, c));
+  assert.equal(k.cash, 20);
+  assert.equal(c.stock[1], 0);
+  assert.equal(buildFort(w, k, c), false);
+  assert.equal(decode(JSON.stringify(w)).ks[0].cities[0].fort, 1);
+});
+test("casus belli wajib, aliansi dan damai mencegah serangan", () => {
+  let w = generate(),
+    [a, b] = w.ks,
+    l = w.links[0];
+  a.pop = 100;
+  a.food = 100;
+  sync(a);
+  w.owner[500] = a.id;
+  w.owner[501] = b.id;
+  w.land[500] = w.land[501] = 3;
+  a.cities[0].stock[1] = a.cities[0].stock[3] = 20;
+  assert.equal(declare(w, a, b, l), false);
+  a.food = 40;
+  sync(a);
+  l.pact = 5;
+  assert.equal(claim(w, a, b, l), null);
+  l.pact = 0;
+  assert.ok(declare(w, a, b, l));
+  assert.equal(l.war.cause, 1);
+  w.war = false;
+  campaigns(w);
+  w.war = true;
+  assert.equal(l.peace, 12);
+  assert.equal(claim(w, a, b, l), null);
+});
+test("kampanye tersimpan, gencatan berlaku dan hasil konsisten", () => {
+  let w = decode(readFileSync("examples/Frontier.json", "utf8")),
+    v = structuredClone(w);
+  let l = w.links.find((l) => l.war);
+  assert.equal(l.war.start, 125);
+  for (let i = 0; i < 3; i++) {
+    step(w);
+    step(v);
+    v = decode(JSON.stringify(v));
+  }
+  assert.equal(l.war, undefined);
+  assert.equal(l.peace, 140);
+  assert.deepEqual(w, v);
+});
+test("benteng mengubah hasil pertempuran di provinsi sasaran", () => {
+  function duel(fort) {
+    const w = generate(),
+      [a, b] = w.ks,
+      l = w.links[0];
+    w.year = 3;
+    w.owner[500] = 0;
+    w.owner[501] = 1;
+    w.land[500] = w.land[501] = 3;
+    a.pop = b.pop = 200;
+    a.food = 60;
+    sync(a);
+    sync(b);
+    a.line.at(-1).talent = b.line.at(-1).talent = 2;
+    b.cities[0].fort = fort;
+    l.war = { attacker: 0, cause: 1, pos: 501, start: 0 };
+    w.state = 420;
+    campaigns(w);
+    return w.owner[501];
+  }
+  assert.equal(duel(0), 0);
+  assert.equal(duel(6), 1);
+});
+import { roadTech, pave, linked, roads, route, price } from "./roads.js";
+import { unlocked } from "./defense.js";
+import { townSites } from "./village.js";
+test("suku tumbuh menjadi konfederasi dan memerlukan dua sumber ilmu untuk berkembang", () => {
+  let w = generate(),
+    k = w.ks[0];
+  assert.ok(w.ks.every((x) => x.government === 3));
+  k.pop = 420;
+  k.stability = 75;
+  sync(k);
+  politics(w);
+  assert.equal(k.government, 4);
+  k.stateTech.points = [2, 2];
+  politics(w);
+  assert.equal(k.government, 4);
+  w.peoples[k.culture].points[0] = 1;
+  politics(w);
+  assert.equal(k.government, 0);
+});
+test("jalan membutuhkan pengetahuan etnis dan negara, dana dan bahan, lalu terputus saat batas berubah", () => {
+  const w = decode(readFileSync("examples/Trails.json", "utf8")),
+    k = w.ks[0],
+    c = k.cities[1],
+    t = w.peoples[k.culture],
+    pts = t.points.slice();
+  delete c.road;
+  k.cash = 200;
+  k.cities[0].stock[1] = 20;
+  t.points[1] = 0;
+  assert.ok(!roadTech(w, k));
+  assert.equal(unlocked(k, w), 0);
+  assert.equal(pave(w, k, c), false);
+  t.points = pts;
+  const path = route(w, k, c);
+  assert.ok(pave(w, k, c));
+  assert.equal(k.cash, 200 - price(path));
+  assert.equal(k.cities[0].stock[1], 16);
+  assert.equal(pave(w, k, c), false);
+  assert.ok(!linked(w, c));
+  assert.deepEqual(decode(JSON.stringify(w)), w);
+  const broken = structuredClone(w);
+  broken.ks[0].cities[1].road.path = [k.pos, c.pos];
+  assert.throws(() => decode(JSON.stringify(broken)));
+  w.year += 3;
+  roads(w, false);
+  assert.ok(linked(w, c));
+  assert.ok(townSites(w, k, c).includes(6));
+  w.owner[path[1]] = -1;
+  roads(w, false);
+  assert.equal(c.road, undefined);
+});
+test("bangunan berkembang sesuai riset yang berbeda", () => {
+  const w = generate(),
+    k = w.ks[0],
+    c = k.cities[0];
+  c.people = 600;
+  assert.ok(townSites(w, k, c).includes(0));
+  k.stateTech.points = [2, 2];
+  assert.ok(!townSites(w, k, c).includes(7));
+  w.peoples[k.culture].points[1] = 2;
+  assert.ok(townSites(w, k, c).includes(7));
+});
+test("rekaman jalan tidak ikut berubah setelah jalan hilang", () => {
+  let w = decode(readFileSync("examples/Trails.json", "utf8"));
+  record(w);
+  let pos = w.ks[0].cities[1].pos,
+    road = w.ks[0].cities[1].road;
+  delete w.ks[0].cities[1].road;
+  let d = decode(JSON.stringify(w)),
+    view = historical(d, d.frames.at(-1));
+  assert.equal(view.ks[0].cities[1].pos, pos);
+  assert.deepEqual(view.ks[0].cities[1].road, road);
 });

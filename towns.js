@@ -1,3 +1,5 @@
+import { townSites, landmark } from "./village.js";
+import { house, fortress } from "./pixel.js";
 import { cityPop } from "./kingdoms.js";
 import { colors } from "./generator.js";
 export const buildings = (p) => Math.min(32, 1 + Math.floor(p / 22));
@@ -48,7 +50,8 @@ export function towns(c, w, cam, t, labels, layer) {
           v = Math.floor(city.pos / 96) + Math.round(y / 24);
         return u >= 0 && u < 96 && w.land[v * 96 + u] > 1;
       });
-      let occupied = plots.slice(0, count);
+      let occupied = plots.slice(0, count),
+        special = townSites(w, k, city);
       for (let [x, y] of plots.slice(
         count,
         count + Math.min(6, 1 + Math.floor(p / 90)),
@@ -73,6 +76,19 @@ export function towns(c, w, cam, t, labels, layer) {
           let type = (i + city.pos) % 5,
             wall = advanced ? "#e1d2af" : "#eec892";
           box("#213f3566", x - 4, y - 1, 11, 5);
+          let idx = i - (city.works ? 2 : 1);
+          if (idx >= 0 && idx < special.length) {
+            landmark(box, x, y, special[idx], t, k.color);
+            return;
+          }
+          if (i === 2 && k.stateTech.points[1] >= 2) {
+            box("#564537", x - 5, y - 6, 11, 9);
+            box("#e0ae6c", x - 4, y - 5, 9, 7);
+            box("#423344", x - 5, y - 8, 11, 3);
+            box("#352536", x - 2, y - 3, 5, 6);
+            box(k.color, x, y - 11, 5, 3);
+            return;
+          }
           if (i === 1 && city.works && w.year >= city.year) {
             let kind = city.works;
             box("#493328", x - 5, y - 6, 11, 9);
@@ -112,25 +128,14 @@ export function towns(c, w, cam, t, labels, layer) {
               );
             box("#392b28", x - 1, y - 2, 3, 4);
             if (i === 0) box("#ff8b35", x + 4, y + 2, 2, 2);
-          } else if (i === 0 && p >= 140) {
-            let h = p >= 450 ? 12 : 8;
-            box("#473a38", x - 6, y - h, 13, h + 2);
-            box("#dfd4ac", x - 5, y - h, 11, h + 1);
-            for (let u of [-5, 4]) {
-              box("#928974", x + u, y - h - 3, 3, h + 4);
-              for (let j = 0; j < 4; j++)
-                box(roof, x + u + 1 - j, y - h - 7 + j, 1 + j * 2, 1);
-              box("#302c32", x + u + 1, y - h, 1, 3);
-            }
-            box("#5b4032", x - 1, y - 4, 3, 5);
-            box("#523e30", x, y - h - 9, 1, 10);
-            box(k.color, x + 1, y - h - 9, 5, 3);
+          } else if (i === 0 || i % 3 === 1 || k.tech < 2) {
+            house(box, x, y, Math.floor(k.tech), roof);
           } else if (i === 5) {
             box("#855132", x - 5, y - 3, 10, 5);
             for (let j = 0; j < 6; j++)
               box(j % 2 ? "#fff2ba" : "#be4430", x - 6 + j * 2, y - 7, 2, 5);
             box("#f4be49", x - 3, y - 1, 6, 1);
-          } else if (i === 9) {
+          } else if (i === 9 && k.tech >= 3) {
             box("#e6ddbc", x - 2, y - 9, 5, 11);
             box("#804931", x - 3, y - 10, 7, 3);
             for (let j = 0; j < 4; j++)
@@ -220,6 +225,7 @@ export function towns(c, w, cam, t, labels, layer) {
             box("#edaa68", x - 2, y - h - 2, 3, 1);
           }
         });
+      fortress(box, 0, -4, city.fort, k.color);
       if (s > 16)
         for (let i = 0; i < Math.min(6, count); i++) {
           let [a, b] = occupied[(i + 1) % occupied.length],

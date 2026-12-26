@@ -1,3 +1,4 @@
+import { roads } from "./roads.js";
 import { economy, active, aggregate, sync } from "./economy.js";
 import { identities } from "./identity.js";
 import { cityPop, distance } from "./kingdoms.js";
@@ -42,7 +43,10 @@ export function startEra(w, n) {
   if (w.events[0]?.[2].startsWith("Awal dunia ·")) w.events.shift();
   w.begin = n;
   w.cap = Math.max(w.cap, n);
-  for (let k of w.ks) k.tech = k.inherited = n;
+  for (let k of w.ks) {
+    k.tech = k.inherited = n;
+    k.government = n === 0 ? 3 : n === 1 ? 4 : 0;
+  }
   for (let t of [...w.peoples, ...w.ks.map((k) => k.stateTech)]) {
     t.points = [n, n];
     dates(t, 0);
@@ -188,9 +192,12 @@ export function establish(w, pos, parent = null, index = -1) {
     k.stateTech.retry = 0;
     k.stateTech.failures = 0;
     k.tech = parent.tech;
+    k.government = parent.government;
+    delete k.cities[0].road;
     k.inherited = Math.floor(parent.tech);
     dates(k.stateTech, -2);
     for (let i of district.land) w.owner[i] = id;
+    roads(w, false);
     log(w, parent, k.name + " memisahkan diri");
     w.events[0].push(id);
   } else {
@@ -243,7 +250,7 @@ export function govern(w) {
         Math.min(
           100,
           c.loyalty +
-            (k.government === 2 ? 1 : 0) +
+            (k.government === 2 || k.government === 4 ? 1 : 0) +
             (c.shortage ? -8 : k.stability < 45 ? -4 : 2),
         ),
       );
@@ -340,7 +347,8 @@ export function validateRealms(w, int) {
               int(c[1], 9215) &&
               (c.length === 2 ||
                 ((c.length === 4 ||
-                  (c.length === 5 && (c[4] === null || int(c[4], 1e6)))) &&
+                  ((c.length === 5 || (c.length === 6 && int(c[5], 6))) &&
+                    (c[4] === null || int(c[4], 1e6)))) &&
                   typeof c[2] === "string" &&
                   int(c[3], 3))),
           ),

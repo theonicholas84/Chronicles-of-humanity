@@ -245,3 +245,33 @@ aside.full8[hidden] {
 #codex .info8 button {
   min-height: 38px;
 }
+.portrait9 {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 10px;
+  background: #183338;
+  border: 1px solid #785f43;
+  margin: 8px 0;
+}
+.portrait9 img {
+  width: 76px !important;
+  height: auto !important;
+  image-rendering: pixelated;
+  border: 2px solid #b08d56;
+}
+.portrait9 b {
+  color: #ffda93;
+  font: 20px Georgia;
+}
+.portrait9 small {
+  letter-spacing: 0;
+}
+.scene9 {
+  display: block;
+  margin: 10px 0;
+  width: 100% !important;
+  height: auto !important;
+  image-rendering: pixelated;
+  border: 2px solid #aa8b57;
+}

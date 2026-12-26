@@ -1,3 +1,5 @@
+import { sites } from "./village.js";
+import { forts, unlocked } from "./defense.js";
 import { paths } from "./technology.js";
 import { steps, benefits, when } from "./inventions.js";
 import { eras } from "./generator.js";
@@ -42,7 +44,7 @@ export function worldTree(w, esc, show, store, initial) {
       .join("") +
     '</select><input type="search" aria-label="Cari teknologi" placeholder="Cari teknologi…" list="inventions"><datalist id="inventions">' +
     nodes.map((o) => '<option value="' + o.label + '">').join("") +
-    '</datalist><b></b></div><div class="jump8">' +
+    '</datalist><b></b></div><div class="scope10"></div><div class="jump8">' +
     eras
       .slice(1)
       .map((e, n) => '<button data-era="' + n + '">' + e + "</button>")
@@ -61,6 +63,24 @@ export function worldTree(w, esc, show, store, initial) {
         ? o.items.some((a) => a.i === (o.j < 2 ? k.culture : k.id))
         : o.items.length);
     find(".bar8 b").textContent = nodes.filter(known).length + " / 72 dikuasai";
+    find(".scope10").innerHTML = [0, 2]
+      .map(
+        (j) =>
+          '<button data-go="' +
+          (nodes
+            .filter((o) => Math.floor(o.j / 2) === j / 2 && !known(o))
+            .sort((a, b) => a.x - b.x)[0]?.id ?? j * 18) +
+          '">' +
+          (j === 0 ? "Etnis" : "Kerajaan") +
+          (k
+            ? " · " + esc(j === 0 ? w.names.cultures[k.culture] : k.name)
+            : "") +
+          " · " +
+          nodes.filter((o) => Math.floor(o.j / 2) === j / 2 && known(o))
+            .length +
+          "/36</button>",
+      )
+      .join("");
     let html = eras
       .slice(1)
       .map(
@@ -159,6 +179,11 @@ export function worldTree(w, esc, show, store, initial) {
       { j, n, m, items } = o,
       v = t(j),
       first = items.find((a) => a.y >= 0);
+    find(".scope10")
+      .querySelectorAll("button")
+      .forEach((b, i) =>
+        b.classList.toggle("active10", i === Math.floor(j / 2)),
+      );
     find(".pick8")?.classList.remove("pick8");
     let el = find('[data-tech="' + id + '"]');
     el.classList.add("pick8");
@@ -184,7 +209,57 @@ export function worldTree(w, esc, show, store, initial) {
       o.label +
       "</h3><b>" +
       benefits[j][m] +
-      "</b><p>Prasyarat</p>" +
+      "</b>" +
+      ([19, 56].includes(id)
+        ? "<p>Jalan antarprovinsi</p>Cor perunggu + Jalan tanah" +
+          (k
+            ? '<button data-a="network' + k.id + '">Jaringan jalan</button>'
+            : "")
+        : "") +
+      (j >= 1 && m === 2
+        ? "<p>Teknologi pertahanan</p>" +
+          forts[n + 1] +
+          " · membutuhkan " +
+          paths[2][n + 1] +
+          " dan " +
+          paths[3][n + 1] +
+          " dan " +
+          paths[1][n + 1] +
+          (k
+            ? unlocked(k, w) > n
+              ? " · Siap dibangun"
+              : " · Belum lengkap"
+            : "") +
+          " · +" +
+          18 * (n + 1) +
+          "% pertahanan setelah dibangun" +
+          (k
+            ? '<button data-a="defense' + k.id + '">Perang & benteng</button>'
+            : "")
+        : "") +
+      sites
+        .filter((a) =>
+          j < 2
+            ? a[1] === j && a[2] === n + [0.3, 0.6, 1][m]
+            : a[3] + 2 === j && a[4] === n + [0.3, 0.6, 1][m],
+        )
+        .map((a) => {
+          const deps = nodes.filter(
+            (x) =>
+              x.j === (j < 2 ? a[3] + 2 : a[1]) &&
+              x.n + [0.3, 0.6, 1][x.m] === (j < 2 ? a[4] : a[2]),
+          );
+          return (
+            "<div>" +
+            a[0] +
+            (deps.length
+              ? " · juga perlu " + related(deps.map((x) => x.id))
+              : "") +
+            "</div>"
+          );
+        })
+        .join("") +
+      "<p>Prasyarat</p>" +
       (related(o.req) || "Fondasi Zaman Batu") +
       (v
         ? "<p>Uji gagal pada pohon ini · " +

@@ -1,3 +1,8 @@
+import { linked } from "./roads.js";
+import "./trails.css";
+import { portrait, panorama } from "./pixel.js";
+import { talent, forts, unlocked, causes, claim, declare } from "./defense.js";
+import { paths } from "./technology.js";
 import { sync, active, governments, goods } from "./economy.js";
 import { studio } from "./studio.js";
 import "./studio.css";
@@ -125,7 +130,7 @@ function menu() {
   close();
   resize();
   ui.innerHTML =
-    '<section class="citadel"><div class="folio"><small>✦　AGE OF DISCOVERY　 /　 V0.8</small><h1>Chronicles<span>of Humanity</span></h1><div class="rule">◆</div>' +
+    '<section class="citadel"><div class="folio"><small>✦　TRIBES & TRAILS　 /　 V0.10</small><h1>Chronicles<span>of Humanity</span></h1><div class="rule">◆</div>' +
     [
       ["create", "Ciptakan dunia"],
       ["load", "Lanjutkan dunia"],
@@ -335,84 +340,88 @@ function hud() {
 function detail(i) {
   if (w.ks[i].end) return actions.archive();
   selected = i;
-  let k = w.ks[i],
-    { area, capacity } = survey(w, k);
+  const k = w.ks[i],
+    folk = w.peoples[k.culture],
+    pop = k.pop.toLocaleString("id"),
+    lines = k.cities.filter((c) => linked(w, c)).length;
+  const data = (name, value) =>
+    "<span><small>" + name + "</small><b>" + value + "</b></span>";
+  const meter = (name, t) =>
+    '<div class="study10">' +
+    name +
+    "<b>" +
+    Math.floor(((t.points[0] + t.points[1]) / 12) * 100) +
+    '%</b><progress max="12" value="' +
+    (t.points[0] + t.points[1]) +
+    '"></progress></div>';
   show(
     arms(k) + esc(k.name),
-    "<small>" +
+    '<div class="hero10">' +
+      panorama(w, k, k.cities[0]) +
+      "<strong>" +
       governments[k.government] +
       " · " +
-      esc(k.plan) +
-      "</small>" +
-      btn("market", "Jalur niaga") +
-      '<div class="realmstrip" style="border-color:' +
-      k.color +
-      '"><b>' +
-      esc(w.names.cultures[k.culture]) +
-      "</b>　·　" +
-      esc(w.names.faiths[k.faith]) +
-      "<br><small>" +
-      esc(k.cities[0].name) +
-      "　 /　" +
-      esc(k.cities[0].province) +
-      "</small></div><small>" +
+      eras[Math.floor(k.tech)] +
+      "</strong></div>" +
+      '<div class="fig10">' +
+      data("Penduduk", pop) +
+      data("Kas", k.cash) +
+      data("Pangan", k.food) +
+      data("Stabilitas", k.stability + "%") +
+      "</div>" +
+      '<div class="grid10">' +
+      btn("district" + i + "_0", "Provinsi · " + k.cities.length, "gold") +
+      btn("network" + i, "Jalan · " + lines) +
+      btn("defense" + i, "Perang & benteng") +
+      btn("economy", "Kota & ekonomi") +
+      btn("tree", "Teknologi") +
+      btn("relations", "Diplomasi") +
+      "</div>" +
+      (w.ruler === i ? btn("decree", "Kebijakan penguasa", "gold") : "") +
+      portrait(k, crown(k), k.age, esc) +
+      '<div class="brief10">' +
       (k.regent >= 0 ? "Vasal " + esc(w.ks[k.regent].name) + " · " : "") +
       traits[k.trait] +
       " · " +
-      area +
-      " petak</small><p>" +
-      esc(k.king) +
-      " · " +
-      k.age +
-      " tahun<br>Memerintah sejak " +
+      esc(k.plan) +
+      " · Sejak " +
       k.since +
-      "</p><p>" +
-      k.pop +
-      " jiwa · " +
-      k.food +
-      " cadangan pangan<br>Kapasitas panen " +
-      (w.year
-        ? k.cities.reduce((s, c) => s + (c.capacity ?? 0), 0)
-        : capacity) +
-      "/tahun<br>" +
-      eras[Math.floor(k.tech)] +
+      "<br>" +
+      esc(w.names.faiths[k.faith]) +
+      " · Ibu kota " +
+      esc(k.cities[0].name) +
       " · " +
-      (k.tech >= w.cap
-        ? "riset terkunci"
-        : Math.floor((k.tech % 1) * 100) + "% ke era berikut") +
-      "</p>" +
-      '<div class="ledger"><b>' +
-      k.cash +
-      " koin</b> · Stabilitas " +
-      k.stability +
-      "/100<br>" +
-      k.cities.length +
-      " permukiman · Panen " +
-      k.harvest +
-      "</div>" +
-      btn("rewrite", "Edit kerajaan & identitas", "gold") +
+      survey(w, k).area +
+      " petak</div>" +
+      (k.government >= 3
+        ? "<details><summary>Perkembangan pemerintahan</summary><p>" +
+          (k.government === 3
+            ? "Konfederasi suku memerlukan dua kota atau 300 warga, serta stabilitas minimal 45."
+            : "Pemerintahan terpusat memerlukan 400 warga, stabilitas 55, Arsip wilayah dan Seleksi benih.") +
+          "</p></details>"
+        : "") +
+      meter("Negeri · " + esc(k.name), k.stateTech) +
+      meter("Etnis · " + esc(w.names.cultures[k.culture]), folk) +
       btn(
         "royal",
         "Wangsa " + esc(w.names.houses[crown(k).house]) + " · Silsilah",
       ) +
-      btn("district" + i + "_0", "Provinsi · " + k.cities.length) +
-      btn("arms", "Lambang kerajaan") +
-      (w.ruler === i ? btn("decree", "Kebijakan penguasa", "gold") : "") +
+      '<div class="grid10">' +
+      btn("market", "Pasar dunia") +
+      btn("local", "Kronik") +
+      btn("arms", "Lambang") +
+      btn("rewrite", "Editor") +
       (w.mode === "creator"
         ? btn("quake", "Gempa") + btn("settlers", "Tambah 50 warga")
         : "") +
-      btn("tree", "Pohon teknologi") +
-      btn("economy", "Kota & ekonomi") +
-      btn("relations", "Diplomasi & perdagangan") +
+      "</div>" +
       btn(
         "bless",
         w.favor === i
-          ? "Cabut berkah · " + (w.until - w.year) + " th"
-          : "Beri berkah panen",
+          ? "Cabut berkah · " + (w.until - w.year) + " tahun"
+          : "Berkah panen +25% · 25 tahun",
         "gold",
-      ) +
-      "<p>+25% panen selama 25 tahun. Hanya satu kerajaan sekaligus.</p>" +
-      btn("local", "Lihat riwayat"),
+      ),
   );
 }
 function history(id) {
@@ -441,6 +450,7 @@ function list(gift) {
     gift ? "Divine Favor" : "Kerajaan",
     (gift ? "Pilih penerima berkah panen." : "") +
       btn("archive", "Negara terdahulu") +
+      btn("wars", "Perang dunia") +
       btn("market", "Pasar dunia") +
       active(w)
         .map((k) =>
@@ -615,7 +625,8 @@ const actions = {
       p = crown(k);
     show(
       "Wangsa " + esc(w.names.houses[p.house]),
-      "<small>" +
+      portrait(k, p, k.age, esc) +
+        "<small>" +
         esc(k.name) +
         " · Tahun " +
         w.year +
@@ -816,6 +827,39 @@ const actions = {
           .join(""),
     );
   },
+  wars() {
+    show(
+      "Perang dunia",
+      (w.links
+        .filter((l) => l.war)
+        .map((l) => {
+          let d = l.war;
+          return (
+            "<p>" +
+            esc(w.ks[d.attacker].name) +
+            " → " +
+            esc(w.ks[l.a + l.b - d.attacker].name) +
+            "<br>" +
+            causes[d.cause] +
+            " · Tahun " +
+            d.start +
+            "–" +
+            (d.start + 3) +
+            "</p>"
+          );
+        })
+        .join("") || "<p>Tidak ada perang aktif.</p>") +
+        active(w)
+          .map((k) => btn("defense" + k.id, esc(k.name)))
+          .join("") +
+        "<h3>Riwayat konflik</h3>" +
+        w.events
+          .filter((e) => e[2].includes("melawan "))
+          .slice(0, 30)
+          .map((e) => "<p>" + e[0] + " · " + esc(e[2]) + "</p>")
+          .join(""),
+    );
+  },
   relations() {
     let k = w.ks[selected];
     show(
@@ -964,6 +1008,148 @@ document.onclick = (e) => {
     }
     return;
   }
+  if (/^defense[0-9]+$/.test(a)) {
+    selected = +a.slice(7);
+    let k = w.ks[selected];
+    let lines = w.links
+      .filter((l) => l.a === selected || l.b === selected)
+      .map((l) => {
+        let b = w.ks[l.a + l.b - selected];
+        if (b.end) return "";
+        let d = l.war || claim(w, k, b, l);
+        if (!d) return "";
+        return (
+          "<p><b>" +
+          esc(b.name) +
+          "</b> · " +
+          (l.war
+            ? (d.attacker === selected ? "Menyerang" : "Bertahan") +
+              " sampai tahun " +
+              (d.start + 3)
+            : "Casus belli") +
+          "<br>" +
+          causes[d.cause] +
+          " · " +
+          (d.pos % 96) +
+          ", " +
+          Math.floor(d.pos / 96) +
+          "</p>" +
+          (!l.war && w.ruler === selected
+            ? btn("attack" + b.id, "Nyatakan perang", "red8")
+            : "")
+        );
+      })
+      .join("");
+    return show(
+      "Perang & benteng",
+      "<h3>" +
+        esc(k.name) +
+        "</h3>" +
+        btn("wars", "Perang dunia") +
+        "<p>Penyerang membayar 4 koin dan " +
+        (talent(crown(k)) === 4 ? "1,5" : "3") +
+        "% populasi dalam pangan per tahun. Kampanye 3 tahun untuk satu petak, disusul 12 tahun damai.</p>" +
+        (lines ||
+          "<p>Belum ada sasaran. Perlu perbatasan bersama, klaim sah, minimal 80 warga, stabilitas 40, 12 koin dan pangan 8% dari populasi. Periksa aliansi, masa damai dan hukum konflik.</p>") +
+        "<h3>Garnisun provinsi</h3>" +
+        k.cities
+          .map((c, i) =>
+            btn(
+              "district" + selected + "_" + i,
+              esc(c.name) + " · " + forts[c.fort || 0],
+            ),
+          )
+          .join("") +
+        "<h3>Teknologi benteng</h3>" +
+        forts
+          .slice(1)
+          .map(
+            (f, i) =>
+              "<p><b>" +
+              f +
+              " · +" +
+              18 * (i + 1) +
+              "%</b><br>" +
+              paths[2][i + 1] +
+              " + " +
+              paths[3][i + 1] +
+              " + " +
+              paths[1][i + 1] +
+              " · " +
+              (i < unlocked(k, w) ? "Dikuasai" : "Terkunci") +
+              "</p>",
+          )
+          .join("") +
+        btn("registry", "Teknologi dunia"),
+    );
+  }
+  if (/^attack[0-9]+$/.test(a) && w.ruler === selected) {
+    let k = w.ks[selected],
+      b = w.ks[+a.slice(6)],
+      l = w.links.find(
+        (l) => [l.a, l.b].includes(k.id) && [l.a, l.b].includes(b.id),
+      );
+    if (declare(w, k, b, l)) {
+      store();
+      actions.wars();
+    } else notice("Syarat perang tidak terpenuhi");
+    return;
+  }
+  if (/^network[0-9]+$/.test(a)) {
+    selected = +a.slice(7);
+    const k = w.ks[selected];
+    return show(
+      "Jaringan jalan",
+      panorama(w, k, k.cities[0], true) +
+        "<h3>" +
+        esc(k.name) +
+        "</h3><p>Jalur darat dari " +
+        esc(k.cities[0].name) +
+        " ke tiap pusat provinsi. Setelah tiga tahun, dasar pajak kota tujuan naik 10%.</p>" +
+        btn("registry", "Riset · Jalan tanah + Cor perunggu") +
+        (k.cities
+          .slice(1)
+          .map(
+            (c, i) =>
+              btn(
+                "district" + selected + "_" + (i + 1),
+                esc(c.name) +
+                  " · " +
+                  (!c.road
+                    ? "Belum dibangun"
+                    : linked(w, c)
+                      ? "Terhubung"
+                      : "Proyek hingga " + c.road.finish),
+              ) +
+              (c.road
+                ? btn(
+                    "trail" + (i + 1),
+                    "Ikuti jalur · " + (c.road.path.length - 1) + " petak",
+                    "gold",
+                  )
+                : ""),
+          )
+          .join("") || "<p>Menunggu permukiman kedua.</p>") +
+        btn("k" + selected, "Profil negeri"),
+    );
+  }
+  if (/^trail[1-7]$/.test(a)) {
+    const path = w.ks[selected].cities[+a.slice(5)].road.path,
+      x = path.map((i) => i % 96),
+      y = path.map((i) => Math.floor(i / 96));
+    const scale = Math.min(
+      48,
+      (innerWidth - 60) / (Math.max(...x) - Math.min(...x) + 4),
+      (innerHeight - 170) / (Math.max(...y) - Math.min(...y) + 4),
+    );
+    cam = { s: Math.max(6, scale), x: 0, y: 0 };
+    cam.x =
+      innerWidth / 2 - ((Math.min(...x) + Math.max(...x) + 1) * cam.s) / 2;
+    cam.y =
+      innerHeight / 2 - ((Math.min(...y) + Math.max(...y) + 1) * cam.s) / 2;
+    close();
+    return;
+  }
   if (control.handle(a)) return;
   if (handleAtlas(a)) return;
   if (/^person/.test(a)) {
@@ -978,7 +1164,8 @@ document.onclick = (e) => {
       end = k.line[i + 1]?.start ?? k.end?.year;
     show(
       esc(p.name),
-      "<small>Wangsa " +
+      portrait(k, p, (end ?? w.year) - p.born, esc) +
+        "<small>Wangsa " +
         esc(w.names.houses[p.house]) +
         " · " +
         minds[p.mind] +
@@ -1044,7 +1231,26 @@ document.onclick = (e) => {
       x: innerWidth / 2 - ((pos % 96) + 0.5) * 68,
       y: innerHeight / 2 - (Math.floor(pos / 96) + 0.5) * 68,
     };
-    close();
+    let k = w.ks[selected],
+      n = +a.slice(4),
+      c = k.cities[n];
+    show(
+      esc(c.name),
+      panorama(w, k, c) +
+        "<p>" +
+        rank(c.people) +
+        " · " +
+        c.people +
+        " jiwa · " +
+        eras[Math.floor(k.tech)] +
+        "<br>" +
+        forts[c.fort || 0] +
+        " · " +
+        esc(c.province) +
+        "</p>" +
+        btn("district" + selected + "_" + n, "Lihat provinsi") +
+        btn("close", "Lihat di peta", "gold"),
+    );
   } else if (actions[a]) actions[a]();
   else if (/^s\d/.test(a)) {
     speed = +a.slice(1);
@@ -1118,7 +1324,12 @@ canvas.onpointerup = (e) => {
     y = Math.floor((e.y - cam.y) / cam.s),
     id = w.owner[y * 96 + x];
   if (x >= 0 && x < 96 && control.tap(y * 96 + x)) return;
-  if (x >= 0 && x < 96 && id >= 0 && layer === 10) {
+  if (
+    x >= 0 &&
+    x < 96 &&
+    id >= 0 &&
+    (layer === 10 || w.ks[id].cities.some((c) => c.pos === y * 96 + x))
+  ) {
     selected = id;
     control.handle("district" + id + "_" + provinceIndex(w.ks[id], y * 96 + x));
   } else if (x >= 0 && x < 96 && id >= 0) detail(id);

@@ -1,4 +1,3 @@
-import { pair } from "./kingdoms.js";
 import { near, yields, rand } from "./generator.js";
 export const traits = ["Petani", "Penjelajah", "Cendekia", "Saudagar"];
 export function survey(w, k) {
@@ -28,21 +27,10 @@ export function frontier(w, k) {
     if (w.owner[i] === k.id)
       for (let j of near(i)) {
         let enemy = w.owner[j];
-        if (
-          w.land[j] < 2 ||
-          enemy === k.id ||
-          (enemy >= 0 &&
-            (!w.war ||
-              w.ks[enemy].cities.some((c) => c.pos === j) ||
-              pair(w, k.id, enemy).trust >= 0 ||
-              pair(w, k.id, enemy).peace > w.year ||
-              pair(w, k.id, enemy).pact > w.year))
-        )
-          continue;
+        if (w.land[j] < 2 || enemy >= 0) continue;
         let score =
           yields[w.land[j]] +
-          rand(w) * 8 -
-          (enemy >= 0 ? (rand(w) < 0.08 ? -12 : 9) : 0) +
+          rand(w) * 8 +
           near(j).filter((t) => w.owner[t] === k.id).length * 4;
         if (score > best) {
           target = j;

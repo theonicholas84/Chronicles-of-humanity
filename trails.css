@@ -1,0 +1,117 @@
+.hero10 {
+  position: relative;
+  margin: 8px 0;
+}
+.hero10 img.scene9 {
+  margin: 0;
+  border: 1px solid #a08854;
+}
+.hero10 strong {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  color: #ffe1a0;
+  background: #0a1c24ed;
+  padding: 6px 10px;
+  border-left: 2px solid #edbe69;
+  font: 15px Georgia;
+}
+.fig10,
+.grid10,
+.scope10 {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: 1fr 1fr;
+}
+.fig10 {
+  grid-template-columns: repeat(4, 1fr);
+  text-align: center;
+  padding: 10px 0 14px;
+}
+.fig10 span + span {
+  border-left: 1px solid #426062;
+}
+.fig10 small {
+  display: block;
+  font: 11px system-ui;
+  color: #aecdc6;
+  letter-spacing: 0;
+}
+.fig10 b {
+  display: block;
+  font: 18px Georgia;
+  color: #ffdaa0;
+  margin-top: 4px;
+}
+.grid10 button,
+.scope10 button {
+  margin: 0;
+  min-height: 40px;
+  padding: 6px;
+  font-size: 14px;
+}
+.grid10 {
+  margin: 6px 0;
+}
+.scope10 button {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  color: #a1e3cf;
+  min-height: 32px;
+}
+.scope10 button + button {
+  color: #fcd98e;
+}
+.scope10 {
+  flex: none;
+}
+.brief10,
+.lane10,
+.study10 {
+  font: 14px/1.55 system-ui;
+  color: #cee1dc;
+  margin: 10px 0;
+}
+.lane10 {
+  border-block: 1px solid #ae905755;
+  padding: 10px 0;
+}
+.lane10 b {
+  color: #f8cb84;
+}
+.study10 progress {
+  width: 100%;
+  height: 7px;
+  display: block;
+  accent-color: #deaf5c;
+}
+.study10 b {
+  float: right;
+  color: #efcc8d;
+}
+.brief10 + details {
+  margin: 12px 0;
+}
+aside summary {
+  cursor: pointer;
+  color: #ebc688;
+  padding: 9px 0;
+}
+aside:not(.wide) h2 {
+  z-index: 3;
+}
+@media (max-height: 490px) {
+  .hero10 img.scene9 {
+    max-height: 95px;
+    object-fit: cover;
+  }
+  .scope10 button {
+    min-height: 26px;
+    padding: 3px;
+  }
+}
+.scope10 button.active10 {
+  border-color: #f5c178;
+  background: #315452;
+}

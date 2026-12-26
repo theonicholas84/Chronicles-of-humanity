@@ -67,7 +67,9 @@ export function atlasUI({ world, index, show, btn, esc, store }) {
             esc(v.names.cultures[k.culture]) +
             " · " +
             k.cities.length +
-            " permukiman</p>",
+            " permukiman · " +
+            k.cities.filter((c) => c.road).length +
+            " jalur</p>",
         )
         .join("");
     };
@@ -154,7 +156,7 @@ export function atlasUI({ world, index, show, btn, esc, store }) {
     );
   }
   function handle(a) {
-    if (a === "registry") {
+    if (a === "registry" || a === "tree") {
       worldTree(world(), esc, show, store, index());
     } else if (a === "tree" || a === "institutions" || a === "traditions") {
       folk = a === "traditions";
