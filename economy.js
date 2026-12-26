@@ -376,10 +376,10 @@ export function consume(w, k) {
     deaths += loss;
     let growth =
       p *
-        0.065 *
+        0.038 *
         (0.5 + k.stability / 180) *
         (1 - p / (1.1 * Math.max(6, c.capacity))) +
-      Math.min(p * 0.006, lux * 0.3) -
+      Math.min(p * 0.003, lux * 0.3) -
       c.shortage * 0.24 -
       loss;
     c.people = Math.max(

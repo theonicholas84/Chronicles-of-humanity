@@ -4,6 +4,7 @@ import { produce, consume, active, sync } from "./economy.js";
 import { politics, policy as choose } from "./politics.js";
 import { govern } from "./realms.js";
 import { record, traditions, institutions } from "./technology.js";
+import { family } from "./bloodline.js";
 import { court, crown, spread } from "./dynasty.js";
 import { bound, settle, diplomacy, pair, report } from "./kingdoms.js";
 import { rand, eras } from "./generator.js";
@@ -63,6 +64,7 @@ export function step(w) {
     if (oldStability < 45 && k.stability >= 45) log(w, k, "ketertiban pulih");
 
     court(w, k);
+    family(w, k, policy);
     if (k.tech < w.cap) {
       let old = Math.floor(k.tech);
       institutions(

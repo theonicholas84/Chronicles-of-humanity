@@ -105,11 +105,12 @@ export function settle(w, k, area) {
   let n = k.cities.length;
   if (
     n >= 4 ||
-    k.pop < 240 * n ||
+    k.pop < 400 * n ||
     area < 22 * n ||
-    k.cash < 55 ||
-    k.food < 80 ||
-    k.stability < 55
+    k.cash < 90 ||
+    k.food < 120 ||
+    k.stability < 65 ||
+    w.year - (k.cities.at(-1).year ?? 0) < 75
   )
     return;
   let pos = -1,

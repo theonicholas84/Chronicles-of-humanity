@@ -10,6 +10,8 @@ import { moon } from "./moon.js";
 import { icon } from "./ornament.js";
 import "./style.css";
 import "./edition.css";
+import "./chronicle.css";
+import { dynastyView } from "./bloodline.js";
 import { record } from "./technology.js";
 import { controls } from "./play.js";
 import { arms } from "./heraldry.js";
@@ -282,12 +284,13 @@ function play(o, id = "coh-" + Date.now()) {
       ["layer", "Peta"],
       ["world", "Dunia"],
       ["realms", "Kerajaan"],
+      ["dynasty", "Silsilah"],
       ["registry", "Teknologi"],
       ["history", "Kronik"],
       ["gift", "Favor"],
       ["modes", "Mode"],
     ]
-      .map(([a, label]) => btn(a, icon(a) + label))
+      .map(([a, label]) => btn(a, icon(a === "dynasty" ? "realms" : a) + label))
       .join("") +
     "</nav>";
   hud();
@@ -981,6 +984,10 @@ const handleAtlas = atlasUI({
 document.onclick = (e) => {
   let a = e.target.closest("button")?.dataset.a;
   if (!a) return;
+  if (w && /^(dynasty|kin\d+)$/.test(a)) {
+    const id = a !== "dynasty" ? +a.slice(3) : selected >= 0 ? selected : (active(w)[0]?.id ?? 0);
+    return show("Silsilah", dynastyView(w, id, btn, esc), true);
+  }
   if (/^past[0-9]+$/.test(a)) return history(+a.slice(4));
   if (a.startsWith("district")) selected = Number(a.slice(8).split("_")[0]);
   if (!w && /^(erase|purge)\d+$/.test(a)) {
