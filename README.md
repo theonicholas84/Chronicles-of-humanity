@@ -1,3 +1,13 @@
+# Chronicles of Humanity · v0.19 — Forges & Seasons
+
+Ekstrak lalu buka Mainkan.html di Chrome atau Edge modern. File tersebut adalah salinan mandiri untuk bermain. Gunakan index.html dan sumber JS untuk pengembangan Vite atau Vercel. Ekspor simpanan ke JSON sebelum pindah browser atau versi.
+
+- Klik petak kerajaan pada skala mana pun. Buka Hidup untuk mengecek kebutuhan provinsi, stok, prioritas peleburan kerajaan, dan panen manual. Gunakan zoom dekat agar satwa dan pohon terlihat. Berburu memberi 8 pangan dan menebang memberi 5 kayu.
+- Tambang aktif otomatis. Titik jingga menandai tembaga, putih timah, abu kebiruan besi, dan kuning emas. Jalan yang selesai memindahkan persediaan antara ibu kota dan provinsi. Jalan biasa mengangkut 3 unit per tahun, jalan batu 6, saat salju 1. Barang dagang dan besi olahan masuk pasar lama.
+- Hujan menaikkan panen ladang 12%, salju menurunkannya 16%. Cuaca seragam di seluruh dunia. Indeks hidup memengaruhi pertumbuhan penduduk.
+- Riset memuat 28 tonggak otomatis mengikuti tingkat empat jalur yang sudah ada. Pilih simpul untuk melihat manfaat. Pohon utama dan Terapan tetap bisa dibuka dari sana.
+- Jeda, 1×, 3× dan 10×. Pada 1× satu tahun berjalan sekitar dua detik. Keterangan versi terdahulu di bawah adalah arsip.
+
 # Chronicles of Humanity · V0.18 — Banners & Bastions
 
 Ekstrak isi arsip ke root repositori GitHub. Jalankan `npm install`, lalu `npm run dev`. Jalankan `npm test` untuk tes otomatis dan `npm run build` untuk produksi. Di Vercel impor repositori dengan preset Vite dan direktori keluaran `dist`.

@@ -263,6 +263,7 @@ export function wildlife(c, w, cam, t) {
     let x = cam.x + ((i % 96) + 0.5) * s,
       y = cam.y + (((i / 96) | 0) + 0.5) * s;
     if (x < 0 || x > c.canvas.width || y < 0 || y > c.canvas.height) continue;
+    if(w.hunt19?.[i]>w.year)continue;
     let type =
       w.land[i] === 4
         ? 0

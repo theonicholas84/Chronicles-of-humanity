@@ -1,3 +1,4 @@
+import {landscape as terrain19} from "./seasons.js"
 import {march} from "./parade.js"
 import { battle } from "./motions.js";
 import { coast } from "./shore.js";
@@ -103,6 +104,7 @@ export function draw(c, w, tile, cam, time, labels = true, layer = 0) {
   c.drawImage(tile, cam.x, cam.y, 96 * s, 96 * s);
   routes(c, w, cam, time, layer);
   coast(c, w, cam, time);
+  terrain19(c,w,cam,time);
   wildlife(c, w, cam, time);
   if(s>=8) for(const r of w.ruins16??[]) {
     if(r.year>w.year || w.ks.some(k=>!k.end && k.cities.some(city=>city.pos===r.pos)))continue;

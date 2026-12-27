@@ -1,23 +1,26 @@
+import {science,report19,district19,icon19} from './frontier.js'
+import {grove,lore,sky,weather} from './seasons.js'
+let districtIndex19=0,tool19=''
 import { army, coinage, tradeReady, specialties } from "./living17.js";
 import { retire } from "./politics.js";
 import { treaties, kinship, successionClaim, offer, sign, cancel, relation16, peaceOffer, negotiatePeace, unionOffer } from "./diplomacy16.js";
 import { important, provinceMode } from "./province14.js";
-import "./city14.css";
+
 import { clock } from "./freight.js";
-import "./guild.css";
+
 import { help, tip, statePanel, ledger } from "./guides.js";
 import { linked } from "./roads.js";
-import "./trails.css";
+
 import { portrait, panorama } from "./pixel.js";
 import { talent, forts, unlocked, causes, claim, declare } from "./defense.js";
 import { paths } from "./technology.js";
 import { sync, active, governments, goods } from "./economy.js";
 import { studio } from "./studio.js";
-import "./studio.css";
+
 import { moon } from "./moon.js";
 import { icon } from "./ornament.js";
-import "./style.css";
-import "./edition.css";
+
+
 import { record } from "./technology.js";
 import { controls } from "./play.js";
 import { arms } from "./heraldry.js";
@@ -33,14 +36,14 @@ import { step, favor } from "./simulation.js";
 import { total, log } from "./history.js";
 import { traits, survey } from "./ai.js";
 import { atlas, draw } from "./renderer.js";
-import "./atlas8.css";
+
 import { erase, save, library, decode } from "./save.js";
 import { ranking, categories, areas, plots, related } from "./watch.js";
-import "./watch.css";
+
 import { toolbar, chronicle, bindSheet } from "./court13.js";
-import "./regalia.css";
-import "./inspector16.css";
-import "./mobile18.css";
+
+
+
 import {worldTree} from "./world-tree.js"
 import {depotPanel} from "./panels18.js"
 import {storehouse} from "./arsenal18.js"
@@ -149,7 +152,7 @@ function menu() {
   close();
   resize();
   ui.innerHTML =
-    '<section class="citadel"><div class="folio"><small>✦　BANNERS & BASTIONS　 /　 V0.18</small><h1>Chronicles<span>of Humanity</span></h1><div class="rule">◆</div>' +
+    '<section class="citadel"><div class="folio"><small>✦　FORGES & SEASONS　 /　 V0.19</small><h1>Chronicles<span>of Humanity</span></h1><div class="rule">◆</div>' +
     [
       ["create", "Ciptakan dunia"],
       ["load", "Lanjutkan dunia"],
@@ -275,6 +278,7 @@ function store() {
   }
 }
 function play(o, id = "coh-" + Date.now()) {
+ tool19="";districtIndex19=0;
   lastToast = -Infinity;
   rival = -1;
   w = o;
@@ -288,9 +292,9 @@ function play(o, id = "coh-" + Date.now()) {
   tile = atlas(w, layer !== 1, provinceMode(layer, cam.s) ? 10 : layer);
   ui.innerHTML =
     "<header><div></div>" +
-    [0, 1, 5, 20]
+    [0, 1, 3, 10]
       .map((n) =>
-        btn("s" + n, n ? n + "×" : "II", "", n ? "Tahun per detik" : "Jeda"),
+        btn("s" + n, n ? n + "×" : "II", "", n ? "Kecepatan waktu · 1× = 2 detik per tahun" : "Jeda"),
       )
       .join("") +
     '</header><div class="zoom">' +
@@ -314,7 +318,7 @@ function hud() {
     total(w).toLocaleString("id") +
     " jiwa · " +
     active(w).length +
-    " negeri · " +
+    " negeri · " + sky[weather(w)].split(" ·")[0]+" · "+
     (w.mode === "ruler"
       ? "Penguasa"
       : w.mode === "creator"
@@ -406,7 +410,7 @@ function openLive(tab) {
     tab === "rank" ? "Peringkat dunia" : arms(k) + esc(k.name),
     '<div id="stream12"></div>',
   );
-  panel.className = "live12 " + (tab === "rank" ? "" : "realm13 inspector16 " + (cam.s>=14?"pixel16":""));
+  panel.className = "live12 " + (tab === "rank" ? "" : "realm13 inspector16 " + "pixel16");
   if (tab !== "rank") {
     panel.insertAdjacentHTML(
       "afterbegin",
@@ -416,7 +420,8 @@ function openLive(tab) {
   }
   updateLive();
 }
-function detail(i) {
+function detail(i,idx=0) {
+  districtIndex19=idx;
   if (!w.ks[i] || w.ks[i].end) return actions.archive();
   selected = i; provincePage16=0; dipPage16=0; partner16=-1;
   openLive("home");
@@ -498,6 +503,7 @@ function updateLive() {
       btn(action,'<span>'+icon+'</span><small>'+label+'</small>',selectedTab===tab?"chosen":"",label)
     ).join("")+'</nav><div class="miniSummary17"><b>'+esc(k.name)+'</b><span>Jiwa '+k.pop+' · Tentara '+army(k).active+' · Kas '+k.cash+'</span><small>Tarik panel ke atas untuk detail</small></div>';
     if (tab12 === "home") {
+      const di=Math.min(districtIndex19,k.cities.length-1);body+=district19(w,k,k.cities[di],btn,esc,di);
       const war = w.links.find((l) => l.war && (l.a === i || l.b === i)),
         evt = w.events.find((e) => related(e, i));
       const stats = [
@@ -1435,6 +1441,26 @@ help(() => w?.ks[selected]);
 document.onclick = (e) => {
   let a = e.target.closest("button")?.dataset.a;
   if (!a) return;
+if(a==='tree'||['science19','legacy19','axe19','hunt19','chain19'].includes(a)||a.startsWith('study19_')||a.startsWith('forge19')){
+ const k=w.ks[selected]&&!w.ks[selected].end?w.ks[selected]:active(w)[0]
+ if(!k)return
+ selected=k.id
+ const c=k.cities[districtIndex19]||k.cities[0]
+ if(a==='legacy19')return worldTree(w,esc,show,store,selected)
+ if(a==='tree'||a==='science19'){
+ show('Teknologi · '+esc(k.name),science(w,k,btn,esc),true)
+ $('.rail19').scrollLeft=Math.max(0,Math.floor(k.tech)-1)*168
+ return
+ }
+ if(a.startsWith('study19_')){
+ const [,j,n]=a.split('_').map(Number)
+ $('#note19').textContent=lore[j][n]+' · '+(n?'Setelah '+lore[j][n-1]+' dan tingkat '+n+' jalur '+paths[j][0]:'Dikuasai sejak awal')+' · '+['Panen +0,9%','Kapasitas tambang +1, tungku bertambah tiap dua tingkat','Standar hidup +1 setelah tingkat awal','Nilai emas +1 koin dan ruang stok +8'][j]
+ return
+ }
+ if(a==='axe19'||a==='hunt19'){tool19=a;close();notice('Ketuk petak sasaran · petak lain membatalkan');return}
+ if(a.startsWith('forge19')){k.mode19=+a.at(-1);store()}
+ return show('Produksi · '+esc(c.province),report19(w,k,c,btn,esc))
+}
 if(a==="applied18")return worldTree(w,esc,show,store,selected,true)
 if(a==="depot18"||a.startsWith("ration18_")){
  const k=w.ks[selected];if(a!=="depot18"){storehouse(k).mode=+a.at(-1);store()}
@@ -1868,11 +1894,19 @@ canvas.onpointerup = (e) => {
     y = Math.floor((e.y - cam.y) / cam.s),
     id = w.owner[y * 96 + x];
   if (x >= 0 && x < 96 && control.tap(y * 96 + x)) return;
-  if (x >= 0 && x < 96 && id >= 0 && provinceMode(layer, cam.s)) {
-    selected = id;
-    control.handle("district" + id + "_" + provinceIndex(w.ks[id], y * 96 + x));
-  } else if (x >= 0 && x < 96 && id >= 0) detail(id);
-  else close();
+  const pos=y*96+x,tool=tool19;tool19=''
+  if(x<0||x>=96||!(id>=0))return close()
+  const k=w.ks[id],idx=provinceIndex(k,pos),c=k.cities[idx]
+  if(tool){
+    if(k.cities.some(a=>a.pos===pos))return notice('Pilih petak di luar kota')
+    if(tool==='axe19'&&grove(w,pos)&&!(w.cut19?.[pos]>w.year)){
+      (w.cut19??={})[pos]=w.year+6;c.stock[1]+=5;notice('Kayu +5')
+    }else if(tool==='hunt19'&&pos%7===3&&w.land[pos]>1&&w.land[pos]!==2&&c.fauna?.wild>0&&pos%c.fauna.limit<c.fauna.wild&&!(w.hunt19?.[pos]>w.year)){
+      (w.hunt19??={})[pos]=w.year+4;c.fauna.wild--;c.stock[0]+=8;k.food+=8;notice('Pangan +8')
+    }else return notice('Tidak ada sasaran di petak ini')
+    store();hud();return
+  }
+  detail(id,idx)
 };
 function frame(t) {
   let dt = Math.min(250, t - last);
@@ -1883,7 +1917,7 @@ function frame(t) {
     !document.hidden &&
     !document.querySelector("dialog[open]")
   ) {
-    acc += dt * speed;
+    acc += dt * speed / 2;
     if (acc >= 1000) {
       let event = w.events[0];
       while (acc >= 1000) {
@@ -1943,7 +1977,7 @@ onpagehide = () => {
 };
 menu();
 requestAnimationFrame(frame);
-if (import.meta.env.PROD && "serviceWorker" in navigator)
+if (import.meta.env?.PROD && "serviceWorker" in navigator)
   navigator.serviceWorker
     .register("/sw.js", { updateViaCache: "none" })
     .then((reg) => {
