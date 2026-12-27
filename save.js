@@ -1,4 +1,4 @@
-import { verifyCargo } from "./freight.js";
+import {validate18} from "./arsenal18.js";import { verifyCargo } from "./freight.js";
 import { identities, verifyNames } from "./identity.js";
 import { upgrade7, validateEconomy } from "./economy.js";
 import { modernize, validateRealms } from "./realms.js";
@@ -116,7 +116,7 @@ export function decode(raw) {
   if(w.ruins16!==undefined && (!Array.isArray(w.ruins16)||w.ruins16.length>240||
       w.ruins16.some(r=>!int(r.pos,9215)||!int(r.year,w.year)||!str(r.name)||!int(r.realm,w.ks.length-1))))
     throw Error("Arsip reruntuhan tidak valid");
-  verifyCargo(w, int);
+  verifyCargo(w, int);validate18(w,int);
   return w;
 }
 export function save(w, key) {

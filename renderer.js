@@ -1,3 +1,4 @@
+import {march} from "./parade.js"
 import { battle } from "./motions.js";
 import { coast } from "./shore.js";
 import { crest } from "./heraldry.js";
@@ -113,6 +114,7 @@ export function draw(c, w, tile, cam, time, labels = true, layer = 0) {
     if(labels&&s>=22){c.save();c.font="10px system-ui";c.textAlign="center";c.strokeStyle="#172628";c.lineWidth=3;c.strokeText("Reruntuhan "+r.name,x,y-4*u);c.fillStyle="#d5cbb6";c.fillText("Reruntuhan "+r.name,x,y-4*u);c.restore();}
   }
   towns(c, w, cam, time, labels, layer);
+  march(c,w,cam,time);
   for (let l of w.links) if (l.war) battle(c, w, cam, l, time);
   if (layer === 10 && s < 14) {
     const boxes = [];

@@ -5,7 +5,8 @@ import { paths } from "./technology.js";
 import { steps, benefits, when } from "./inventions.js";
 import { eras } from "./generator.js";
 import { icons, dateText } from "./discoveries.js";
-export function worldTree(w, esc, show, store, initial) {
+import {extend} from './panels18.js'
+export function worldTree(w, esc, show, store, initial, applied=false) {
   show("Teknologi dunia", '<div id="codex"></div>', true);
   const root = document.querySelector("#codex");
   root.parentNode.classList.add("full8");
@@ -361,6 +362,7 @@ export function worldTree(w, esc, show, store, initial) {
     }
   };
   render();
+  extend(root,w,picker,nodes,esc,store,applied);
 }
 const symbols = [
   [

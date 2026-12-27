@@ -1,3 +1,4 @@
+import {storehouse} from "./arsenal18.js";
 import { elect, permitted } from "./regimes.js";
 import { active, aggregate, governments, room, sync } from "./economy.js";
 import { establish } from "./realms.js";
@@ -42,6 +43,7 @@ export function retire(w, k, target = null) {
         return c;
       }),
     );
+    if(k.depot18){const reserve=storehouse(target);reserve.weapons=Math.min(120,reserve.weapons+k.depot18.weapons);k.depot18.goods.forEach((qty,j)=>target.cities[0].stock[j]+=qty)}
     target.transfer += k.cash;
     target.cash += k.cash;
     target.absorbed += k.cities.length;

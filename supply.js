@@ -1,5 +1,5 @@
 import { send, incoming, available } from "./freight.js";
-import { linked } from "./roads.js";
+import {tier} from "./arsenal18.js";import { linked } from "./roads.js";
 export const orders = [
   "Cadangkan pangan",
   "Gergaji kayu",
@@ -23,7 +23,7 @@ export function mill(c, k) {
           : 4;
   const capacity = Math.min(
     16,
-    Math.ceil(c.people / 105) + (c.works === 2 ? 2 : 0) + (c.living17?.kind===1 ? 2 : 0),
+    Math.ceil(c.people / 105)+(k?tier(k,3):0) + (c.works === 2 ? 2 : 0) + (c.living17?.kind===1 ? 2 : 0),
   );
   const cut = Math.max(
     0,

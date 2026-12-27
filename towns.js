@@ -1,3 +1,4 @@
+import {cityProject} from "./parade.js"
 import { cityRank, specialty } from "./living17.js";
 import { plan, street, people, bazaar, facade, skyline } from "./urban.js";
 import { monuments } from "./motions.js";
@@ -68,6 +69,7 @@ export function towns(c, w, cam, t, labels, layer) {
             box("#edd38b", x - 4 + worker, y - 4, 2, 1);
             return;
           }
+          if(cityProject(k,index,i,box,x,y,t))return;
           const kind=city.living17?.kind??specialty(city,k);
           if(i===3 && kind!==0) {
             const id=kind===1?18+Math.min(17,Math.floor(k.tech)*3):kind===2?54+Math.min(17,Math.floor(k.tech)*3):36+Math.min(17,Math.floor(k.tech)*3);

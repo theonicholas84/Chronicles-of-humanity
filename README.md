@@ -1,3 +1,20 @@
+# Chronicles of Humanity · V0.18 — Banners & Bastions
+
+Ekstrak isi arsip ke root repositori GitHub. Jalankan `npm install`, lalu `npm run dev`. Jalankan `npm test` untuk tes otomatis dan `npm run build` untuk produksi. Di Vercel impor repositori dengan preset Vite dan direktori keluaran `dist`.
+
+## Mulai cepat
+
+- Impor `examples/Garrison.json`, pilih Namar, lalu **Lihat medan perang**. Jalankan waktu pada 1×. Saat damai, prajurit berpatroli di jalan atau dekat ibu kota. Saat perang, rombongan bergerak menuju front selama dua tahun pertama jika ada jalur darat tersambung. Jumlah sprite dibatasi untuk HP. Hasil perang dihitung per kerajaan, bukan per sprite.
+- Ketuk kerajaan, buka panel dengan menarik gagang ke atas, pilih **💰 Ekonomi → 📦 Gudang kerajaan**. Tiga kebijakan menargetkan pengisian 25%, 65% dan 100%. Menurunkan target menghentikan setoran setelah target tercapai. Stok lama dilepas sesuai kebutuhan. Gudang menyalurkan cadangan ke kota yang kekurangan, lalu menyimpan surplus setiap tahun. Transfer gudang bersifat administratif tanpa kargo tersendiri. Δ menunjukkan perubahan bersih terakhir.
+- **Ekonomi → Riset terapan** memuat 24 teknologi di samping 72 teknologi dasar. Pilih cabang untuk memprioritaskan riset otomatis. Ketuk tombol prasyarat pada kartu untuk menemukan teknologi dasar kerajaan atau etnis. Tingkat sebelumnya dan batas era tetap berlaku. Save lama memulai cabang baru dari nol. Dunia baru yang dimulai pada era lanjut sudah menguasai tingkat awal sesuai era.
+- Empat jenis bangunan punya enam tingkat visual. Bangunan muncul saat kota memiliki petak yang cukup. Pertahanan dan taktik masing-masing memberi 4,5% per tingkat saat bertahan atau menyerang. Pemanah membuka animasi panah dan artileri membuka proyektil berat. Riset pergudangan menambah kapasitas. Industri menambah kapasitas bengkel dan membuka penempaan senjata di tingkat ketiga. Satu senjata memakai satu besi, satu papan dan satu alat. Pasokan penuh memberi bonus tempur 18% dan berkurang saat dipakai.
+
+## Verifikasi
+
+77 tes lulus. Simulasi `node balance.mjs` untuk lima seed berjalan hingga 1.000 tahun dengan pemeriksaan save pada tahun 300 dan 1.000. Alur gudang, prioritas, prasyarat dan fokus perang diuji di Chromium desktop 1280×800 serta emulasi sentuh 390×844 dan 844×390. Perangkat fisik, pemasangan PWA dan deployment langsung belum diuji.
+
+## Arsip versi terdahulu
+
 # Chronicles of Humanity · V0.17 The Living World
 
 Ekstrak ZIP ke root repositori, unggah ke GitHub, preset Vite di Vercel, build `npm run build`, output `dist`. Save V0.16 dan contoh lama tetap memakai schema 7; sistem baru memiliki nilai awal kompatibel.

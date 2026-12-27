@@ -46,6 +46,7 @@ export function startEra(w, n) {
   w.cap = Math.max(w.cap, n);
   for (let k of w.ks) {
     k.tech = k.inherited = n;
+    k.tech18=Array(4).fill(n*100);
     k.government = n === 0 ? 3 : n === 1 ? 4 : 0;
   }
   for (let t of [...w.peoples, ...w.ks.map((k) => k.stateTech)]) {
@@ -192,7 +193,7 @@ export function establish(w, pos, parent = null, index = -1) {
     k.stateTech = structuredClone(parent.stateTech);
     k.stateTech.retry = 0;
     k.stateTech.failures = 0;
-    k.tech = parent.tech;
+    k.tech18=parent.tech18?.slice()??[0,0,0,0];k.tech = parent.tech;
     k.government = parent.government;
     delete k.cities[0].road;
     k.inherited = Math.floor(parent.tech);

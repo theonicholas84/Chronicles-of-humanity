@@ -1,4 +1,4 @@
-import { militaryTick, cityTick, migrate } from "./living17.js";
+import {study,balanceDepot} from "./arsenal18.js";import { militaryTick, cityTick, migrate } from "./living17.js";
 import { arrive } from "./freight.js";
 import { treatyTick, knowledgeBonus } from "./diplomacy16.js";
 import { roads } from "./roads.js";
@@ -45,7 +45,7 @@ export function step(w) {
       p = k.pop,
       r = () => rand(w);
     let policy = choose(w, k);
-    consume(w, k);
+    study(w,k);balanceDepot(k);consume(w, k);
     for (const c of k.cities) cityTick(w,k,c);
     migrate(k);
     militaryTick(w,k);
