@@ -1,3 +1,4 @@
+import { fauna, send, incoming, available } from "./freight.js";
 import { mill, redistribute, validSupply } from "./supply.js";
 import { linked, validRoad } from "./roads.js";
 import { bonus } from "./inventions.js";
@@ -160,6 +161,15 @@ export function produce(w, k, policy) {
         (w.favor === k.id ? 1.25 : 1) *
         (drought ? 0.4 : 1),
     );
+    harvest += fauna(
+      c,
+      p.land.reduce(
+        (v, i) => v + (w.land[i] === 4 ? 5 : w.land[i] === 3 ? 2 : 0),
+        0,
+      ),
+      w.peoples[k.culture].points[0] >= 1.3,
+      harvest,
+    );
     c.capacity = cap;
     c.output = [
       harvest,
@@ -270,8 +280,8 @@ export function market(w, l) {
         let qty = Math.floor(
           Math.min(
             diff(from) / batch,
-            -diff(to) / batch,
-            max,
+            (-diff(to) - incoming(w, to, j)) / batch,
+            available(w, from, maritime, max),
             (j ? Math.max(0, buyer.cash - 18) : buyer.cash) / price,
           ),
         );
@@ -300,7 +310,15 @@ export function market(w, l) {
   if (!best) return;
   let { from, to, seller, buyer, qty, cost, j, maritime, route } = best;
   from.stock[j] -= qty;
-  to.stock[j] += qty;
+  send(
+    w,
+    from,
+    to,
+    j,
+    qty,
+    seller === a ? route : route.slice().reverse(),
+    maritime,
+  );
   seller.cash += cost;
   buyer.cash -= cost;
   seller.exports += cost;

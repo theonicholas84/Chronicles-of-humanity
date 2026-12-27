@@ -1,3 +1,4 @@
+import { arrive } from "./freight.js";
 import { roads } from "./roads.js";
 import { campaigns } from "./defense.js";
 import { produce, consume, active, sync } from "./economy.js";
@@ -20,6 +21,7 @@ export function favor(w, id) {
 }
 export function step(w) {
   w.year++;
+  arrive(w);
   for (const k of w.ks) if (k.end) k.exports = k.imports = k.transfer = 0;
   const stats = w.ks.map((k) => survey(w, k));
   w.shipments = [];

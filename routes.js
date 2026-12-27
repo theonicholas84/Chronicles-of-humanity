@@ -1,3 +1,4 @@
+import { clock } from "./freight.js";
 import { drawRoad } from "./roads.js";
 import { colors } from "./generator.js";
 export const layers = [
@@ -53,20 +54,37 @@ export function routes(c, w, cam, t, layer) {
     }
   }
 
-  if (layer === 2)
-    for (let { route, sea } of w.shipments ?? []) {
-      c.beginPath();
-      c.moveTo(...point(route[0]));
-      for (let i of route.slice(1)) c.lineTo(...point(i));
-      c.setLineDash([]);
-      c.lineWidth = 4;
-      c.strokeStyle = "#122b3bbd";
-      c.stroke();
-      c.lineWidth = 2;
-      c.strokeStyle = sea ? "#71edff" : "#ffd47b";
-      c.setLineDash(sea ? [] : [5, 3]);
-      c.stroke();
-      let [x, y] = point(route[Math.floor(t / 215) % route.length]);
+  if (layer === 2 || s >= 14)
+    for (let { route, sea, depart, due } of w.cargo ?? []) {
+      if (layer === 2) {
+        c.beginPath();
+        c.moveTo(...point(route[0]));
+        for (let i of route.slice(1)) c.lineTo(...point(i));
+        c.setLineDash([]);
+        c.lineWidth = 4;
+        c.strokeStyle = "#122b3bbd";
+        c.stroke();
+        c.lineWidth = 2;
+        c.strokeStyle = sea ? "#71edff" : "#ffd47b";
+        c.setLineDash(sea ? [] : [5, 3]);
+        c.stroke();
+      }
+      const at = Math.min(
+          route.length - 1,
+          ((route.length - 1) * (w.year + (clock.get(w) ?? 0) - depart)) /
+            (due - depart),
+        ),
+        i = Math.floor(at),
+        [a, b] = point(route[i]),
+        [u, v] = point(route[i + 1] ?? route[i]);
+      let x = a + (u - a) * (at - i),
+        y = b + (v - b) * (at - i);
+      if (!sea) {
+        c.fillStyle = "#211c25";
+        c.fillRect(x - 5, y + 3, 3, 3);
+        c.fillRect(x + 2, y + 3, 3, 3);
+      }
+
       c.fillStyle = "#492c23";
       c.fillRect(x - 6, y, 12, 4);
       c.fillStyle = "#ffda7c";

@@ -33,7 +33,7 @@ export function coast(c, w, cam, t) {
       for (let i of [-11, -2])
         for (let j of [-3, 2]) box("#553b28", i, j, 2, 2);
       c.restore();
-      if (!city.ships) {
+      if (!city.ships || w.cargo?.some((r) => r.sea && r.from === city.pos)) {
         c.restore();
         continue;
       }

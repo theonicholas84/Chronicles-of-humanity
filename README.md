@@ -1,4 +1,50 @@
-# Chronicles of Humanity · V0.12 Living Realms
+# Chronicles of Humanity · V0.13 Crowns & Caravans
+
+Ekstrak ZIP. Jalankan `npm install`, lalu `npm run dev` untuk membuka permainan lokal. Gunakan `npm test` dan `npm run build` untuk verifikasi. Unggah isi folder ke GitHub dan impor repositori di Vercel dengan preset Vite, perintah build `npm run build` dan output `dist`.
+
+## Mulai dari kota klasik
+
+Pilih Koleksi dunia → Impor JSON → `examples/Caravans.json`. Tekan II. Pada tahun 42 ada sembilan pengiriman aktif termasuk satu lewat laut. Pilih Kerajaan → Pasar dunia untuk melihat asal, tujuan, isi dan tahun tiba. Lihat jalur di peta dan lanjutkan pada 1×. Gunakan `node caravans.mjs` untuk membuat ulang contoh.
+
+![Profil kerajaan](docs/v13-home1280.png)
+
+- Delapan ikon dari kiri membuka Dunia, Kerajaan, Budaya, Favor, Kronik, Pengaturan, Lapisan peta dan Teknologi.
+- Pada HP portrait ketuk negeri lalu tarik pegangan emas atau ketuk untuk memperluas. Di landscape panel samping tetap tersedia. Ketuk potret untuk membuka penguasa dan wangsa. Wajah kecil menandai sifat yang mengubah serangan, pertahanan, biaya benteng, sikap terhadap konflik atau kebutuhan bekal. Pengaruh persisnya tertulis di samping ikon.
+- Kronik bisa disaring menurut kategori dan dicari berdasarkan tahun atau nama yang tercatat. Ketuk lambang untuk melihat profil atau arsip.
+- Pilih Yara → Pusatkan lalu perbesar peta untuk melihat kuil. Coba Orvak untuk gereja. Buka Pasokan & fauna untuk melihat perburuan, ternak dan hasil pangan.
+
+| Panel awal | Setelah ditarik |
+|---|---|
+| ![](docs/v13-home390.png) | ![](docs/v13-large390.png) |
+
+## Aturan simulasi
+
+Setiap pengiriman keluar dari stok saat berangkat. Ekspor dibayar saat keberangkatan. Muatan menempati kapasitas hingga tiba, minimal satu tahun. Kecepatan darat 10 petak per tahun, distribusi internal dengan sambungan jalan 18, laut 24. Kapasitas dasar ekspor darat lima muatan, laut delapan per kapal sesuai armada kedua pelabuhan. Satu muatan memuat lima pangan atau satu barang lain. Distribusi lokal memperhitungkan kebutuhan dan pesanan dalam perjalanan. Rute dihitung di awal. Jika kota berpindah tangan, penerima adalah pemilik baru. Jika kota hilang, kiriman kembali ke asal pada jadwal tiba. Jika keduanya hilang, muatan hilang. Belum ada pembajakan atau pengalihan rute di tengah perjalanan.
+
+Hutan dan padang menentukan daya dukung satwa tiap provinsi. AI berburu lebih banyak ketika persediaan dan panen rendah. Teknologi Peternakan membuka domestikasi. Jumlah ternak dibatasi pakan, pekerja dan habitat. Hasil perburuan, pemotongan serta produksi ternak masuk stok pangan. Angka merupakan kawanan gabungan. Sprite mewakili populasi secara visual.
+
+Teknologi menampilkan satu tahap per layar dengan 12 simpul per tahap. Pilih negeri untuk melihat prasyaratnya sendiri. Sudut pandang dunia merangkum seluruh penemuan. Untuk naik era, dua cabang kerajaan perlu selesai dan kedua cabang etnis harus mencapai era tujuan. Kegagalan riset dan batas dunia tetap berlaku. Awal era lanjutan memberikan pengetahuan pendahulu.
+
+| Objek | Syarat |
+|---|---|
+| Patung | Segel resmi dan 70 warga |
+| Kuil berkolom | Pilar batu dan 80 warga |
+| Gereja | Syarat kuil, Kode hukum, dan tradisi kepercayaan dengan indeks ganjil |
+| Tembok kota | Jembatan dan 100 warga |
+
+Objek tampil saat zoom dekat. Bentuk tempat ibadah merupakan variasi visual berdasarkan identitas kepercayaan fiktif. Bonus pertahanan tetap mengikuti sistem benteng.
+
+![Kota](docs/v13-town1280.png)
+![Pohon teknologi](docs/v13-tech1280.png)
+![Kronik](docs/v13-news1280.png)
+
+## Verifikasi
+
+54 tes Node berhasil. Lima seed diuji hingga 1.000 tahun lewat `node balance.mjs`. Dengan prasyarat tambahan, satu seed belum mencapai Perunggu pada tahun 300. Tes tetap memeriksa 300 tahun dan memberi waktu hingga tahun 500 untuk memeriksa tercapainya batas era. Tujuh contoh save dibaca, disimulasikan 12 tahun dan divalidasi kembali. Chromium diuji pada 1280×800, 390×844 dan 844×390. Belum ada pengujian pada perangkat Android fisik atau deploy Vercel.
+
+Catatan rilis sebelumnya mengikuti di bawah. Aturan V0.13 di atas berlaku jika ada perbedaan.
+
+## Arsip Chronicles of Humanity · V0.12 Living Realms
 
 Ekstrak proyek dan jalankan `npm install`, lalu `npm run dev`. Untuk verifikasi jalankan `npm test`, `node balance.mjs` dan `npm run build`. Vercel menggunakan preset Vite dan direktori keluaran `dist`.
 
@@ -319,7 +365,7 @@ Build produksi membuat sw.js yang menyimpan halaman, ikon dan aset build. Setela
 
 ## Pengujian dan roadmap
 
-Jalankan `npm test` untuk 49 tes otomatis. Jalankan `node benchmark.mjs` untuk simulasi Theo0–Theo4 selama 1.000 tahun. Tiap baris menunjukkan indeks seed, tahun, penduduk, progres negara (X berarti berakhir), jumlah kumulatif kargo laut, jumlah kegagalan riset kerajaan, sebab negara berakhir, dan kota aktif.
+Jalankan `npm test` untuk 54 tes otomatis. Jalankan `node benchmark.mjs` untuk simulasi Theo0–Theo4 selama 1.000 tahun. Tiap baris menunjukkan indeks seed, tahun, penduduk, progres negara (X berarti berakhir), jumlah kumulatif kargo laut, jumlah kegagalan riset kerajaan, sebab negara berakhir, dan kota aktif.
 
 Pengujian antarmuka V0.8 dilakukan dengan Chromium lokal pada 1260×780, 390×844 dan 844×390. Skenario meliputi 72 simpul, pemilihan kerajaan, pencarian Lokomotif, prioritas cabang, pembatalan dan penghapusan slot uji. Perangkat fisik dan deployment Vercel belum diuji.
 

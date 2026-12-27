@@ -65,9 +65,14 @@ export function eligible(t, i, cap) {
   return t.points[i] < cap && level(t, i) <= level(t, 1 - i);
 }
 function invest(w, t, amount, priority, offset, k, id) {
+  const ceiling = (j) =>
+    k && Math.min(...w.peoples[k.culture].points) < level(t, j) + 1
+      ? level(t, j) + 0.999
+      : level(t, j) + 1;
+  const ready = (j) => eligible(t, j, w.cap) && t.points[j] < ceiling(j);
   let i = t.focus < 0 ? priority : t.focus;
-  if (!eligible(t, i, w.cap)) i = 1 - i;
-  if (!eligible(t, i, w.cap)) return;
+  if (!ready(i)) i = 1 - i;
+  if (!ready(i)) return;
   let n = level(t, i);
   if (t.retry > w.year) return;
   let speed = 0.39 / (1 + n * 0.22);
@@ -78,7 +83,7 @@ function invest(w, t, amount, priority, offset, k, id) {
     (k && k.stability < 55 ? 0.12 : 0) -
     (k?.cities.some((c) => c.works === 3) ? 0.06 : 0);
   const before = t.points[i];
-  t.points[i] = Math.min(n + 1, t.points[i] + amount * speed);
+  t.points[i] = Math.min(ceiling(i), t.points[i] + amount * speed);
   for (let m = 0; m < 2; m++) {
     let threshold = n + 0.3 * (m + 1);
     if (before < threshold && t.points[i] >= threshold) {

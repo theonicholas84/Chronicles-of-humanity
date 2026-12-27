@@ -1,3 +1,4 @@
+import { monuments } from "./motions.js";
 import { activity } from "./motions.js";
 import { townSites, landmark } from "./village.js";
 import { house, fortress } from "./pixel.js";
@@ -229,6 +230,7 @@ export function towns(c, w, cam, t, labels, layer) {
       if (s >= 12)
         activity(box, Math.floor(k.tech), t + city.pos * 17, k.color);
       fortress(box, 0, -4, city.fort, k.color);
+      if (s >= 15) monuments(box, k, city, t);
       if (s > 16)
         for (let i = 0; i < Math.min(6, count); i++) {
           let [a, b] = occupied[(i + 1) % occupied.length],

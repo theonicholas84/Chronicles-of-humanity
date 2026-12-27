@@ -79,7 +79,7 @@ export function help(getRealm) {
       ],
       freight: [
         "Distribusi",
-        "Prioritas pertama adalah pangan. Kapasitas penerimaan per kota 16 muatan, atau 48 untuk ibu kota dan kota terhubung. Satu muatan membawa 5 pangan atau 1 barang lain.",
+        "Prioritas pertama adalah pangan. Kapasitas penerimaan per kota 16 muatan, atau 48 untuk ibu kota dan kota terhubung. Satu muatan membawa 5 pangan atau 1 barang lain. Per tahun gerobak menempuh 10 petak, 18 dengan jalan, kapal 24. Muatan tiba paling cepat tahun berikutnya.",
         ["food", "boards"],
       ],
       science: [
@@ -115,7 +115,10 @@ export function help(getRealm) {
     let a = anchor.getBoundingClientRect(),
       h = bubble.offsetHeight;
     bubble.style.left =
-      Math.max(8, Math.min(innerWidth - bubble.offsetWidth - 8, a.left)) + "px";
+      a.left > bubble.offsetWidth + 18
+        ? a.left - bubble.offsetWidth - 10 + "px"
+        : Math.max(8, Math.min(innerWidth - bubble.offsetWidth - 8, a.left)) +
+          "px";
     bubble.style.top =
       Math.max(
         8,
@@ -124,13 +127,16 @@ export function help(getRealm) {
           a.bottom + 8 + h < innerHeight ? a.bottom + 8 : a.top - h - 8,
         ),
       ) + "px";
+    if (a.left > bubble.offsetWidth + 18)
+      bubble.style.top =
+        Math.max(8, Math.min(innerHeight - h - 8, a.top - h / 2)) + "px";
     bubble.dataset.topic = id;
   }
   const delay = () => {
     clearTimeout(timer);
     if (!locked) timer = setTimeout(hide, 280);
   };
-  document.addEventListener("pointerover", (e) => {
+  document.addEventListener("pointermove", (e) => {
     if (e.pointerType === "touch" || locked) return;
     const b = e.target.closest("[data-term]");
     if (bubble.contains(e.target)) {
@@ -140,7 +146,10 @@ export function help(getRealm) {
     if (b) {
       clearTimeout(timer);
       anchor = b;
-      draw(b.dataset.term);
+      timer = setTimeout(() => {
+        if (b.isConnected && b.matches(":hover") && !locked)
+          draw(b.dataset.term);
+      }, 220);
     }
   });
   document.addEventListener("pointerout", (e) => {
@@ -223,6 +232,21 @@ export function ledger(w, k, esc, btn) {
         " · " +
         (u ? orders[u.order] : "Menunggu produksi") +
         "</summary>" +
+        (c.fauna
+          ? "<p>Satwa liar " +
+            c.fauna.wild +
+            "/" +
+            c.fauna.limit +
+            " · Ternak " +
+            c.fauna.herd +
+            "<br>Diburu " +
+            c.fauna.hunt +
+            " · Dipotong " +
+            c.fauna.meat +
+            " · Pangan hewani +" +
+            c.fauna.food +
+            "</p>"
+          : "") +
         (u
           ? '<div class="chain11"><div>Kayu × ' +
             u.cut +
@@ -271,7 +295,7 @@ export function ledger(w, k, esc, btn) {
     tip("freight", "Distribusi") +
     "</p>" +
     list +
-    "<h3>Antarkota</h3>" +
+    "<h3>Berangkat antarkota</h3>" +
     ((k.freight || [])
       .map(
         ([a, b, j, n]) =>

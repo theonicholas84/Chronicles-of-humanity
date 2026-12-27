@@ -1,3 +1,4 @@
+import { send, incoming, available } from "./freight.js";
 import { linked } from "./roads.js";
 export const orders = [
   "Cadangkan pangan",
@@ -69,7 +70,7 @@ export function mill(c, k) {
     need,
     craft,
     iron,
-    inbound: 0,
+    inbound: c.received ?? 0,
     outbound: 0,
   });
   return craft;
@@ -99,31 +100,39 @@ export function redistribute(w, k, path) {
               : j === 4
                 ? Math.ceil(x.people / 32)
                 : 8;
-      let deficit = target(c) - get(c);
+      let deficit = target(c) - get(c) - incoming(w, c, j);
       if (deficit <= 0 || !budget) continue;
       const donors = k.cities
         .filter((x) => x !== c && get(x) > target(x))
         .sort((x, y) => get(y) - get(x));
       for (const x of donors) {
-        if (
-          !path(w, x.pos, c.pos, false).length &&
-          !(x.ships && c.ships && path(w, x.port, c.port, true).length)
-        )
-          continue;
+        let route = path(w, x.pos, c.pos, false),
+          sea = !route.length;
+        if (sea) {
+          if (!x.ships || !c.ships) continue;
+          route = path(w, x.port, c.port, true);
+          if (!route.length) continue;
+        }
+        const road = linked(w, x) || linked(w, c);
         const surplus =
           get(x) -
           (j === 0
             ? Math.ceil(x.people * 1.35)
             : Math.max(target(x), j >= 6 ? 7 : 13));
         const unit = j === 0 ? 5 : 1;
-        const n = Math.min(deficit, surplus, budget * unit);
+        const n = Math.min(
+          deficit,
+          surplus,
+          budget * unit,
+          available(w, x, sea, sea ? 8 * x.ships : road ? 48 : 16) * unit,
+        );
         if (n <= 0) continue;
         move(x, -n);
-        move(c, n);
+        send(w, x, c, j, n, route, sea, road);
         budget -= Math.ceil(n / unit);
         deficit -= n;
         x.work.outbound += n;
-        c.work.inbound += n;
+
         k.freight.push([x.pos, c.pos, j, n]);
         if (!deficit || !budget) break;
       }

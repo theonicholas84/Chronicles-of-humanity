@@ -99,7 +99,7 @@ export function drawRoad(g, r, point, s, t, year) {
     g.lineWidth = Math.max(width * 10, s * width);
     g.stroke();
   }
-  if (s >= 9) {
+  if (s >= 9 && f < 1) {
     let [x, y] = pos(
       f < 1 ? L * f : L * (1 - Math.abs(1 - ((t / (400 * L)) % 2))),
     );

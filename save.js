@@ -1,3 +1,4 @@
+import { verifyCargo } from "./freight.js";
 import { identities, verifyNames } from "./identity.js";
 import { upgrade7, validateEconomy } from "./economy.js";
 import { modernize, validateRealms } from "./realms.js";
@@ -110,6 +111,7 @@ export function decode(raw) {
     (!Number.isInteger(w.watch) || w.watch < -1 || w.watch >= w.ks.length)
   )
     throw Error("Negeri tidak valid");
+  verifyCargo(w, int);
   return w;
 }
 export function save(w, key) {

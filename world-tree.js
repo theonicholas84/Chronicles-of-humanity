@@ -9,7 +9,7 @@ export function worldTree(w, esc, show, store, initial) {
   const root = document.querySelector("#codex");
   root.parentNode.classList.add("full8");
   let realm = w.ks[initial]?.end ? -1 : initial,
-    chosen = 0;
+    chosen = Math.min(5, Math.floor(w.ks[realm]?.tech ?? 0)) * 3;
   const nodes = Array.from({ length: 72 }, (_, id) => {
     let j = Math.floor(id / 18),
       x = id % 18,
@@ -32,7 +32,10 @@ export function worldTree(w, esc, show, store, initial) {
       m,
       label,
       items,
-      req: !x ? [] : m ? [id - 1] : [id - 1, id - 1 + (j % 2 ? -18 : 18)],
+      req: [
+        ...(!x ? [] : m ? [id - 1] : [id - 1, id - 1 + (j % 2 ? -18 : 18)]),
+        ...(j >= 2 && m === 2 ? [n * 3 + 2, 18 + n * 3 + 2] : []),
+      ],
     };
   });
   const find = (s) => root.querySelector(s);
@@ -81,12 +84,19 @@ export function worldTree(w, esc, show, store, initial) {
           "/36</button>",
       )
       .join("");
+    const stage = nodes[chosen].n;
+    board.style.width = "612px";
+    root.querySelectorAll("[data-era]").forEach((el, n) => {
+      const count = nodes.filter((o) => o.n === n && known(o)).length;
+      el.textContent = eras[n + 1] + " · " + count + "/12";
+      el.classList.toggle("current13", stage === n);
+    });
     let html = eras
       .slice(1)
       .map(
         (e, n) =>
           '<strong style="left:' +
-          n * 612 +
+          (stage === n ? 0 : -5000) +
           'px">' +
           e +
           (n >= w.cap ? " · Batas era" : "") +
@@ -95,8 +105,9 @@ export function worldTree(w, esc, show, store, initial) {
       .join("");
     let links = "";
     for (let o of nodes) {
+      if (o.n !== stage) continue;
       let { j, n, m, id, x, label } = o,
-        X = x * 204 + 16,
+        X = (x % 3) * 204 + 16,
         Y = 56 + j * 110,
         done = known(o),
         open = !done && n < w.cap && o.req.every((r) => known(nodes[r]));
@@ -147,6 +158,7 @@ export function worldTree(w, esc, show, store, initial) {
         (done ? 100 : pct) +
         '%"></i></button>';
       for (let r of o.req) {
+        if (nodes[r].n !== n || nodes[r].j !== j) continue;
         let y = 56 + nodes[r].j * 110 + 38;
         links +=
           '<path stroke="' +
@@ -167,13 +179,21 @@ export function worldTree(w, esc, show, store, initial) {
       }
     }
     board.innerHTML =
-      '<svg width="3672" height="498" style="position:absolute;inset:0" fill="none" stroke-width="2">' +
+      '<svg width="612" height="498" style="position:absolute;inset:0" fill="none" stroke-width="2">' +
       links +
       "</svg>" +
       html;
     select(chosen, false);
   }
   function select(id, jump = true) {
+    if (nodes[id].n !== nodes[chosen].n) {
+      chosen = id;
+      rail.scrollLeft = 0;
+      rail.scrollTop = 0;
+      render();
+      select(id, true);
+      return;
+    }
     chosen = id;
     const o = nodes[id],
       { j, n, m, items } = o,
@@ -209,7 +229,14 @@ export function worldTree(w, esc, show, store, initial) {
       o.label +
       "</h3><b>" +
       benefits[j][m] +
-      "</b>" +
+      ({
+        3: " · Peternakan aktif",
+        57: " · Kuil berkolom",
+        39: " · Patung kota",
+        59: " · Tembok kota",
+        44: " · Gereja",
+      }[id] ?? "") +
+      "</b><p>Untuk naik era, tuntaskan kedua jalur etnis dan kedua jalur kerajaan.</p>" +
       ([19, 56].includes(id)
         ? "<p>Jalan antarprovinsi</p>Cor perunggu + Jalan tanah" +
           (k
@@ -302,6 +329,8 @@ export function worldTree(w, esc, show, store, initial) {
   };
   picker.onchange = () => {
     realm = +picker.value;
+    chosen = Math.min(5, Math.floor(w.ks[realm]?.tech ?? 0)) * 3;
+    rail.scrollLeft = rail.scrollTop = 0;
     render();
   };
   find("input").oninput = (e) => {

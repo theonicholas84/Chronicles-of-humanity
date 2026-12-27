@@ -1,3 +1,4 @@
+import { clock } from "./freight.js";
 import "./guild.css";
 import { help, tip, statePanel, ledger } from "./guides.js";
 import { linked } from "./roads.js";
@@ -31,6 +32,8 @@ import "./atlas8.css";
 import { erase, save, library, decode } from "./save.js";
 import { ranking, categories, areas, plots, related } from "./watch.js";
 import "./watch.css";
+import { toolbar, chronicle, bindSheet } from "./court13.js";
+import "./regalia.css";
 const $ = (s) => document.querySelector(s),
   ui = $("main"),
   panel = $("aside"),
@@ -136,7 +139,7 @@ function menu() {
   close();
   resize();
   ui.innerHTML =
-    '<section class="citadel"><div class="folio"><small>✦　LIVING REALMS　 /　 V0.12</small><h1>Chronicles<span>of Humanity</span></h1><div class="rule">◆</div>' +
+    '<section class="citadel"><div class="folio"><small>✦　CROWNS & CARAVANS　 /　 V0.13</small><h1>Chronicles<span>of Humanity</span></h1><div class="rule">◆</div>' +
     [
       ["create", "Ciptakan dunia"],
       ["load", "Lanjutkan dunia"],
@@ -285,15 +288,7 @@ function play(o, id = "coh-" + Date.now()) {
     btn("rewrite", icon("rewrite"), "", "Editor dunia") +
     btn("fit", icon("fit"), "", "Pusatkan peta") +
     '</div><div class="banners"></div><nav>' +
-    [
-      ["layer", "Peta"],
-      ["world", "Dunia"],
-      ["realms", "Kerajaan"],
-      ["registry", "Teknologi"],
-      ["history", "Kronik"],
-    ]
-      .map(([a, label]) => btn(a, icon(a) + label))
-      .join("") +
+    toolbar() +
     "</nav>";
   hud();
   store();
@@ -394,7 +389,18 @@ function openLive(tab) {
     tab === "rank" ? "Peringkat dunia" : arms(k) + esc(k.name),
     '<div id="stream12"></div>',
   );
-  panel.className = "live12";
+  panel.className =
+    "live12 " + (tab === "home" ? "realm13" : tab === "line" ? "ruler13" : "");
+  if (tab === "home") {
+    panel.insertAdjacentHTML(
+      "afterbegin",
+      '<button class="grip13" aria-label="Ubah tinggi profil"></button>',
+    );
+    bindSheet(panel, true);
+  }
+  if (tab === "line")
+    panel.querySelector("h2").lastChild.textContent = crown(k).name;
+
   updateLive();
 }
 function detail(i) {
@@ -485,35 +491,44 @@ function updateLive() {
         ["stability", "Stabilitas", k.stability + "%"],
       ];
       body +=
-        '<div class="hero10">' +
-        panorama(w, k, k.cities[0]) +
-        "<strong>" +
+        '<div class="court13"><div class="flag13" style="--banner:' +
+        k.color +
+        '">' +
+        arms(k) +
+        btn("vline", portrait(k, p, k.age, esc), "royal13") +
+        '</div><div class="facts13"><b>' +
         governments[k.government] +
-        " · " +
+        "</b><small>" +
         eras[Math.floor(k.tech)] +
-        '</strong></div><div class="fig10">' +
+        "</small>" +
         stats
           .map(([a, l, n]) =>
             tip(
               a,
-              "<small>" + l + "</small><b>" + n.toLocaleString("id") + "</b>",
+              "<span>" +
+                l +
+                "</span><strong>" +
+                n.toLocaleString("id") +
+                "</strong>",
             ),
           )
           .join("") +
-        "</div>" +
+        "<small>" +
+        esc(w.names.faiths[k.faith]) +
+        " · " +
+        esc(w.names.cultures[k.culture]) +
+        "</small></div></div>" +
         group([
           ["track12", watch === i ? "Berhenti ikuti" : "Ikuti", watch === i],
           ["loc12", "Pusatkan"],
           ["manage12", "Kelola ›"],
         ]) +
-        btn(
-          "vline",
-          portrait(k, p, k.age, esc) +
-            "<span>Wangsa " +
-            esc(w.names.houses[p.house]) +
-            " ›</span>",
-          "face12",
-        ) +
+        '<div class="grid10">' +
+        btn("royal", "Wangsa " + esc(w.names.houses[p.house])) +
+        btn("relations", "Diplomasi") +
+        btn("supply" + i, "Pasokan & fauna") +
+        btn("tree", "Teknologi") +
+        "</div>" +
         '<div class="meta12">' +
         land[i] +
         " petak · " +
@@ -542,7 +557,11 @@ function updateLive() {
           : "");
     } else if (tab12 === "line") {
       body +=
+        '<div class="regent13" style="--banner:' +
+        k.color +
+        '">' +
         portrait(k, p, k.age, esc) +
+        "</div>" +
         "<p>" +
         minds[p.mind] +
         " · Memerintah sejak " +
@@ -726,29 +745,7 @@ function manage(i) {
   );
 }
 function history(id) {
-  let entries = w.events.filter((e) => id < 0 || e[1] === id || e[3] === id);
-  show(
-    (id >= 0 ? "Kronik · " + esc(w.ks[id].name) : "Kronik dunia") +
-      " · " +
-      entries.length,
-    (id >= 0 ? btn("allnews", "Semua peristiwa dunia") : "") +
-      '<div id="entries"></div>' +
-      btn("more", "Lebih lama"),
-  );
-  let offset = 0,
-    more = $("[data-a=more]");
-  more.onclick = () => {
-    $("#entries").insertAdjacentHTML(
-      "beforeend",
-      entries
-        .slice(offset, offset + 40)
-        .map(([y, i, s]) => "<p><b>" + y + "</b>　" + esc(s) + "</p>")
-        .join(""),
-    );
-    offset += 40;
-    more.hidden = offset >= entries.length;
-  };
-  more.click();
+  chronicle(w, id, esc, btn, show);
 }
 function list(gift) {
   show(
@@ -854,6 +851,42 @@ const actions = {
   },
   import() {
     $("#file").click();
+  },
+  culture13() {
+    show(
+      "Budaya & kepercayaan",
+      '<div class="grid10">' +
+        btn("map4", "Peta budaya") +
+        btn("map5", "Kepercayaan") +
+        btn("registry", "Teknologi") +
+        btn("book", "Ensiklopedia") +
+        "</div>" +
+        w.peoples
+          .map((t, i) => {
+            const ks = active(w).filter((k) => k.culture === i);
+            return ks.length
+              ? "<h3>" +
+                  esc(w.names.cultures[i]) +
+                  "</h3><small>" +
+                  Math.floor(t.points[0]) +
+                  "/6 Budidaya · " +
+                  Math.floor(t.points[1]) +
+                  "/6 Kerajinan</small>" +
+                  ks
+                    .map((k) =>
+                      btn(
+                        "k" + k.id,
+                        arms(k) +
+                          esc(k.name) +
+                          " · " +
+                          esc(w.names.faiths[k.faith]),
+                      ),
+                    )
+                    .join("")
+              : "";
+          })
+          .join(""),
+    );
   },
   settings() {
     show(
@@ -1102,7 +1135,37 @@ const actions = {
         cs.reduce((n, c) => n + c.ships, 0) +
         " kapal</small>" +
         btn("map2", "Lihat jalur di peta", "gold") +
-        "<h3>Pengiriman tahun ini</h3>" +
+        "<h3>Dalam perjalanan · " +
+        (w.cargo?.length ?? 0) +
+        "</h3>" +
+        (w.cargo ?? [])
+          .map((r) => {
+            let name = (p) =>
+              esc(cs.find((c) => c.pos === p)?.name ?? "Petak " + p);
+            return (
+              "<p><b>" +
+              name(r.from) +
+              " → " +
+              name(r.to) +
+              "</b><br>" +
+              (r.sea ? "Kapal" : "Gerobak") +
+              " · " +
+              r.qty +
+              " " +
+              [...goods, "Papan", "Alat"][r.j] +
+              " · " +
+              r.depart +
+              "–" +
+              r.due +
+              "<progress max='" +
+              (r.due - r.depart) +
+              "' value='" +
+              (w.year - r.depart) +
+              "'></progress></p>"
+            );
+          })
+          .join("") +
+        "<h3>Ekspor tahun ini</h3>" +
         (w.shipments
           .map(
             (s) =>
@@ -1241,7 +1304,23 @@ const actions = {
     );
   },
   gift() {
-    list(true);
+    show(
+      "Berkah panen",
+      "<p>Panen +25% selama 25 tahun. Memilih negeri lain memindahkan satu-satunya berkah aktif.</p>" +
+        active(w)
+          .map((k) =>
+            btn(
+              "grant13_" + k.id,
+              arms(k) +
+                esc(k.name) +
+                (w.favor === k.id
+                  ? " · Cabut (" + (w.until - w.year) + " tahun)"
+                  : " · Beri berkah"),
+              w.favor === k.id ? "gold" : "",
+            ),
+          )
+          .join(""),
+    );
   },
   realms() {
     list(false);
@@ -1309,6 +1388,10 @@ document.onclick = (e) => {
     return updateLive();
   }
   if (/^v(home|line|pair|plot)$/.test(a)) return openLive(a.slice(1));
+  if (a.startsWith("grant13_")) {
+    selected = Number(a.slice(8));
+    return actions.bless();
+  }
   if (a === "manage12") return manage(selected);
   if (a === "track12") {
     w.watch = w.watch === selected ? -1 : selected;
@@ -1744,6 +1827,7 @@ function frame(t) {
   }
   if (t - paint > (quiet ? 120 : w ? 30 : 65)) {
     paint = t;
+    if (w) clock.set(w, acc / 1000);
     if (w) draw(c, w, tile, cam, quiet ? 0 : t, labels, layer);
     else moon(c, quiet ? 0 : t);
   }

@@ -1,5 +1,6 @@
+import { badge } from "./court13.js";
+import { provinceIndex } from "./realms.js";
 import { townSites, landmark } from "./village.js";
-import { talent, traits } from "./defense.js";
 const ink = "#302839",
   gold = "#ffcf67";
 function frame(w, h, draw) {
@@ -87,7 +88,7 @@ export function portrait(k, p, age, esc) {
     "</b><br>" +
     age +
     " tahun<br><small>" +
-    traits[talent(p)] +
+    badge(p) +
     "</small></div></div>"
   );
 }
@@ -241,6 +242,23 @@ export function wildlife(c, w, cam, t) {
     c.fillRect(Math.round(x), Math.round(y), a, h);
   };
   let n = 0;
+  for (const k of w.ks)
+    if (!k.end)
+      for (const city of k.cities) {
+        if (!city.fauna?.herd || n >= 24) continue;
+        let x = cam.x + ((city.pos % 96) + 0.5) * s,
+          y = cam.y + (Math.floor(city.pos / 96) + 0.5) * s;
+        if (x < 0 || y < 0 || x > c.canvas.width || y > c.canvas.height)
+          continue;
+        c.save();
+        c.translate(x, y + s * 1.52);
+        c.scale(Math.max(0.7, s / 28), Math.max(0.7, s / 28));
+        for (let j = 0; j < Math.min(3, Math.ceil(city.fauna.herd / 5)); j++) {
+          animal(b, j * 12 - 10 + Math.sin(t / 700) * 2, 0, 4, t + j * 220);
+          n++;
+        }
+        c.restore();
+      }
   for (let i = 3; i < 9216 && n < 48; i += 7) {
     let x = cam.x + ((i % 96) + 0.5) * s,
       y = cam.y + (((i / 96) | 0) + 0.5) * s;
@@ -261,6 +279,11 @@ export function wildlife(c, w, cam, t) {
     if (w.land[i] === 6) type = 8;
     if (w.land[i] === 1 && i % 2) type = 9;
     if (type < 0) continue;
+    if (w.owner[i] >= 0 && w.land[i] > 1) {
+      const k = w.ks[w.owner[i]],
+        f = k.cities[provinceIndex(k, i)]?.fauna;
+      if (f && (!f.wild || i % Math.max(1, f.limit) >= f.wild)) continue;
+    }
     c.save();
     c.translate(x + Math.sin(t / 1600 + i) * s * 0.35, y);
     c.scale(Math.max(1, s / 25), Math.max(1, s / 25));

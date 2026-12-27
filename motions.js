@@ -100,3 +100,65 @@ export function battle(c, w, cam, l, t) {
     }
   c.restore();
 }
+export function monuments(b, k, c, t) {
+  const [law, roads] = k.stateTech.points,
+    f = Math.floor(t / 175);
+  const gold = "#f6c86a",
+    stone = "#ead7af",
+    ink = "#43373a";
+  if (roads >= 2 && c.people >= 100) {
+    for (const y of [-26, 24]) {
+      b(ink, -26, y, 53, 5);
+      b("#aa9b8a", -25, y, 51, 3);
+      for (let x = -25; x < 26; x += 4) b("#e2d7bb", x, y - 2, 2, 3);
+    }
+    for (const x of [-26, 24]) {
+      b("#615860", x, -25, 4, 51);
+      b("#c4b7a0", x, -24, 2, 49);
+      for (let y = -25; y < 27; y += 25) {
+        b(ink, x - 2, y - 5, 8, 9);
+        b("#d3c4aa", x - 1, y - 4, 6, 7);
+        b("#684543", x, y - 3, 4, 2);
+      }
+    }
+    b(ink, -4, 22, 9, 7);
+    b("#925438", -3, 22, 7, 2 + Math.floor(2 + 2 * Math.sin(t / 670)));
+    for (const x of [-7, 6]) b(f % 2 ? gold : "#f78142", x, 21 - (f % 2), 2, 3);
+  }
+  if (law >= 1.3 && c.people >= 70) {
+    b(ink, -19, 10, 10, 4);
+    b(stone, -18, 9, 8, 3);
+    b("#878e83", -16, 2, 5, 7);
+    b(gold, -15, -2, 3, 4);
+    b("#ebcf8b", -18, 2, 2, 4);
+    b("#b2d5ad", -11, -2, 1, 11);
+    if (f % 9 < 2) {
+      b("white", -12, -3, 1, 5);
+      b("white", -14, -1, 5, 1);
+    }
+  }
+  if (roads < 1.3 || c.people < 80) return;
+  if (k.faith % 2 && law >= 3) {
+    b(ink, 7, -18, 14, 16);
+    b(stone, 8, -17, 12, 14);
+    b("#72423a", 7, -16, 14, 5);
+    b("#faecbe", 11, -24, 6, 17);
+    for (let j = 0; j < 5; j++) b("#465370", 14 - j, -28 + j, 1 + 2 * j, 1);
+    b(gold, 14, -32, 1, 5);
+    b(gold, 13, -31, 3, 1);
+    b(ink, 12, -21, 4, 5);
+    b(gold, 13 + Math.round(Math.sin(t / 220)), -19, 2, 3);
+    b("#853f33", 13, -8, 3, 6);
+  } else {
+    b(ink, 6, -14, 16, 11);
+    for (let x = 7; x < 22; x += 4) b(stone, x, -13, 2, 9);
+    for (let j = 0; j < 5; j++)
+      b(j === 4 ? gold : "#e7b98a", 14 - j * 2, -18 + j, j * 4 + 1, 1);
+    b(stone, 5, -4, 18, 2);
+    b("#b79466", 4, -2, 20, 1);
+    for (const x of [6, 21]) {
+      b("#643a32", x, -7, 2, 5);
+      b(f % 2 ? gold : "#ff9b36", x, -9 + (f % 2), 2, 3);
+    }
+  }
+}

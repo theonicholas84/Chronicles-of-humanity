@@ -22,6 +22,12 @@ for (let i = 0; i < 5; i++)
     }
     assert.deepEqual(b, w);
     assert.ok(w.ks.every((k) => k.end || w.year - k.born < 80 || k.n > 1));
+    while (w.year < 500 && !w.ks.some((k) => k.tech === 1)) {
+      step(w);
+      step(b);
+      assert.ok(w.ks.every((k) => k.tech <= 1));
+    }
+    assert.deepEqual(w, b);
     assert.ok(w.ks.some((k) => k.tech === 1));
     if (!i) assert.ok(!w.events.some((e) => /merebut|wabah/.test(e[2])));
     console.log(
@@ -86,6 +92,7 @@ test("seribu tahun, konflik dan batas lahan", () => {
   decode(JSON.stringify(land));
   decode(JSON.stringify(a));
 });
+import { arrive, fauna } from "./freight.js";
 import { sync, market, aggregate } from "./economy.js";
 import { cityPop, diplomacy } from "./kingdoms.js";
 test("pangan dan koin berpindah secara berimbang", () => {
@@ -113,6 +120,10 @@ test("pangan dan koin berpindah secara berimbang", () => {
   aggregate(a);
   aggregate(b);
   assert.ok(l.flow > 0);
+  assert.equal(b.food, 0);
+  assert.equal(a.food + w.cargo[0].qty, 500);
+  w.year++;
+  arrive(w);
   assert.equal(a.food + b.food, 500);
   assert.equal(a.cash + b.cash, 70);
   assert.equal(a.exports, b.imports);
@@ -247,6 +258,9 @@ test("warisan bersama, kebijakan negara terpisah, pergantian budaya", () => {
   assert.equal(t.points[0], 1);
   for (let k of [a, b]) assert.ok(survey(w, k).capacity > before[k.id]);
   a.stateTech.focus = 1;
+  institutions(w, a, 2);
+  assert.deepEqual(a.stateTech.points, [0, 0.999]);
+  t.points[1] = 1;
   institutions(w, a, 2);
   assert.deepEqual(a.stateTech.points, [0, 1]);
   assert.deepEqual(b.stateTech.points, [0, 0]);
@@ -479,6 +493,7 @@ test("uji gagal menyimpan 65 persen dan menunda riset enam tahun", () => {
   w.state = 0;
   k.crisis = true;
   k.stability = 30;
+  w.peoples[k.culture].points = [1, 1];
   t.focus = 0;
   t.points[0] = 0.999;
   institutions(w, k, 2);
@@ -760,6 +775,9 @@ test("Distribusi memerlukan rute dan mematuhi batas muatan", () => {
   redistribute(w, k, () => []);
   assert.equal(b.stock[0], 0);
   redistribute(w, k, () => [1, 2]);
+  assert.equal(b.stock[0], 0);
+  w.year++;
+  arrive(w);
   assert.equal(b.stock[0], 80);
   assert.equal(c.stock[0], 420);
 });
@@ -862,4 +880,89 @@ test("Tujuh era dan pertempuran menghasilkan gerak berbeda", () => {
     return boxes;
   };
   assert.notDeepEqual(render(0), render(1100));
+});
+import { send, available, incoming } from "./freight.js";
+import { monuments } from "./motions.js";
+test("Kargo darat terkunci selama perjalanan, bertahan saat dimuat dan diterima satu kali", () => {
+  let w = generate("Delivery"),
+    [a, b] = w.ks.map((k) => k.cities[0]),
+    start = b.stock[1];
+  send(
+    w,
+    a,
+    b,
+    1,
+    5,
+    Array.from({ length: 24 }, (_, i) => i),
+    false,
+  );
+  assert.equal(available(w, a, false, 5), 0);
+  assert.equal(incoming(w, b, 1), 5);
+  assert.equal(w.cargo[0].due, 3);
+  w = decode(JSON.stringify(w));
+  w.year = 2;
+  arrive(w);
+  assert.equal(w.ks[1].cities[0].stock[1], start);
+  w.year = 3;
+  arrive(w);
+  arrive(w);
+  assert.equal(w.ks[1].cities[0].stock[1], start + 5);
+  assert.equal(w.cargo.length, 0);
+});
+test("Laut dan jalan lebih cepat, simpanan menolak jumlah negatif", () => {
+  const w = generate(),
+    [a, b] = w.ks.map((k) => k.cities[0]),
+    route = Array(45).fill(1);
+  send(w, a, b, 0, 40, route, true);
+  send(w, a, b, 0, 20, route, false, true);
+  assert.deepEqual(
+    w.cargo.map((r) => r.due),
+    [2, 3],
+  );
+  assert.equal(available(w, a, true, 8), 0);
+  w.cargo[0].qty = -1;
+  assert.throws(() => decode(JSON.stringify(w)));
+});
+test("Populasi hewan, tekanan perburuan dan peternakan membutuhkan habitat", () => {
+  const c = { people: 200, stock: [0] },
+    d = structuredClone(c);
+  fauna(c, 60, false, 0);
+  fauna(d, 60, false, 300);
+  assert.ok(c.fauna.hunt > d.fauna.hunt);
+  assert.equal(c.fauna.herd, 0);
+  for (let j = 0; j < 60; j++) fauna(c, 60, true, 300);
+  assert.ok(c.fauna.herd > 0 && c.fauna.herd <= 11 && c.fauna.food > 0);
+  fauna(c, 0, true, 300);
+  assert.equal(c.fauna.wild + c.fauna.herd, 0);
+});
+test("Prasyarat etnis memblokir kedua cabang kerajaan", () => {
+  const w = generate(),
+    k = w.ks[0];
+  w.cap = 6;
+  for (let i = 0; i < 15; i++) institutions(w, k, 3);
+  assert.ok(k.stateTech.points.every((x) => x < 1));
+  assert.ok(k.tech < 1);
+  w.peoples[k.culture].points = [1, 1];
+  for (let i = 0; i < 20; i++) {
+    w.year += 7;
+    institutions(w, k, 3);
+  }
+  assert.ok(k.tech >= 1 && k.tech < 2);
+});
+test("Monumen terbuka sesuai teknologi dan rumah ibadah memiliki animasi berbeda", () => {
+  const render = (points, faith, t) => {
+    const ops = [];
+    monuments(
+      (...a) => ops.push(a),
+      { stateTech: { points }, faith },
+      { people: 110 },
+      t,
+    );
+    return ops;
+  };
+  assert.equal(render([0, 0], 0, 0).length, 0);
+  assert.ok(render([1.3, 0], 0, 0).length);
+  assert.notDeepEqual(render([3, 3], 0, 0), render([3, 3], 1, 0));
+  for (const faith of [0, 1])
+    assert.notDeepEqual(render([3, 3], faith, 0), render([3, 3], faith, 200));
 });
