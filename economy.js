@@ -1,3 +1,4 @@
+import {convoy19,weather,ranks,refine,welfare} from "./seasons.js"
 import { army, coinage, tradeReady, price17 } from "./living17.js";
 import { fauna, send, incoming, available } from "./freight.js";
 import { mill, redistribute, validSupply } from "./supply.js";
@@ -140,6 +141,7 @@ export function produce(w, k, policy) {
       shore = -1;
     for (let i of p.land) {
       let a = deposits(w, i);
+      if(w.cut19?.[i]>w.year)a[1]=0;
       for (let j = 0; j < 5; j++) raw[j] += a[j];
       if (a[5] >= 0 && (shore < 0 || i === c.pos)) shore = a[5];
     }
@@ -160,7 +162,7 @@ export function produce(w, k, policy) {
         (0.89 + rand(w) * 0.26) *
         (policy === 1 ? 1.12 : 1) *
         (w.favor === k.id ? 1.25 : 1) *
-        (drought ? 0.4 : 1),
+        (drought ? 0.4 : 1)*[1,1.12,.84][weather(w)]*(1+.009*ranks(w,k)[0]+(c.tools19 ? .05 : 0)),
     );
     harvest += fauna(
       c,
@@ -180,6 +182,7 @@ export function produce(w, k, policy) {
       0,
     ];
     for (let j = 0; j < 5; j++) s[j] += c.output[j];
+    refine(w,k,c,p.land);
     let craft = mill(c, k);
     function spend(n) {
       k.cash -= n;
@@ -238,6 +241,7 @@ export function produce(w, k, policy) {
     );
     k.harvest += harvest;
   }
+  convoy19(w,k);
   redistribute(w, k, path);
   aggregate(k);
 }
@@ -370,13 +374,14 @@ export function consume(w, k) {
     s[2] = Math.max(0, s[2] - Math.floor(p / 85));
     c.shortage = Math.max(0, p - s[0]);
     deficit += c.shortage;
+    welfare(w,k,c,salt,lux);
     s[0] = Math.min(Math.max(c.capacity, p), Math.max(0, s[0] - p));
     for (let j = 1; j < 6; j++) s[j] = Math.min(s[j], 40 + Math.floor(p / 3));
     let loss = plague ? Math.floor(p * (salt < need ? 0.18 : 0.13)) : 0;
     deaths += loss;
     let growth =
       p *
-        0.05 *
+        0.05 * (.75+c.sol19/300) *
         (c.work?.used < c.work?.need ? 0.8 : 1) *
         (c.living17 ? .8+.2*c.living17.comfort/100 : 1) *
         (0.5 + k.stability / 180) *
