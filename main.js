@@ -30,7 +30,6 @@ import { step, favor } from "./simulation.js";
 import { total, log } from "./history.js";
 import { traits, survey } from "./ai.js";
 import { atlas, draw } from "./renderer.js";
-import { overlay } from "./civic.js";
 import "./atlas8.css";
 import { erase, save, library, decode } from "./save.js";
 import { ranking, categories, areas, plots, related } from "./watch.js";
@@ -142,7 +141,7 @@ function menu() {
   close();
   resize();
   ui.innerHTML =
-    '<section class="citadel"><div class="folio"><small>✦　CITIES & PROVINCES　 /　 V0.14</small><h1>Chronicles<span>of Humanity</span></h1><div class="rule">◆</div>' +
+    '<section class="citadel"><div class="folio"><small>✦　UNIFIED REALMS　 /　 V0.15</small><h1>Chronicles<span>of Humanity</span></h1><div class="rule">◆</div>' +
     [
       ["create", "Ciptakan dunia"],
       ["load", "Lanjutkan dunia"],
@@ -1854,7 +1853,6 @@ function frame(t) {
       const mode = provinceMode(layer, cam.s) ? 10 : layer;
       if (tile.mapMode !== mode) tile = atlas(w, mode !== 1, mode);
       draw(c, w, tile, cam, quiet ? 0 : t, labels, mode);
-      overlay(c, w, cam, quiet ? 0 : t);
     } else moon(c, quiet ? 0 : t);
   }
   requestAnimationFrame(frame);

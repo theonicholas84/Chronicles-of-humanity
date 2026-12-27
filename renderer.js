@@ -6,7 +6,7 @@ import { wildlife } from "./pixel.js";
 import { towns } from "./towns.js";
 import { landscape } from "./landscape.js";
 import { routes } from "./routes.js";
-import { colors, near } from "./generator.js";
+import { colors } from "./generator.js";
 const rect = (c, color, x, y, w, h) => {
   c.fillStyle = color;
   c.fillRect(Math.round(x), Math.round(y), w, h);
@@ -38,38 +38,41 @@ export function atlas(w, political = true, layer = 0, base = w) {
       Math.min(5, Math.floor(value * 6))
     ];
   });
-  if (political)
+  if (political) {
+    // The fill always uses the kingdom's palette, including province view.
+    // Draw every fill before drawing borders so neighboring cells cannot
+    // paint over boundaries, and avoid false adjacency across map edges.
+    const provinceLayer = layer === 10;
+    const districts = provinceLayer
+      ? w.owner.map((id, i) => id < 0 ? -1 : provinceIndex(w.ks[id], i))
+      : null;
     w.owner.forEach((id, i) => {
       if (id < 0) return;
-      let x = (i % 96) * 10,
-        y = Math.floor(i / 96) * 10,
-        col = shades[id];
-      if (layer === 10) {
-        let p = provinceIndex(w.ks[id], i);
-        for (let d of [-96, 96, -1, 1])
-          if (w.owner[i + d] === id && provinceIndex(w.ks[id], i + d) !== p)
-            rect(
-              c,
-              col,
-              x + (d === 1 ? 8 : 0),
-              y + (d === 96 ? 8 : 0),
-              Math.abs(d) === 1 ? 2 : 6,
-              Math.abs(d) === 1 ? 6 : 2,
-            );
-      }
-
-      rect(c, col + (layer >= 4 && layer !== 10 ? "ae" : "36"), x, y, 10, 10);
-      for (let d of [-96, 96, -1, 1])
-        if (w.owner[i + d] !== id)
-          rect(
-            c,
-            col,
-            x + (d === 1 ? 9 : 0),
-            y + (d === 96 ? 9 : 0),
-            Math.abs(d) == 1 ? 1 : 10,
-            Math.abs(d) == 1 ? 10 : 1,
-          );
+      rect(c, shades[id] + (layer >= 4 && !provinceLayer ? "ae" : "36"),
+        (i % 96) * 10, Math.floor(i / 96) * 10, 10, 10);
     });
+    const edges = (i) => [
+      [i >= 96 ? i - 96 : -1, 0, 0, 10, 1],
+      [i < 9120 ? i + 96 : -1, 0, 9, 10, 1],
+      [i % 96 !== 0 ? i - 1 : -1, 0, 0, 1, 10],
+      [i % 96 !== 95 ? i + 1 : -1, 9, 0, 1, 10]
+    ];
+    // Draw only one side of each internal boundary: a subtle single-pixel
+    // dashed line. National borders retain the exact kingdom color.
+    w.owner.forEach((id, i) => {
+      if (id < 0) return;
+      const x = (i % 96) * 10, y = Math.floor(i / 96) * 10;
+      for (const [neighbor, dx, dy, width, height] of edges(i)) {
+        if (neighbor < 0 || w.owner[neighbor] !== id) {
+          rect(c, shades[id], x + dx, y + dy, width, height);
+        } else if (provinceLayer && neighbor > i && districts[neighbor] !== districts[i]) {
+          for (let p = 0; p < 10; p += 4)
+            rect(c, "#fff3d0c0", x + dx + (width > 1 ? p : 0),
+              y + dy + (height > 1 ? p : 0), width > 1 ? 2 : 1, height > 1 ? 2 : 1);
+        }
+      }
+    });
+  }
   tile.mapMode = layer;
   return tile;
 }
@@ -116,7 +119,13 @@ export function draw(c, w, tile, cam, time, labels = true, layer = 0) {
             if (Number(i > 0) !== pass) return;
             const x = cam.x + ((city.pos % 96) + 0.5) * s,
               y = cam.y + (Math.floor(city.pos / 96) + 0.5) * s;
-            if (!i) c.drawImage(crest(k), x - 9, y - 9);
+            if (!i) {
+              c.drawImage(crest(k), x - 9, y - 9);
+              // Small crown marker denotes the capital; no separate province color.
+              rect(c, "#382d24", x - 5, y - 14, 10, 5);
+              rect(c, "#f5cd70", x - 4, y - 13, 8, 3);
+              for (let u of [-4, -1, 2]) rect(c, "#ffe6a2", x + u, y - 15, 2, 2);
+            }
             else {
               c.fillStyle = "#192735";
               c.fillRect(x - 4, y - 4, 8, 8);
@@ -126,7 +135,7 @@ export function draw(c, w, tile, cam, time, labels = true, layer = 0) {
             if (!labels) return;
             const text = city.province,
               half = Math.min(45, c.measureText(text).width / 2) + 3;
-            const top = y + (i ? 15 : -11);
+            const top = y + (i ? 15 : -19);
             if (
               boxes.some(
                 ([a, b, h]) =>

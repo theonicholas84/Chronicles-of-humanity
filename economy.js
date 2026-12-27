@@ -1,4 +1,3 @@
-import { rankOf } from "./civic.js";
 import { fauna, send, incoming, available } from "./freight.js";
 import { mill, redistribute, validSupply } from "./supply.js";
 import { linked, validRoad } from "./roads.js";
@@ -246,7 +245,6 @@ export function market(w, l) {
     b = w.ks[l.b];
   l.flow = 0;
   if (!w.trade || l.trust < 0 || l.peace > w.year || a.end || b.end) return;
-  if ([a, b].some((k) => k.civ && !k.civ.done.includes("kafilah"))) return;
   let best = null;
   for (let x of a.cities)
     for (let y of b.cities) {
@@ -258,7 +256,7 @@ export function market(w, l) {
       if (
         !route.length ||
         route.length >
-          (maritime ? 110 + 8 * Math.max(rankOf(a, 4), rankOf(b, 4)) : 40) +
+          (maritime ? 110 : 40) +
             Math.max(bonus(a.stateTech, 3), bonus(b.stateTech, 3))
       )
         continue;

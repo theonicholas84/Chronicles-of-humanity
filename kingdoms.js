@@ -130,13 +130,25 @@ export function site(w, k) {
   }
   return pos;
 }
-export function settle(w, k, area) {
+// Existing administration research unlocks additional provincial seats.
+export const provinceLimits = [0, 0.3, 0.6, 1, 2, 3, 4, 5];
+export const provinceResearch = ["", "Token tanah liat", "Aksara awal", "Segel resmi",
+  "Arsip wilayah", "Kode hukum", "Kas negara", "Akuntansi"];
+export function provinceCapacity(k) {
+  return provinceLimits.filter((threshold) => (k.stateTech?.points?.[0] ?? 0) >= threshold).length;
+}
+export function provinceRequirement(k) {
   const n = k.cities.length;
+  return { capacity: provinceCapacity(k), next: provinceResearch[n] ?? null,
+    population: [0, 215, 505, 865, 1250, 1700, 2250, 2900][n] ?? null,
+    area: [0, 25, 50, 78, 110, 148, 190, 240][n] ?? null };
+}
+export function settle(w, k, area) {
+  const n = k.cities.length, req = provinceRequirement(k);
   if (
-    n >= 4 ||
-    (k.civ && !k.civ.done.includes("ekspedisi")) ||
-    k.pop < [0, 215, 505, 865][n] ||
-    area < [0, 25, 50, 78][n] ||
+    n >= req.capacity ||
+    k.pop < req.population ||
+    area < req.area ||
     k.cash < 70 ||
     k.food < 80 + Math.ceil(k.pop * 0.12) ||
     k.stability < 55 ||
@@ -147,7 +159,7 @@ export function settle(w, k, area) {
     return;
   const pos = site(w, k);
   if (pos < 0) return;
-  let name = ["", "Teluk ", "Bukit ", "Sari "][n] + k.name;
+  let name = ["", "Teluk ", "Bukit ", "Sari ", "Lembah ", "Hulu ", "Pesisir ", "Tanjung "][n] + k.name;
   k.cities.push({
     pos,
     name,

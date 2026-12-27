@@ -1,3 +1,14 @@
+# Chronicles of Humanity · V0.15 Unified Realms
+
+Ekstrak ZIP ke root repositori. Gunakan Vercel preset Vite, build `npm run build`, output `dist`.
+
+- Pada zoom jauh dan lapisan Provinsi, **warna isian sama persis dengan kerajaan**; garis internal tipis putus-putus memisahkan provinsi. Batas kerajaan tetap memakai warna kerajaan. Ibu kota ditandai mahkota kecil dan lambang negeri.
+- Kapasitas pendirian provinsi mengikuti riset Administrasi (1–8): Token tanah liat, Aksara awal, Segel resmi, Arsip wilayah, Kode hukum, Kas negara dan Akuntansi. Syarat penduduk, luas, bahan, pangan, stabilitas, serta jarak kota tetap berlaku. Wilayah gabungan yang sudah melampaui kapasitas tidak dihapus; pendirian baru perlu meneliti kapasitas tambahan. Batas teknis delapan kota per negeri tetap berlaku.
+- Kartu provinsi menunjukkan kapasitas dan syarat ekspansi; ibu kota ditandai secara eksplisit. Permukiman baru menampilkan animasi lokasi pembangunan selama tiga tahun (visual saja).
+- Save V0.14 tetap kompatibel. Fitur lain tetap memakai sistem V0.14.
+
+## Arsip rilis sebelumnya
+
 # Chronicles of Humanity · V0.14 Cities & Provinces
 
 Ekstrak ZIP dan unggah isinya ke root repositori GitHub. Di Vercel pilih Vite, build `npm run build` dan output `dist`. Untuk lokal jalankan `npm install`, `npm run dev`, dan `npm test`. Simulasi lima dunia tersedia lewat `node balance.mjs`.

@@ -1,3 +1,4 @@
+import { provinceRequirement } from "./kingdoms.js";
 import { leaders, offices } from "./province14.js";
 import { rank } from "./kingdoms.js";
 import { townSites, sites } from "./village.js";
@@ -60,7 +61,7 @@ export function controls({
         .map(({ city }, i) =>
           btn(
             "district" + id + "_" + i,
-            esc(city.province),
+            (i === 0 ? "♛ " : "") + esc(city.province),
             n === i ? "on" : "",
           ),
         )
@@ -73,7 +74,7 @@ export function controls({
       "<b>" +
       esc(k.name) +
       " · " +
-      rank(c.people) +
+      (n === 0 ? "Ibu kota · " : "") + rank(c.people) +
       " " +
       esc(c.name) +
       "</b><br>" +
@@ -101,6 +102,12 @@ export function controls({
         .join("") +
       "</details>" +
       btn("city" + n, "Detail kota · " + esc(c.name));
+    const req = provinceRequirement(k);
+    body += '<details><summary>Ekspansi provinsi · ' + k.cities.length + '/' + req.capacity +
+      ' kursi</summary><p>' + (req.next
+        ? 'Syarat riset: ' + esc(req.next) + ' · ' + req.population + ' warga · ' +
+          req.area + ' petak. Pendirian juga memerlukan bahan, pangan, kas, stabilitas, dan lokasi layak.'
+        : 'Kapasitas maksimum delapan provinsi tercapai.') + '</p></details>';
     const path = n ? route(w, k, c) : [];
     body +=
       '<div class="lane10"><b>Jalan tanah</b> · ' +
