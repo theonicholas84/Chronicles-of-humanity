@@ -72,6 +72,19 @@ export function battle(c, w, cam, l, t) {
     c.fillRect(Math.round(x), Math.round(y), W, H);
   };
   b("#5f282966", -18, 0, 36, 6);
+  const tactics=Math.floor((w.ks[attacker].tech18?.[1]??0)/100)
+  for(let i=0;i<7;i++){
+    const f=(phase*2+i*.137)%1
+    if(tactics>=3){
+      const x=f*46-23,y=-9-52*f*(1-f)-i
+      b(tactics>=5?"#ffbc62":"#543330",x-3,y,4,1)
+      b(tactics>=5?"#38272b":"#fff5cf",x,y,2,2)
+    }
+    if(rush>.7){
+      b("#c2a380aa",(i-3)*f*4,6-f*7,3,2)
+      b(i%2?"#ff953f":"#fff9bc",(i-3)*f*3,-16*f,2,2)
+    }
+  }
   for (const dir of [1, -1]) {
     const col = w.ks[dir === 1 ? attacker : l.a + l.b - attacker].color;
     const X = -dir * (23 - 10 * rush);

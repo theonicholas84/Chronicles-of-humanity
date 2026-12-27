@@ -1,0 +1,148 @@
+.switch18,
+.fields18,
+.cards18,
+.policy18,
+.bins18 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  flex: none;
+}
+.fields18 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.cards18,
+.policy18 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.extra18,
+#codex.extraMode :is(.scope10, .jump8, .view8, .bar8 input, .bar8 b) {
+  display: none !important;
+}
+#codex.extraMode .extra18 {
+  display: flex !important;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  gap: 9px;
+  overscroll-behavior: contain;
+}
+#codex.extraMode select {
+  max-width: 100%;
+  width: 100%;
+}
+.head18,
+.caption18 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #ffdf97;
+  padding: 7px;
+  background: #293c36;
+}
+.caption18 {
+  display: block;
+  margin: 10px 0;
+}
+.cards18 > div,
+.bins18 > div {
+  border: 1px solid #61533e;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  background: #162422;
+  color: #ebddbe;
+  font-size: 13px;
+}
+.cards18 > div.owned {
+  border-color: #68b789;
+  background: #1b3933;
+}
+.cards18 > div.open {
+  border-color: #e3ac49;
+  background: #393222;
+}
+.cards18 svg {
+  width: 42px;
+  height: 53px;
+  align-self: center;
+}
+.cards18 span,
+.bins18 strong {
+  color: #fed28b;
+}
+.cards18 p {
+  margin: 0 0 5px;
+  line-height: 1.3;
+}
+.cards18 button {
+  margin-top: auto;
+}
+.bins18 progress {
+  accent-color: #ebb654;
+  width: 100%;
+  height: 9px;
+}
+.store18 small {
+  display: block;
+  margin: 6px 0;
+}
+#codex :is(.switch18, .extra18) button,
+.store18 button {
+  min-height: 39px;
+  padding: 5px;
+  font-size: 13px;
+  min-width: 0;
+  line-height: 1.25;
+}
+@media (max-width: 750px) {
+  #codex {
+    gap: 5px;
+  }
+  .fields18,
+  .cards18 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cards18 > div,
+  .bins18 > div {
+    padding: 7px;
+    font-size: 12px;
+  }
+  #codex :is(.switch18, .extra18) button,
+  .store18 button {
+    min-height: 42px;
+    font-size: 12px;
+  }
+  aside.inspector16 #stream12 .section16 button {
+    min-width: 0;
+    padding: 3px 1px;
+    min-height: 44px;
+  }
+  aside:not(.wide) {
+    overscroll-behavior: contain;
+    padding-bottom: max(env(safe-area-inset-bottom), 14px);
+  }
+  .extra18 {
+    padding-bottom: 20px;
+  }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  #codex.extraMode {
+    display: grid;
+    grid-template-columns: 175px 1fr;
+    grid-template-rows: auto 1fr;
+    min-height: 0;
+  }
+  #codex.extraMode .extra18 {
+    grid-column: 2;
+    grid-row: 1/3;
+  }
+  #codex.extraMode .bar8 {
+    align-self: start;
+  }
+  #codex.extraMode .switch18 {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,4 +1,4 @@
-import { army } from "./living17.js";
+import {tier,arm} from "./arsenal18.js";import { army } from "./living17.js";
 import { near, rand, yields } from "./generator.js";
 import { log } from "./history.js";
 import { provinceIndex } from "./realms.js";
@@ -189,9 +189,9 @@ export function campaigns(w) {
         (x) => x.pact > w.year && (x.a === b.id || x.b === b.id),
       ).length;
       const off =
-        Math.max(1,army(a).active) * (talent(crown(a)) === 0 ? 1.15 : 1) * (1 + a.tech * 0.05);
+        arm(a,army(a).active)*(1+.045*tier(a,1))*Math.max(1,army(a).active) * (talent(crown(a)) === 0 ? 1.15 : 1) * (1 + a.tech * 0.05);
       const def =
-        Math.max(1,army(b).active) *
+        arm(b,army(b).active)*(1+.045*tier(b,0))*Math.max(1,army(b).active) *
         (b.government === 0 ? 1.1 : 1) *
         (talent(crown(b)) === 1 ? 1.15 : 1) *
         (1 + b.tech * 0.05) *

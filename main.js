@@ -40,6 +40,10 @@ import "./watch.css";
 import { toolbar, chronicle, bindSheet } from "./court13.js";
 import "./regalia.css";
 import "./inspector16.css";
+import "./mobile18.css";
+import {worldTree} from "./world-tree.js"
+import {depotPanel} from "./panels18.js"
+import {storehouse} from "./arsenal18.js"
 const $ = (s) => document.querySelector(s),
   ui = $("main"),
   panel = $("aside"),
@@ -145,7 +149,7 @@ function menu() {
   close();
   resize();
   ui.innerHTML =
-    '<section class="citadel"><div class="folio"><small>✦　THE LIVING WORLD　 /　 V0.17</small><h1>Chronicles<span>of Humanity</span></h1><div class="rule">◆</div>' +
+    '<section class="citadel"><div class="folio"><small>✦　BANNERS & BASTIONS　 /　 V0.18</small><h1>Chronicles<span>of Humanity</span></h1><div class="rule">◆</div>' +
     [
       ["create", "Ciptakan dunia"],
       ["load", "Lanjutkan dunia"],
@@ -395,6 +399,7 @@ function focusPlace(pos, front) {
   cam.y = innerHeight * 0.5 - (Math.floor(pos / 96) + 0.5) * s;
 }
 function openLive(tab) {
+ const retain=panel.classList.contains("inspector16")&&!panel.classList.contains("mini13")&&!panel.hidden;
   tab12 = tab;
   const k = w.ks[selected];
   show(
@@ -407,7 +412,7 @@ function openLive(tab) {
       "afterbegin",
       '<button class="grip13" aria-label="Ubah tinggi profil"></button>',
     );
-    bindSheet(panel, tab === "home");
+    bindSheet(panel, tab === "home"&&!retain);
   }
   updateLive();
 }
@@ -484,9 +489,9 @@ function updateLive() {
       i = k.id,
       land = areas(w);
     const sections = [
-      ["vhome","⌂","Negeri","home"],["vline","♛","Masyarakat","line"],
-      ["vecon","▦","Ekonomi","econ"],["vdip","⚑","Diplomasi","dip"],
-      ["vhistory","▤","Sejarah","history"]
+      ["vhome","🏰","Negeri","home"],["vline","👑","Masyarakat","line"],
+      ["vecon","💰","Ekonomi","econ"],["vdip","🤝","Diplomasi","dip"],
+      ["vhistory","📜","Sejarah","history"]
     ];
     const selectedTab = ["plot","pair"].includes(tab12)?"history":tab12;
     body='<nav class="section16" aria-label="Bagian profil">'+sections.map(([action,icon,label,tab])=>
@@ -607,7 +612,7 @@ function updateLive() {
           .join("");
     } else if (tab12 === "econ") {
       const income=k.tax+k.exports+k.transfer, spend=k.cost+k.imports;
-      body += '<h3>Ekonomi negeri</h3><div class="overview16">'+
+      body += '<div class="grid10">'+btn('depot18','📦 Gudang kerajaan','gold')+btn('applied18','⚔ Riset terapan')+'</div><h3>Ekonomi negeri</h3><div class="overview16">'+
         [['Kas',k.cash],['Pemasukan',income],['Pengeluaran',spend],['Saldo',income-spend],
         ['Panen',k.harvest],['Pangan',k.food]].map(([l,v])=>'<span>'+l+'<b>'+v+'</b></span>').join("")+'</div>'+
         '<div class="living17"><b>'+ (coinage(k)?"Mata uang aktif":"Nilai tukar tercatat · belum ada mata uang")+'</b><small>'+ (tradeReady(k)?"Perdagangan luar negeri terbuka":"Riset Jejak kafilah diperlukan")+'</small></div>'+
@@ -734,7 +739,7 @@ function manage(i) {
       '<div class="menuGroups17"><h3>Wilayah & ekonomi</h3><div class="grid10">' +
       btn("district" + i + "_0", "Provinsi · " + k.cities.length, "gold") +
       btn("network" + i, "Jalan · " + lines) +
-      btn("supply" + i, "Rantai pasok") +
+      btn("depot18","📦 Gudang kerajaan")+btn("supply" + i, "🚚 Rantai pasok") +
       btn("economy", "Kota & ekonomi") +
       '</div><h3>Negara & dunia</h3><div class="grid10">' +
       btn("defense" + i, "Tentara & benteng") +
@@ -811,7 +816,7 @@ function list(gift) {
       '<div class="grid10">' +
       btn("gift", "Favor") +
       btn("archive", "Arsip") +
-      btn("wars", "Perang dunia") +
+      btn("applied18","🛡 Teknologi militer")+btn("wars", "⚔ Perang dunia") +
       btn("market", "Pasar dunia") +
       "</div>" +
       active(w)
@@ -1430,6 +1435,11 @@ help(() => w?.ks[selected]);
 document.onclick = (e) => {
   let a = e.target.closest("button")?.dataset.a;
   if (!a) return;
+if(a==="applied18")return worldTree(w,esc,show,store,selected,true)
+if(a==="depot18"||a.startsWith("ration18_")){
+ const k=w.ks[selected];if(a!=="depot18"){storehouse(k).mode=+a.at(-1);store()}
+ return show("📦 Gudang · "+esc(k.name),depotPanel(k,esc,btn))
+}
   if (a === "allnews") return history(-1);
   if (/^rk[0-3]$/.test(a)) {
     metric = +a.slice(2);
