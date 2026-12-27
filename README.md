@@ -1,4 +1,32 @@
-# Chronicles of Humanity · V0.11
+# Chronicles of Humanity · V0.12 Living Realms
+
+Ekstrak proyek dan jalankan `npm install`, lalu `npm run dev`. Untuk verifikasi jalankan `npm test`, `node balance.mjs` dan `npm run build`. Vercel menggunakan preset Vite dan direktori keluaran `dist`.
+
+## Lihat perang dalam satu menit
+
+Buka Koleksi dunia → Impor JSON → `examples/Siege.json`. Tekan II segera setelah peta muncul. Pilih Namar, gulir ke **Lihat medan perang · Orvak**. Kedua pasukan membawa warna negeri masing-masing. Simulasi menghitung hasil perang setelah tiga tahun jika konflik tidak berakhir lebih awal. Pada 20× pertempuran bisa lewat dalam sekejap. Gunakan 1× atau jeda. Jeda menghentikan tahun, animasi dekoratif tetap berjalan jika gerak diaktifkan.
+
+![Panel Namar](docs/inspector12.png)
+![Medan perang](docs/war12.png)
+
+## Mengamati negeri
+
+- Arahkan kursor ke wilayah untuk melihat lambang, nama, penguasa, dan populasi. Ketuk atau klik untuk membuka profil. Lapisan provinsi tetap membuka provinsi langsung.
+- Negeri merangkum situasi terkini. **Pusatkan** membawa kamera ke ibu kota. **Ikuti** menandai satu negeri dan menyaring kabar otomatis serta Kronik. Pilih Semua peristiwa dunia untuk melihat riwayat global. Kamera tetap bebas digeser. Pantauan tersimpan di dunia dan berhenti saat negeri runtuh.
+- Tekan potret atau **Takhta** untuk membuka profil penguasa, pasangan, pewaris, garis takhta, biografi dan wangsa. **Kelola** membuka tindakan serta panel rinci versi sebelumnya. Profil, peringkat, grafik dan perbandingan tetap berjalan mengikuti kecepatan waktu. Panel keputusan, arsip dan biografi lengkap menjeda simulasi.
+- **Grafik** menampilkan populasi, kas, jumlah petak dan stabilitas dari rekaman tiap sepuluh tahun dan nilai sekarang. Sistem menyimpan rekaman awal dan 120 rekaman terbaru. Save sebelum V0.12 tidak memiliki data stabilitas historis. Pada save tersebut grafik stabilitas dimulai dari nilai saat ini dan bertambah pada dekade berikutnya.
+- **Banding** menempatkan negeri pilihan di kiri dan pembanding di kanan. Pilih pembanding lain di bawah daftar. **Kerajaan → Peringkat dunia** mengurutkan negeri aktif menurut populasi, petak, pemasukan kotor tahunan (pajak dan ekspor), atau indeks kemajuan era.
+- Perbesar peta untuk mengamati pusat permukiman. Dari Zaman Batu hingga Industrial efeknya berganti dari api unggun, bara tungku, palu tempa, kain awning, panji, kincir hingga asap cerobong. Animasi ini menggambarkan era. Pasukan menggambarkan konflik aktif dan tidak memiliki simulasi unit individu.
+
+| Perbandingan | Grafik |
+|---|---|
+| ![](docs/compare12.png) | ![](docs/charts12.png) |
+
+## Pengujian
+
+49 tes Node, lima seed hingga tahun 1.000, serta interaksi Chromium 1280×800, 390×844 dan 844×390 dengan emulasi sentuh untuk dua layar kecil. Belum diuji di Android fisik atau Vercel. Untuk membuat ulang contoh perang jalankan `node siege.mjs`. Bagian versi sebelumnya di bawah merupakan catatan historis. Di versi ini mulailah dari Kelola untuk mengakses menu ekonomi lama.
+
+## Arsip Chronicles of Humanity · V0.11
 
 Jalankan `npm install`, lalu `npm run dev`. Untuk produksi jalankan `npm run build`. Di Vercel gunakan preset Vite dan direktori keluaran `dist`.
 
@@ -291,7 +319,7 @@ Build produksi membuat sw.js yang menyimpan halaman, ikon dan aset build. Setela
 
 ## Pengujian dan roadmap
 
-Jalankan `npm test` untuk 45 tes otomatis. Jalankan `node benchmark.mjs` untuk simulasi Theo0–Theo4 selama 1.000 tahun. Tiap baris menunjukkan indeks seed, tahun, penduduk, progres negara (X berarti berakhir), jumlah kumulatif kargo laut, jumlah kegagalan riset kerajaan, sebab negara berakhir, dan kota aktif.
+Jalankan `npm test` untuk 49 tes otomatis. Jalankan `node benchmark.mjs` untuk simulasi Theo0–Theo4 selama 1.000 tahun. Tiap baris menunjukkan indeks seed, tahun, penduduk, progres negara (X berarti berakhir), jumlah kumulatif kargo laut, jumlah kegagalan riset kerajaan, sebab negara berakhir, dan kota aktif.
 
 Pengujian antarmuka V0.8 dilakukan dengan Chromium lokal pada 1260×780, 390×844 dan 844×390. Skenario meliputi 72 simpul, pemilihan kerajaan, pencarian Lokomotif, prioritas cabang, pembatalan dan penghapusan slot uji. Perangkat fisik dan deployment Vercel belum diuji.
 

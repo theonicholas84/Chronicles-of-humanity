@@ -171,6 +171,7 @@ export function record(w) {
     runs.push(start, i - start + 1, id);
   }
   w.frames.push({
+    stability: w.ks.map((k) => k.stability),
     year: w.year,
     runs,
     trails: w.ks.flatMap((k) =>
@@ -280,6 +281,10 @@ export function validateAtlas(w, int) {
         !int(f.year, w.year) ||
         (j && f.year <= w.frames[j - 1].year) ||
         !Array.isArray(f.data) ||
+        (f.stability !== undefined &&
+          (!Array.isArray(f.stability) ||
+            f.stability.length !== f.data.length ||
+            !f.stability.every((x) => int(x, 100)))) ||
         f.data.length < 4 ||
         f.data.length > w.ks.length ||
         (f.trails !== undefined &&

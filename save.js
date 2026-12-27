@@ -105,6 +105,11 @@ export function decode(raw) {
         ))
     )
       throw Error("Tanggal penemuan rusak");
+  if (
+    w.watch !== undefined &&
+    (!Number.isInteger(w.watch) || w.watch < -1 || w.watch >= w.ks.length)
+  )
+    throw Error("Negeri tidak valid");
   return w;
 }
 export function save(w, key) {

@@ -1,3 +1,4 @@
+import { activity } from "./motions.js";
 import { townSites, landmark } from "./village.js";
 import { house, fortress } from "./pixel.js";
 import { cityPop } from "./kingdoms.js";
@@ -225,6 +226,8 @@ export function towns(c, w, cam, t, labels, layer) {
             box("#edaa68", x - 2, y - h - 2, 3, 1);
           }
         });
+      if (s >= 12)
+        activity(box, Math.floor(k.tech), t + city.pos * 17, k.color);
       fortress(box, 0, -4, city.fort, k.color);
       if (s > 16)
         for (let i = 0; i < Math.min(6, count); i++) {
@@ -241,6 +244,15 @@ export function towns(c, w, cam, t, labels, layer) {
         c.strokeStyle = "#132332";
         let title = (layer === 10 ? city.province : city.name) + " · " + p,
           y = Y - s * (count > 18 ? 2.05 : count > 6 ? 1.65 : 1.25);
+        if (
+          w.links.some(
+            (l) =>
+              l.war &&
+              Math.abs(X - cam.x - ((l.war.pos % 96) + 0.5) * s) < 100 &&
+              Math.abs(y - cam.y - (Math.floor(l.war.pos / 96) + 0.5) * s) < s,
+          )
+        )
+          return;
         c.strokeText(title, X, y);
         c.fillStyle = w.favor === k.id ? "#ffcf60" : "#fff5ce";
         c.fillText(title, X, y);

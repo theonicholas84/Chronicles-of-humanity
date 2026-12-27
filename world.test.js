@@ -770,3 +770,96 @@ test("Simpanan menolak alat negatif", () => {
   w.ks[0].cities[0].work.tools = -1;
   assert.throws(() => decode(JSON.stringify(w)));
 });
+import { ranking, series, related } from "./watch.js";
+import { battle, activity } from "./motions.js";
+test("Peringkat memakai negeri aktif dan empat ukuran aktual", () => {
+  const w = generate("Realm");
+  for (let j = 0; j < 40; j++) step(w);
+  for (let m = 0; m < 4; m++) {
+    const r = ranking(w, m);
+    assert.deepEqual(
+      r.map((x) => x.k.id).sort(),
+      w.ks
+        .filter((x) => !x.end)
+        .map((k) => k.id)
+        .sort(),
+    );
+    r.forEach(({ k, value }, i) => {
+      assert.equal(
+        value,
+        [
+          k.pop,
+          w.owner.filter((v) => v === k.id).length,
+          k.tax + k.exports,
+          k.tech,
+        ][m],
+      );
+      if (i) assert.ok(value <= r[i - 1].value);
+    });
+  }
+});
+test("Pantau menyaring kedua pihak dan disimpan", () => {
+  let w = generate("Flags");
+  w.watch = 1;
+  assert.equal(decode(JSON.stringify(w)).watch, 1);
+  assert.ok(
+    related([0, 1, "a"], 1) &&
+      related([0, 0, "a", 1], 1) &&
+      !related([0, 2, "a"], 1),
+  );
+  w.watch = 1000;
+  assert.throws(() => decode(JSON.stringify(w)));
+});
+test("Grafik dekade tetap benar saat simpanan lama tidak merekam stabilitas", () => {
+  let w = generate("Records");
+  delete w.frames[0].stability;
+  for (let j = 0; j < 10; j++) step(w);
+  const k = w.ks[0],
+    data = [
+      10,
+      k.pop,
+      k.cash,
+      w.owner.filter((x) => x === 0).length,
+      k.stability,
+    ];
+  step(w);
+  const r = series(decode(JSON.stringify(w)), 0);
+  assert.equal(r[0][4], undefined);
+  assert.deepEqual(r[1], data);
+  assert.equal(r.at(-1)[0], 11);
+  w.frames[1].stability[0] = 120;
+  assert.throws(() => decode(JSON.stringify(w)));
+});
+test("Tujuh era dan pertempuran menghasilkan gerak berbeda", () => {
+  const frame = (e, t) => {
+    const boxes = [];
+    activity((...a) => boxes.push(a), e, t, "red");
+    return JSON.stringify(boxes);
+  };
+  assert.equal(
+    new Set(Array.from({ length: 7 }, (_, i) => frame(i, 0))).size,
+    7,
+  );
+  for (let i = 0; i < 7; i++) assert.notEqual(frame(i, 0), frame(i, 375));
+  const w = generate("War");
+  const render = (t) => {
+    let boxes = [];
+    battle(
+      {
+        save() {},
+        restore() {},
+        translate() {},
+        scale() {},
+        fillRect(...a) {
+          boxes.push(a);
+        },
+      },
+      w,
+      { s: 20, x: 0, y: 0 },
+      { a: 0, b: 1, war: { attacker: 0, pos: 10 } },
+      t,
+    );
+    return boxes;
+  };
+  assert.notDeepEqual(render(0), render(1100));
+});

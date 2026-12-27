@@ -1,0 +1,102 @@
+export function activity(b, e, t, col) {
+  const f = Math.floor(t / 125),
+    a = f % 4;
+  if (!e) {
+    b("#58372b", 4, 3, 4, 1);
+    b("#ee612d", 4, 1 - (a % 2), 3, 2 + (a % 2));
+    b("#ffe682", 5, -a % 3, 1, 3 + (a % 3));
+  } else if (e === 1) {
+    b("#5b4437", 3, -3, 4, 6);
+    b("#ffa350", 4, -2, 2, 2);
+    b("#f9db6a", 4 + (a % 2), -3 - a, 1, 1);
+  } else if (e === 2) {
+    b("#493742", 4, -1, 4, 3);
+    b("#f07636", 4, -1, 3, 1);
+    b("#663922", 7, -5 + a, 1, 6 - a);
+    b("#cdd8db", 4, -6 + a, 5, 2);
+    if (a === 3) b("#ffe779", 3, -3, 1, 1);
+  } else if (e === 3) {
+    for (let j = 0; j < 5; j++)
+      b(
+        (j + a) % 3 ? "#579db0" : "#f5eed5",
+        -5 + j * 2,
+        -8,
+        2,
+        2 + ((j + a) % 2),
+      );
+  } else if (e === 4) {
+    b("#332c32", 0, -19, 1, 9);
+    for (let j = 1; j <= 7; j++)
+      b(j === 1 ? "#f6c166" : col, j, -19 + Math.round(Math.sin(j + f)), 1, 4);
+  } else if (e === 5) {
+    b("#593d2b", -6, -2, 2, 5);
+    for (let j = 0; j < 4; j++)
+      for (let r = 1; r <= 5; r++) {
+        const ang = (j * Math.PI) / 2 + t / 520;
+        b(
+          r > 2 ? "#ffe3a2" : "#755139",
+          -6 + r * Math.cos(ang),
+          -2 + r * Math.sin(ang),
+          r > 2 ? 2 : 1,
+          2,
+        );
+      }
+  } else {
+    for (let j = 0; j < 3; j++) {
+      const h = (f + j * 4) % 12;
+      b(
+        "#d6dddda0",
+        3 + h * 0.47,
+        -19 - h,
+        2 + Math.floor(h / 4),
+        2 + Math.floor(h / 5),
+      );
+    }
+  }
+}
+export function battle(c, w, cam, l, t) {
+  const { pos: p, attacker } = l.war;
+  const q = cam.s,
+    phase = (t % 2200) / 2200,
+    rush = Math.min(1, phase * 2.7, (1 - phase) * 4);
+  c.save();
+  c.translate(
+    Math.round(cam.x + ((p % 96) + 0.5) * q),
+    Math.round(cam.y + (Math.floor(p / 96) + 0.5) * q),
+  );
+  const z = Math.min(3, Math.max(0.7, q / 22));
+  c.scale(z, z);
+  const b = (color, x, y, W, H) => {
+    c.fillStyle = color;
+    c.fillRect(Math.round(x), Math.round(y), W, H);
+  };
+  b("#5f282966", -18, 0, 36, 6);
+  for (const dir of [1, -1]) {
+    const col = w.ks[dir === 1 ? attacker : l.a + l.b - attacker].color;
+    const X = -dir * (23 - 10 * rush);
+    b("#312730", X, -18, 1, 22);
+    b("#ffc764", X, -19, 2, 2);
+    for (let j = 1; j < 10; j++)
+      b(col, X + dir * j, -17 + Math.sin(j * 0.7 + t / 140), 1, 6);
+    for (let j = 0; j < 3; j++) {
+      const x = X + dir * (8 - j * 4),
+        y = j * 4 - 2,
+        step = Math.floor(t / 110 + j) % 2;
+      b("#242337", x - 2, y - 3, 5, 5);
+      b("#252131", x - 2 + step, y + 2, 2, 2);
+      b("#252131", x + 1 - step, y + 2, 2, 2);
+      b("#e6ae76", x - 1, y - 5, 3, 2);
+      b("#b2cad0", x - 2, y - 7, 5, 2);
+      b(col, x - 1, y - 8, 2, 1);
+      b(col, x - 1, y - 3, 3, 4);
+      b("#624437", x - 4, y - 2, 9, 1);
+      b("#f3e4bf", x + dir * 5 - 1, y - 2, 3, 1);
+    }
+  }
+  if (rush === 1)
+    for (let j = 0; j < 7; j++) {
+      let r = (t / 65 + j) % 8;
+      b(j % 2 ? "#ffcc5c" : "#fff5ca", Math.sin(j * 7) * r, -3 - r, 2, 2);
+    }
+  c.restore();
+}

@@ -1,3 +1,4 @@
+import { battle } from "./motions.js";
 import { coast } from "./shore.js";
 import { crest } from "./heraldry.js";
 import { provinceIndex } from "./realms.js";
@@ -107,13 +108,7 @@ export function draw(c, w, tile, cam, time, labels = true, layer = 0) {
   coast(c, w, cam, time);
   wildlife(c, w, cam, time);
   towns(c, w, cam, time, labels, layer);
-  for (let l of w.links)
-    if (l.war) {
-      let p = l.war.pos;
-      c.strokeStyle = "#f34035";
-      c.lineWidth = 3;
-      c.strokeRect(cam.x + (p % 96) * s, cam.y + Math.floor(p / 96) * s, s, s);
-    }
+  for (let l of w.links) if (l.war) battle(c, w, cam, l, time);
   if (s >= 14) return;
   for (let k of w.ks.filter((k) => !k.end)) {
     let x = cam.x + ((k.pos % 96) + 0.5) * s,

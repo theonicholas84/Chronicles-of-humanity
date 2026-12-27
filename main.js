@@ -29,6 +29,8 @@ import { traits, survey } from "./ai.js";
 import { atlas, draw } from "./renderer.js";
 import "./atlas8.css";
 import { erase, save, library, decode } from "./save.js";
+import { ranking, categories, areas, plots, related } from "./watch.js";
+import "./watch.css";
 const $ = (s) => document.querySelector(s),
   ui = $("main"),
   panel = $("aside"),
@@ -106,6 +108,7 @@ function notice(s) {
   timer = setTimeout(() => (out.hidden = true), 2900);
 }
 function show(title, body, wide = !w) {
+  peek();
   out.hidden = true;
   panel.hidden = false;
   panel.className = wide ? "wide" : "";
@@ -128,11 +131,12 @@ function resize() {
 }
 onresize = resize;
 function menu() {
+  peek();
   w = null;
   close();
   resize();
   ui.innerHTML =
-    '<section class="citadel"><div class="folio"><small>✦　GUILDS & GOVERNANCE　 /　 V0.11</small><h1>Chronicles<span>of Humanity</span></h1><div class="rule">◆</div>' +
+    '<section class="citadel"><div class="folio"><small>✦　LIVING REALMS　 /　 V0.12</small><h1>Chronicles<span>of Humanity</span></h1><div class="rule">◆</div>' +
     [
       ["create", "Ciptakan dunia"],
       ["load", "Lanjutkan dunia"],
@@ -258,6 +262,7 @@ function store() {
   }
 }
 function play(o, id = "coh-" + Date.now()) {
+  rival = -1;
   w = o;
   control.reset();
   layer = 0;
@@ -324,6 +329,7 @@ function hud() {
       .join("");
   w.ks.forEach((k, i) => {
     let el = flags.children[i];
+    el.classList.toggle("watch12", w.watch === i);
     el.style.display = k.end ? "none" : "";
     if (el.dataset.sign !== String(k.sign)) {
       el.querySelector("img").outerHTML = arms(k);
@@ -337,7 +343,288 @@ function hud() {
     .querySelectorAll("header button")
     .forEach((b) => b.classList.toggle("on", b.dataset.a === "s" + speed));
 }
+let tab12 = "home",
+  metric = 0,
+  rival = -1,
+  renderedAt = 0;
+const floating = document.createElement("div");
+floating.id = "peek12";
+floating.hidden = true;
+document.body.append(floating);
+let mouse;
+function peek(e) {
+  mouse = e;
+  floating.hidden = true;
+  if (!w || !e || e.pointerType !== "mouse" || e.buttons) return;
+  const x = Math.floor((e.clientX - cam.x) / cam.s),
+    y = Math.floor((e.clientY - cam.y) / cam.s);
+  if (x < 0 || y < 0 || x > 95 || y > 95) return;
+  const k = w.ks[w.owner[y * 96 + x]];
+  if (!k || k.end) return;
+  floating.innerHTML =
+    arms(k) +
+    "<b>" +
+    esc(k.name) +
+    "</b><br>" +
+    esc(crown(k).name) +
+    " · " +
+    k.pop.toLocaleString("id") +
+    " jiwa";
+  floating.hidden = false;
+  floating.style.left =
+    Math.max(
+      4,
+      Math.min(innerWidth - floating.offsetWidth - 5, e.clientX + 15),
+    ) + "px";
+  floating.style.top =
+    (e.clientY + floating.offsetHeight + 20 > innerHeight
+      ? e.clientY - floating.offsetHeight - 10
+      : e.clientY + 16) + "px";
+}
+canvas.onpointerleave = () => peek();
+function focusPlace(pos, front) {
+  const s = (cam.s = Math.max(front ? 56 : 30, cam.s));
+  cam.x = innerWidth / 2 - ((pos % 96) + 0.5) * s;
+  cam.y = innerHeight * 0.5 - (Math.floor(pos / 96) + 0.5) * s;
+}
+function openLive(tab) {
+  tab12 = tab;
+  const k = w.ks[selected];
+  show(
+    tab === "rank" ? "Peringkat dunia" : arms(k) + esc(k.name),
+    '<div id="stream12"></div>',
+  );
+  panel.className = "live12";
+  updateLive();
+}
 function detail(i) {
+  if (!w.ks[i] || w.ks[i].end) return actions.archive();
+  selected = i;
+  openLive("home");
+}
+function patch12(a, b) {
+  if (a.isEqualNode(b)) return;
+  if (a.nodeName !== b.nodeName) {
+    a.replaceWith(b.cloneNode(true));
+    return;
+  }
+  if (a.nodeType === 3) {
+    a.data = b.data;
+    return;
+  }
+  for (const attr of [...a.attributes])
+    if (!b.hasAttribute(attr.name)) a.removeAttribute(attr.name);
+  for (const attr of b.attributes)
+    if (a.getAttribute(attr.name) !== attr.value)
+      a.setAttribute(attr.name, attr.value);
+  while (a.childNodes.length > b.childNodes.length) a.lastChild.remove();
+  Array.from(b.childNodes).forEach((n, i) =>
+    a.childNodes[i] ? patch12(a.childNodes[i], n) : a.append(n.cloneNode(true)),
+  );
+}
+function updateLive() {
+  const root = $("#stream12");
+  if (!root || panel.hidden || !w) return;
+  const k = w.ks[selected],
+    watch = w.watch ?? -1;
+  const group = (arr) =>
+    '<div class="tabs12">' +
+    arr.map(([a, label, on]) => btn(a, label, on ? "chosen" : "")).join("") +
+    "</div>";
+  let body = "";
+  if (tab12 === "rank") {
+    const sorted = ranking(w, metric);
+    body =
+      group(categories.map((s, i) => ["rk" + i, s, i === metric])) +
+      "<small>" +
+      [
+        "Jiwa",
+        "Petak yang dikuasai",
+        "Pajak + ekspor · koin per tahun",
+        "Indeks kemajuan era",
+      ][metric] +
+      " · Tahun " +
+      w.year +
+      "</small>" +
+      sorted
+        .map(({ k, value }, j) =>
+          btn(
+            "k" + k.id,
+            "<em>" +
+              (j + 1) +
+              "</em>" +
+              arms(k) +
+              esc(k.name) +
+              "<b>" +
+              (metric === 3 ? value.toFixed(2) : value.toLocaleString("id")) +
+              "</b>",
+            "place12",
+          ),
+        )
+        .join("") +
+      btn("realms", "Semua negeri");
+  } else if (!k || k.end) {
+    return actions.archive();
+  } else {
+    const p = crown(k),
+      i = k.id,
+      land = areas(w);
+    body = group([
+      ["vhome", "Negeri", tab12 === "home"],
+      ["vline", "Takhta", tab12 === "line"],
+      ["vplot", "Grafik", tab12 === "plot"],
+      ["vpair", "Banding", tab12 === "pair"],
+    ]);
+    if (tab12 === "home") {
+      const war = w.links.find((l) => l.war && (l.a === i || l.b === i)),
+        evt = w.events.find((e) => related(e, i));
+      const stats = [
+        ["pop", "Jiwa", k.pop],
+        ["cash", "Kas", k.cash],
+        ["food", "Pangan", k.food],
+        ["stability", "Stabilitas", k.stability + "%"],
+      ];
+      body +=
+        '<div class="hero10">' +
+        panorama(w, k, k.cities[0]) +
+        "<strong>" +
+        governments[k.government] +
+        " · " +
+        eras[Math.floor(k.tech)] +
+        '</strong></div><div class="fig10">' +
+        stats
+          .map(([a, l, n]) =>
+            tip(
+              a,
+              "<small>" + l + "</small><b>" + n.toLocaleString("id") + "</b>",
+            ),
+          )
+          .join("") +
+        "</div>" +
+        group([
+          ["track12", watch === i ? "Berhenti ikuti" : "Ikuti", watch === i],
+          ["loc12", "Pusatkan"],
+          ["manage12", "Kelola ›"],
+        ]) +
+        btn(
+          "vline",
+          portrait(k, p, k.age, esc) +
+            "<span>Wangsa " +
+            esc(w.names.houses[p.house]) +
+            " ›</span>",
+          "face12",
+        ) +
+        '<div class="meta12">' +
+        land[i] +
+        " petak · " +
+        k.cities.length +
+        " kota · " +
+        esc(w.names.cultures[k.culture]) +
+        "<br>" +
+        esc(k.plan) +
+        "</div>" +
+        (war
+          ? btn(
+              "front12",
+              "Lihat medan perang · " + esc(w.ks[war.a + war.b - i].name),
+              "danger12",
+            )
+          : "") +
+        (evt
+          ? btn(
+              "local",
+              "<small>Tahun " +
+                evt[0] +
+                " · Kronik ›</small><br>" +
+                esc(evt[2]),
+              "news12",
+            )
+          : "");
+    } else if (tab12 === "line") {
+      body +=
+        portrait(k, p, k.age, esc) +
+        "<p>" +
+        minds[p.mind] +
+        " · Memerintah sejak " +
+        p.start +
+        "<br>" +
+        esc(w.names.cultures[k.culture]) +
+        " · " +
+        esc(w.names.faiths[k.faith]) +
+        "</p>" +
+        group([
+          ["bio" + (k.line.length - 1), "Biografi"],
+          ["royal", "Wangsa ›"],
+        ]) +
+        "<h3>" +
+        esc(w.names.houses[p.house]) +
+        "</h3><p>Pasangan · " +
+        (p.spouse ? esc(p.spouse.name) : "—") +
+        "<br>Pewaris · " +
+        (p.heir ? esc(p.heir.name) : "—") +
+        "</p><small>Urutan penguasa terbaru</small>" +
+        k.line
+          .slice(-5)
+          .reverse()
+          .map((r, j) =>
+            btn(
+              "bio" + (k.line.length - 1 - j),
+              r.start +
+                " · " +
+                esc(r.name) +
+                " · " +
+                esc(w.names.houses[r.house]),
+            ),
+          )
+          .join("");
+    } else if (tab12 === "plot") {
+      body +=
+        "<small>Rekaman per dekade dan nilai saat ini</small>" + plots(w, i);
+    } else {
+      const rivals = active(w).filter((b) => b.id !== i);
+      if (!rivals.some((b) => b.id === rival)) rival = rivals[0]?.id;
+      const b = w.ks[rival];
+      if (!b) body += "<p>Belum ada negeri lain.</p>";
+      else {
+        const row = (l, f) =>
+          '<div class="duo12"><b>' +
+          f(k) +
+          "</b><small>" +
+          l +
+          "</small><b>" +
+          f(b) +
+          "</b></div>";
+        body +=
+          row("Tahun " + w.year, (x) => arms(x) + "<br>" + esc(x.name)) +
+          row("Penduduk", (x) => x.pop) +
+          row("Petak", (x) => land[x.id]) +
+          row("Kas", (x) => x.cash) +
+          row("Pajak + ekspor", (x) => x.tax + x.exports) +
+          row("Stabilitas", (x) => x.stability + "%") +
+          row("Teknologi", (x) => x.tech.toFixed(2)) +
+          row("Era", (x) => eras[Math.floor(x.tech)]) +
+          row("Pemerintah", (x) => governments[x.government]) +
+          row("Penguasa", (x) => esc(crown(x).name)) +
+          '<h3>Pilih pembanding</h3><div class="grid10">' +
+          rivals
+            .map((x) =>
+              btn(
+                "vs" + x.id,
+                arms(x) + esc(x.name),
+                x.id === rival ? "gold" : "",
+              ),
+            )
+            .join("") +
+          "</div>";
+      }
+    }
+  }
+  const tmp = root.cloneNode(false);
+  tmp.innerHTML = body;
+  patch12(root, tmp);
+}
+
+function manage(i) {
   if (w.ks[i].end) return actions.archive();
   selected = i;
   const k = w.ks[i],
@@ -361,7 +648,8 @@ function detail(i) {
     '"></progress></div>';
   show(
     arms(k) + esc(k.name),
-    '<div class="hero10">' +
+    btn("k" + i, "‹ Ringkasan langsung") +
+      '<div class="hero10">' +
       panorama(w, k, k.cities[0]) +
       "<strong>" +
       governments[k.government] +
@@ -440,8 +728,12 @@ function detail(i) {
 function history(id) {
   let entries = w.events.filter((e) => id < 0 || e[1] === id || e[3] === id);
   show(
-    "Kronik · " + entries.length,
-    '<div id="entries"></div>' + btn("more", "Lebih lama"),
+    (id >= 0 ? "Kronik · " + esc(w.ks[id].name) : "Kronik dunia") +
+      " · " +
+      entries.length,
+    (id >= 0 ? btn("allnews", "Semua peristiwa dunia") : "") +
+      '<div id="entries"></div>' +
+      btn("more", "Lebih lama"),
   );
   let offset = 0,
     more = $("[data-a=more]");
@@ -461,7 +753,12 @@ function history(id) {
 function list(gift) {
   show(
     gift ? "Divine Favor" : "Kerajaan",
-    (gift ? "Pilih penerima berkah panen." : "") +
+    (gift
+      ? "Pilih penerima berkah panen."
+      : btn("rk0", "Peringkat dunia ›", "gold") +
+        (w.watch >= 0
+          ? btn("k" + w.watch, "Mengikuti · " + esc(w.ks[w.watch].name))
+          : "")) +
       '<div class="grid10">' +
       btn("gift", "Favor") +
       btn("archive", "Arsip") +
@@ -563,7 +860,7 @@ const actions = {
       "Pengaturan",
       btn("labels", "Nama kerajaan · " + (labels ? "aktif" : "mati")) +
         btn("quiet", "Animasi ringan · " + (quiet ? "aktif" : "mati")) +
-        "<p>Geser peta, gulir atau cubit untuk zoom. Ketuk wilayah untuk profil. Spasi untuk jeda. Panel menjeda waktu.</p>",
+        "<p>Geser peta, gulir atau cubit untuk zoom. Ketuk wilayah untuk profil. Spasi untuk jeda. Profil langsung dan peringkat tetap berjalan. Panel lain menjeda waktu.</p>",
     );
   },
   labels() {
@@ -950,7 +1247,7 @@ const actions = {
     list(false);
   },
   history() {
-    history(-1);
+    history(w.watch ?? -1);
   },
   local() {
     history(selected);
@@ -1002,6 +1299,38 @@ help(() => w?.ks[selected]);
 document.onclick = (e) => {
   let a = e.target.closest("button")?.dataset.a;
   if (!a) return;
+  if (a === "allnews") return history(-1);
+  if (/^rk[0-3]$/.test(a)) {
+    metric = +a.slice(2);
+    return openLive("rank");
+  }
+  if (/^vs[0-9]+$/.test(a)) {
+    rival = +a.slice(2);
+    return updateLive();
+  }
+  if (/^v(home|line|pair|plot)$/.test(a)) return openLive(a.slice(1));
+  if (a === "manage12") return manage(selected);
+  if (a === "track12") {
+    w.watch = w.watch === selected ? -1 : selected;
+    hud();
+    store();
+    updateLive();
+    notice(
+      w.watch < 0 ? "Semua notifikasi" : "Hanya kabar " + w.ks[selected].name,
+    );
+    return;
+  }
+  if (a === "front12" || a === "loc12") {
+    const p =
+      a === "front12"
+        ? w.links.find((l) => l.war && (l.a === selected || l.b === selected))
+            ?.war.pos
+        : w.ks[selected].pos;
+    if (p != null) focusPlace(p, a === "front12");
+    close();
+    return;
+  }
+
   if (/^(state|supply)\d+$/.test(a)) {
     selected = +a.match(/\d+/)[0];
     let k = w.ks[selected];
@@ -1287,7 +1616,7 @@ document.onclick = (e) => {
   } else if (actions[a]) actions[a]();
   else if (/^s\d/.test(a)) {
     speed = +a.slice(1);
-    close();
+    if (!$("#stream12")) close();
     hud();
   } else if (/^k\d/.test(a)) detail(+a.slice(1));
   else if (a.startsWith("open")) {
@@ -1308,7 +1637,12 @@ $("#file").onchange = async (e) => {
 onkeydown = (e) => {
   if (document.querySelector("dialog[open]")) return;
   if (e.key === "Escape") close();
-  if (w && panel.hidden && e.code === "Space") {
+  if (
+    w &&
+    (panel.hidden || $("#stream12")) &&
+    e.target === document.body &&
+    e.code === "Space"
+  ) {
     e.preventDefault();
     speed = speed ? 0 : 1;
     hud();
@@ -1331,11 +1665,13 @@ function dist() {
 }
 canvas.onpointerdown = (e) => {
   if (!w) return;
+  peek();
   canvas.setPointerCapture(e.pointerId);
   pts.set(e.pointerId, e);
   travel = pts.size > 1 ? 99 : 0;
 };
 canvas.onpointermove = (e) => {
+  peek(e);
   let p = pts.get(e.pointerId);
   if (!p) return;
   let n = pts.size,
@@ -1357,12 +1693,7 @@ canvas.onpointerup = (e) => {
     y = Math.floor((e.y - cam.y) / cam.s),
     id = w.owner[y * 96 + x];
   if (x >= 0 && x < 96 && control.tap(y * 96 + x)) return;
-  if (
-    x >= 0 &&
-    x < 96 &&
-    id >= 0 &&
-    (layer === 10 || w.ks[id].cities.some((c) => c.pos === y * 96 + x))
-  ) {
+  if (x >= 0 && x < 96 && id >= 0 && layer === 10) {
     selected = id;
     control.handle("district" + id + "_" + provinceIndex(w.ks[id], y * 96 + x));
   } else if (x >= 0 && x < 96 && id >= 0) detail(id);
@@ -1373,7 +1704,7 @@ function frame(t) {
   last = t;
   if (
     w &&
-    panel.hidden &&
+    (panel.hidden || $("#stream12")) &&
     !document.hidden &&
     !document.querySelector("dialog[open]")
   ) {
@@ -1385,7 +1716,28 @@ function frame(t) {
         acc -= 1000;
         if (w.year % 25 === 0) store();
       }
-      if (event !== w.events[0]) notice(w.events[0][2]);
+      let fresh;
+      for (const e of w.events) {
+        if (e === event) break;
+        if (related(e, w.watch ?? -1)) {
+          fresh = e;
+          break;
+        }
+      }
+      if (fresh) notice(fresh[2]);
+      if (w.watch >= 0 && w.ks[w.watch]?.end) {
+        notice(w.ks[w.watch].name + " runtuh · pantauan berakhir");
+        w.watch = -1;
+      }
+      if (mouse) peek(mouse);
+      if (t - renderedAt > 170 || w.ks[selected]?.end || speed <= 5) {
+        updateLive();
+        renderedAt = t;
+      } else if ($("#stream12")) {
+        clearTimeout(window.refresh12);
+        window.refresh12 = setTimeout(updateLive, 180);
+      }
+
       tile = atlas(w, layer !== 1, layer);
       hud();
     }
