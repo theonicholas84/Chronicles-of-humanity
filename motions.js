@@ -107,23 +107,23 @@ export function monuments(b, k, c, t) {
     stone = "#ead7af",
     ink = "#43373a";
   if (roads >= 2 && c.people >= 100) {
-    for (const y of [-26, 24]) {
-      b(ink, -26, y, 53, 5);
-      b("#aa9b8a", -25, y, 51, 3);
-      for (let x = -25; x < 26; x += 4) b("#e2d7bb", x, y - 2, 2, 3);
+    for (const y of [-41, 29]) {
+      b(ink, -38, y, 77, 5);
+      b("#aa9b8a", -37, y, 75, 3);
+      for (let x = -37; x < 38; x += 4) b("#e2d7bb", x, y - 2, 2, 3);
     }
-    for (const x of [-26, 24]) {
-      b("#615860", x, -25, 4, 51);
-      b("#c4b7a0", x, -24, 2, 49);
-      for (let y = -25; y < 27; y += 25) {
+    for (const x of [-38, 35]) {
+      b("#615860", x, -40, 4, 71);
+      b("#c4b7a0", x, -39, 2, 69);
+      for (let y = -40; y < 32; y += 35) {
         b(ink, x - 2, y - 5, 8, 9);
         b("#d3c4aa", x - 1, y - 4, 6, 7);
         b("#684543", x, y - 3, 4, 2);
       }
     }
-    b(ink, -4, 22, 9, 7);
-    b("#925438", -3, 22, 7, 2 + Math.floor(2 + 2 * Math.sin(t / 670)));
-    for (const x of [-7, 6]) b(f % 2 ? gold : "#f78142", x, 21 - (f % 2), 2, 3);
+    b(ink, -4, 28, 9, 7);
+    b("#925438", -3, 28, 7, 2 + Math.floor(2 + 2 * Math.sin(t / 670)));
+    for (const x of [-7, 6]) b(f % 2 ? gold : "#f78142", x, 27 - (f % 2), 2, 3);
   }
   if (law >= 1.3 && c.people >= 70) {
     b(ink, -19, 10, 10, 4);

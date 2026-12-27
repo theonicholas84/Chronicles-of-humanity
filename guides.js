@@ -1,4 +1,4 @@
-import { perks, scores } from "./regimes.js";
+import { charters, permitted, perks, scores } from "./regimes.js";
 import { governments, goods } from "./economy.js";
 import { orders } from "./supply.js";
 export const tip = (id, text) =>
@@ -193,6 +193,20 @@ export function statePanel(k) {
     governments[k.government] +
     "</h3><p>" +
     perks[k.government] +
+    "</p><h3>Riset pemerintahan</h3>" +
+    governments
+      .map(
+        (g, i) =>
+          "<p>" +
+          (permitted(k, i) ? "Terbuka" : "Terkunci") +
+          " · " +
+          g +
+          "<br><small>" +
+          charters[i] +
+          "</small></p>",
+      )
+      .join("") +
+    "<p>" +
     "</p>" +
     tip(
       "exports",

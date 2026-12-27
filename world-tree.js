@@ -1,3 +1,4 @@
+import { preview } from "./urban.js";
 import { sites } from "./village.js";
 import { forts, unlocked } from "./defense.js";
 import { paths } from "./technology.js";
@@ -236,7 +237,15 @@ export function worldTree(w, esc, show, store, initial) {
         59: " · Tembok kota",
         44: " · Gereja",
       }[id] ?? "") +
-      "</b><p>Untuk naik era, tuntaskan kedua jalur etnis dan kedua jalur kerajaan.</p>" +
+      "</b>" +
+      preview(id) +
+      ({
+        37: "Konfederasi suku",
+        41: "Monarki",
+        42: "Dewan provinsi",
+        59: "Republik dagang · juga perlu Arsip wilayah",
+      }[id] ?? "") +
+      "<p>Untuk naik era, tuntaskan kedua jalur etnis dan kedua jalur kerajaan.</p>" +
       ([19, 56].includes(id)
         ? "<p>Jalan antarprovinsi</p>Cor perunggu + Jalan tanah" +
           (k

@@ -250,6 +250,7 @@ export function govern(w) {
         Math.min(
           100,
           c.loyalty +
+            (c.office === 1 ? 1 : c.office === 2 ? -1 : 0) +
             (k.government === 2 || k.government === 4 ? 1 : 0) +
             (c.shortage ? -8 : k.stability < 45 ? -4 : 2),
         ),

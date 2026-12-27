@@ -1,3 +1,5 @@
+import { leaders, offices } from "./province14.js";
+import { rank } from "./kingdoms.js";
 import { townSites, sites } from "./village.js";
 import { route, linked, price as roadPrice, pave, roadTech } from "./roads.js";
 import { panorama } from "./pixel.js";
@@ -65,7 +67,40 @@ export function controls({
         .join("") +
       "</div>";
     body +=
-      panorama(w, k, c, true) + btn("city" + n, "Lihat kota · " + esc(c.name));
+      panorama(w, k, c, true) +
+      '<div class="prov14">' +
+      arms(k) +
+      "<b>" +
+      esc(k.name) +
+      " · " +
+      rank(c.people) +
+      " " +
+      esc(c.name) +
+      "</b><br>" +
+      c.people +
+      " jiwa · " +
+      d.land.length +
+      " petak · " +
+      c.loyalty +
+      "% loyal</div>" +
+      '<div class="grid10">' +
+      btn("focus14_" + c.pos, "Amati kota", "gold") +
+      btn("k" + id, "Profil kerajaan") +
+      "</div>" +
+      '<details class="seat14"><summary>Penguasa · ' +
+      esc(leaders(k, c)[c.office ?? 0]) +
+      " ›</summary>" +
+      leaders(k, c)
+        .map((name, j) =>
+          btn(
+            "seat14_" + id + "_" + n + "_" + j,
+            esc(name) + " · " + offices[j],
+            (c.office ?? 0) === j ? "gold" : "",
+          ),
+        )
+        .join("") +
+      "</details>" +
+      btn("city" + n, "Detail kota · " + esc(c.name));
     const path = n ? route(w, k, c) : [];
     body +=
       '<div class="lane10"><b>Jalan tanah</b> · ' +
@@ -204,7 +239,7 @@ export function controls({
         .join(" · ") +
       "</p>" +
       btn("k" + id, "Profil kerajaan");
-    show("Provinsi", body);
+    show("Provinsi · " + esc(c.province), body);
   }
   function handle(a) {
     let w = world();
@@ -269,6 +304,16 @@ export function controls({
             .join("") +
           "</div>",
       );
+    } else if (a.startsWith("seat14_")) {
+      const [, id, n, j] = a.split("_").map(Number),
+        k = w.ks[id],
+        c = k.cities[n];
+      if ((c.office ?? 0) !== j) {
+        c.office = j;
+        log(w, k, leaders(k, c)[j] + " memimpin " + c.province);
+        refresh();
+      }
+      province(id, n);
     } else if (/^sign[0-5]$/.test(a)) {
       let k = w.ks[index()];
       k.sign = Number(a.at(-1));

@@ -1,3 +1,4 @@
+import { plan, street, people, bazaar, facade, skyline } from "./urban.js";
 import { monuments } from "./motions.js";
 import { activity } from "./motions.js";
 import { townSites, landmark } from "./village.js";
@@ -5,23 +6,6 @@ import { house, fortress } from "./pixel.js";
 import { cityPop } from "./kingdoms.js";
 import { colors } from "./generator.js";
 export const buildings = (p) => Math.min(32, 1 + Math.floor(p / 22));
-const roofs = [
-  "#a44834",
-  "#365d79",
-  "#af7037",
-  "#613e60",
-  "#3a7964",
-  "#925342",
-];
-const lots = [[0, 0]];
-for (let i = 1; i <= 4; i++)
-  for (let j = 0; j < i * 6; j++) {
-    let angle = ((j + i * 0.35) * Math.PI) / (3 * i);
-    lots.push([
-      Math.round(Math.cos(angle) * i * 12),
-      Math.round(Math.sin(angle) * i * 11),
-    ]);
-  }
 export function towns(c, w, cam, t, labels, layer) {
   const s = cam.s;
   if (s < 8) return;
@@ -30,10 +14,10 @@ export function towns(c, w, cam, t, labels, layer) {
       let X = cam.x + ((city.pos % 96) + 0.5) * s,
         Y = cam.y + (Math.floor(city.pos / 96) + 0.5) * s;
       if (
-        X < -3 * s ||
-        Y < -3 * s ||
-        X > c.canvas.width + 3 * s ||
-        Y > c.canvas.height + 3 * s
+        X < -5 * s ||
+        Y < -5 * s ||
+        X > c.canvas.width + 5 * s ||
+        Y > c.canvas.height + 5 * s
       )
         return;
       let p = cityPop(k, index),
@@ -47,11 +31,9 @@ export function towns(c, w, cam, t, labels, layer) {
         c.fillStyle = col;
         c.fillRect(Math.round(x), Math.round(y), a, b);
       };
-      let plots = lots.filter(([x, y]) => {
-        let u = (city.pos % 96) + Math.round(x / 24),
-          v = Math.floor(city.pos / 96) + Math.round(y / 24);
-        return u >= 0 && u < 96 && w.land[v * 96 + u] > 1;
-      });
+      const { plots, roads } = plan(w, k, index),
+        unlocked = skyline(w, k);
+      count = Math.min(plots.length, count + Math.min(10, Math.floor(p / 100)));
       let occupied = plots.slice(0, count),
         special = townSites(w, k, city);
       for (let [x, y] of plots.slice(
@@ -66,11 +48,7 @@ export function towns(c, w, cam, t, labels, layer) {
         box("#af9f69", x - 6, y - 5, 12, 11);
         box("#c3ac76", x - 5, y - 5, 10, 10);
       }
-      for (let [x, y] of occupied) {
-        let n = Math.max(Math.abs(x), Math.abs(y));
-        for (let j = 0; j < n; j++)
-          box("#d6b479", (x * j) / n - 1, (y * j) / n - 1, 3, 3);
-      }
+      street(box, roads, count, t, k.stateTech.points[1] >= 4);
       occupied
         .map(([x, y], i) => ({ x, y, i }))
         .sort((a, b) => a.y - b.y)
@@ -78,6 +56,13 @@ export function towns(c, w, cam, t, labels, layer) {
           let type = (i + city.pos) % 5,
             wall = advanced ? "#e1d2af" : "#eec892";
           box("#213f3566", x - 4, y - 1, 11, 5);
+          if (i >= 2 && i % 2 === 0 && unlocked.length) {
+            const slot = i / 2 - 1;
+            const id =
+              unlocked[(slot + (index ? index * 3 : 0)) % unlocked.length];
+            facade((col, u, v, a, h) => box(col, x + u, y + v, a, h), id, t);
+            return;
+          }
           let idx = i - (city.works ? 2 : 1);
           if (idx >= 0 && idx < special.length) {
             landmark(box, x, y, special[idx], t, k.color);
@@ -231,13 +216,9 @@ export function towns(c, w, cam, t, labels, layer) {
         activity(box, Math.floor(k.tech), t + city.pos * 17, k.color);
       fortress(box, 0, -4, city.fort, k.color);
       if (s >= 15) monuments(box, k, city, t);
-      if (s > 16)
-        for (let i = 0; i < Math.min(6, count); i++) {
-          let [a, b] = occupied[(i + 1) % occupied.length],
-            f = 0.45 + 0.4 * Math.sin(t / 1300 + i * 3);
-          box("#563b32", a * f, b * f, 2, 3);
-          box("#ffe1a3", a * f, b * f - 1, 2, 1);
-        }
+      if (p >= 120 || city.works === 2)
+        bazaar((col, x, y, a, h) => box(col, x, y + 9, a, h), t, k.color);
+      if (s >= 13) people(box, roads, count, t, city.pos);
       c.restore();
       if (s >= 14 && labels) {
         c.font = "bold 13px Georgia";
@@ -245,7 +226,16 @@ export function towns(c, w, cam, t, labels, layer) {
         c.lineWidth = 4;
         c.strokeStyle = "#132332";
         let title = (layer === 10 ? city.province : city.name) + " · " + p,
-          y = Y - s * (count > 18 ? 2.05 : count > 6 ? 1.65 : 1.25);
+          y =
+            Y +
+            ((Math.min(
+              ...occupied.map((lot) => lot[1]),
+              city.people >= 100 && k.stateTech.points[1] >= 2 ? -30 : 0,
+            ) -
+              19) *
+              s) /
+              24 -
+            5;
         if (
           w.links.some(
             (l) =>

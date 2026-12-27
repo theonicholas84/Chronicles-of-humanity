@@ -1,4 +1,4 @@
-import { elect } from "./regimes.js";
+import { elect, permitted } from "./regimes.js";
 import { active, aggregate, governments, room, sync } from "./economy.js";
 import { establish } from "./realms.js";
 import { near, rand } from "./generator.js";
@@ -45,7 +45,8 @@ export function retire(w, k, target = null) {
     target.transfer += k.cash;
     target.cash += k.cash;
     target.absorbed += k.cities.length;
-    target.government = target.government >= 3 ? 4 : 2;
+    const next = target.government >= 3 ? 4 : 2;
+    if (permitted(target, next)) target.government = next;
     target.reform = w.year;
     aggregate(target);
   } else {
@@ -85,6 +86,7 @@ export function politics(w) {
     if (k.distress >= 14 && retire(w, k)) continue;
     if (
       k.government === 3 &&
+      permitted(k, 4) &&
       (k.cities.length >= 2 || k.pop >= 300) &&
       k.stability >= 45
     ) {

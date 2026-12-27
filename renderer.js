@@ -48,7 +48,16 @@ export function atlas(w, political = true, layer = 0, base = w) {
         let p = provinceIndex(w.ks[id], i);
         rect(
           c,
-          ["#131e34", "#fff6da", "#4c3214", "#aadcee"][p] + "9c",
+          [
+            "#131e34",
+            "#fff6da",
+            "#4c3214",
+            "#aadcee",
+            "#73815a",
+            "#66394f",
+            "#2a807c",
+            "#d8933f",
+          ][p % 8] + "70",
           x,
           y,
           10,
@@ -78,6 +87,7 @@ export function atlas(w, political = true, layer = 0, base = w) {
             Math.abs(d) == 1 ? 10 : 1,
           );
     });
+  tile.mapMode = layer;
   return tile;
 }
 export function draw(c, w, tile, cam, time, labels = true, layer = 0) {
@@ -109,6 +119,46 @@ export function draw(c, w, tile, cam, time, labels = true, layer = 0) {
   wildlife(c, w, cam, time);
   towns(c, w, cam, time, labels, layer);
   for (let l of w.links) if (l.war) battle(c, w, cam, l, time);
+  if (layer === 10 && s < 14) {
+    const boxes = [];
+    c.save();
+    c.textAlign = "center";
+    c.lineWidth = 3;
+    c.strokeStyle = "#142234";
+    c.font = "bold 11px Georgia";
+    for (let pass = 0; pass < 2; pass++)
+      for (const k of w.ks)
+        if (!k.end)
+          k.cities.forEach((city, i) => {
+            if (Number(i > 0) !== pass) return;
+            const x = cam.x + ((city.pos % 96) + 0.5) * s,
+              y = cam.y + (Math.floor(city.pos / 96) + 0.5) * s;
+            if (!i) c.drawImage(crest(k), x - 9, y - 9);
+            else {
+              c.fillStyle = "#192735";
+              c.fillRect(x - 4, y - 4, 8, 8);
+              c.fillStyle = "#ffe2a2";
+              c.fillRect(x - 2, y - 2, 4, 4);
+            }
+            if (!labels) return;
+            const text = city.province,
+              half = Math.min(45, c.measureText(text).width / 2) + 3;
+            const top = y + (i ? 15 : -11);
+            if (
+              boxes.some(
+                ([a, b, h]) =>
+                  Math.abs(x - a) < half + h && Math.abs(top - b) < 14,
+              )
+            )
+              return;
+            boxes.push([x, top, half]);
+            c.strokeText(text, x, top, 88);
+            c.fillStyle = i ? "#ffe4af" : "#fff";
+            c.fillText(text, x, top, 88);
+          });
+    c.restore();
+    return;
+  }
   if (s >= 14) return;
   for (let k of w.ks.filter((k) => !k.end)) {
     let x = cam.x + ((k.pos % 96) + 0.5) * s,

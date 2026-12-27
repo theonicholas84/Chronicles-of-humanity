@@ -1,4 +1,36 @@
-# Chronicles of Humanity · V0.13 Crowns & Caravans
+# Chronicles of Humanity · V0.14 Cities & Provinces
+
+Ekstrak ZIP dan unggah isinya ke root repositori GitHub. Di Vercel pilih Vite, build `npm run build` dan output `dist`. Untuk lokal jalankan `npm install`, `npm run dev`, dan `npm test`. Simulasi lima dunia tersedia lewat `node balance.mjs`.
+
+## Jelajahi Yara
+
+Impor `examples/Cities.json` lewat Koleksi dunia. Di tahun 260, Yara memiliki empat permukiman. Ketuk wilayah di peta politik saat zoom jauh untuk membuka kartu provinsi. Pilih **Amati kota** dan ikuti warga menyusuri jalan. Saat zoom dekat, ketuk wilayah untuk membuka negeri atau gunakan lambang di layar. Lapisan Provinsi tetap membuka provinsi pada semua tingkat zoom. Jalankan `node cities.mjs` untuk membuat ulang contoh.
+
+![Yara](docs/city14.png)
+
+Permukiman meluas mengikuti lahan darat terhubung dalam provinsi. Pasar muncul pada 120 warga atau setelah proyek niaga. Setiap simpul teknologi memiliki pratinjau bangunan. Saat lahan terbatas, kota memprioritaskan sebagian visual riset terbaru. Bangunan visual dan warga yang berjalan mewakili aktivitas kota secara agregat.
+
+Pada kartu provinsi, buka **Penguasa** untuk memilih takhta, tetua (+1 loyalitas tiap tahun), atau saudagar (+8% dasar pajak dan −1 loyalitas). Penunjukan ini tersedia sebagai intervensi di semua mode. Tetua dan saudagar adalah pejabat lokal dengan nama tetap, tanpa silsilah sendiri.
+
+## Syarat pertumbuhan
+
+| Permukiman | Warga negeri | Petak negeri |
+|---|---:|---:|
+| Kedua | 215 | 25 |
+| Ketiga | 505 | 50 |
+| Keempat | 865 | 78 |
+
+AI mengevaluasi lokasi setiap empat tahun, paling cepat 16 tahun setelah pendirian terakhir. Lokasi harus berjarak minimal 4,5 petak dari semua pusat kota dan memiliki dua tetangga milik negeri. Kesuburan dan pantai ikut menentukan pilihan. Syarat lain mencakup stabilitas 55, kas 70, pangan 80 ditambah cadangan 12% populasi, empat papan dan dua alat di satu bengkel. Biaya aktual 55 koin dan 80 pangan serta bahan tersebut. Hingga 95 orang berpindah dari kota terpadat.
+
+Konfederasi membutuhkan Aksara awal, monarki membutuhkan Arsip wilayah, republik dagang membutuhkan Arsip wilayah dan Jembatan, dewan provinsi membutuhkan Arsip wilayah dan Ukuran baku. Riset membuka pilihan. Kondisi politik dan ekonomi tetap menentukan reformasi. Pemerintahan yang sudah ada di save lama dipertahankan hingga reformasi berikutnya.
+
+Notifikasi otomatis memprioritaskan perang, teknologi dan kota baru. Kronik tetap menyimpan peristiwa lainnya. Pantauan negeri dan pesan konfirmasi tindakan tetap berlaku.
+
+## Verifikasi
+
+59 tes otomatis, lima seed hingga tahun 1.000, delapan contoh save dan build produksi. Uji Chromium 1280×800, 390×844 dan 844×390 meliputi pemilihan wilayah, penunjukan pejabat, fokus kota, kontrol waktu dan pohon teknologi. Android fisik dan deploy Vercel belum diuji. Catatan versi sebelumnya merupakan arsip.
+
+## Arsip Chronicles of Humanity · V0.13 Crowns & Caravans
 
 Ekstrak ZIP. Jalankan `npm install`, lalu `npm run dev` untuk membuka permainan lokal. Gunakan `npm test` dan `npm run build` untuk verifikasi. Unggah isi folder ke GitHub dan impor repositori di Vercel dengan preset Vite, perintah build `npm run build` dan output `dist`.
 
@@ -365,7 +397,7 @@ Build produksi membuat sw.js yang menyimpan halaman, ikon dan aset build. Setela
 
 ## Pengujian dan roadmap
 
-Jalankan `npm test` untuk 54 tes otomatis. Jalankan `node benchmark.mjs` untuk simulasi Theo0–Theo4 selama 1.000 tahun. Tiap baris menunjukkan indeks seed, tahun, penduduk, progres negara (X berarti berakhir), jumlah kumulatif kargo laut, jumlah kegagalan riset kerajaan, sebab negara berakhir, dan kota aktif.
+Jalankan `npm test` untuk 59 tes otomatis. Jalankan `node benchmark.mjs` untuk simulasi Theo0–Theo4 selama 1.000 tahun. Tiap baris menunjukkan indeks seed, tahun, penduduk, progres negara (X berarti berakhir), jumlah kumulatif kargo laut, jumlah kegagalan riset kerajaan, sebab negara berakhir, dan kota aktif.
 
 Pengujian antarmuka V0.8 dilakukan dengan Chromium lokal pada 1260×780, 390×844 dan 844×390. Skenario meliputi 72 simpul, pemilihan kerajaan, pencarian Lokomotif, prioritas cabang, pembatalan dan penghapusan slot uji. Perangkat fisik dan deployment Vercel belum diuji.
 

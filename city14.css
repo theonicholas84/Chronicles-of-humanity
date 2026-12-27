@@ -1,0 +1,30 @@
+.prov14,
+.seat14,
+.blue14 {
+  border: 1px solid #766044;
+  border-left: 3px solid #d3ac65;
+  padding: 11px;
+  background: #192d35;
+  margin: 8px 0;
+  color: #efdfbb;
+  font: 15px/1.55 Georgia;
+}
+.prov14 .arms {
+  float: left;
+  width: 33px;
+  margin: 3px 10px 0 0;
+}
+.seat14 summary {
+  cursor: pointer;
+  color: #f6ce89;
+}
+.blue14 {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.blue14 svg {
+  width: 48px;
+  flex: none;
+  background: #0d1e25;
+}

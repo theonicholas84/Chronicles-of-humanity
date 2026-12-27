@@ -219,6 +219,7 @@ export function produce(w, k, policy) {
         ((policy === 3 ? 0.65 : policy === 1 ? 0.8 : 1) *
           (1 + bonus(k.stateTech, 2) / 100) *
           Math.min(pop, cap) *
+          (c.office === 2 ? 1.08 : 1) *
           (linked(w, c) ? 1.1 : 1) *
           k.stability) /
           3700,
@@ -425,6 +426,7 @@ export function validateEconomy(w, int) {
             int(c.people, 1e6) &&
             list(c.stock) &&
             list(c.output) &&
+            (c.office === undefined || int(c.office, 2)) &&
             int(c.ships, 3) &&
             (c.port === -1 || (int(c.port, 9215) && w.land[c.port] < 2)) &&
             int(c.income, 1e8) &&

@@ -1,3 +1,4 @@
+import { near, yields } from "./generator.js";
 import { market, local, sync } from "./economy.js";
 import { log } from "./history.js";
 export const distance = (a, b) =>
@@ -101,28 +102,49 @@ export function diplomacy(w) {
     }
   }
 }
+export function site(w, k) {
+  const cities = w.ks.filter((a) => !a.end).flatMap((a) => a.cities),
+    own = k.cities;
+  let best = -Infinity,
+    pos = -1;
+  for (let i = 0; i < 9216; i++) {
+    if (
+      w.owner[i] !== k.id ||
+      w.land[i] < 2 ||
+      cities.some((c) => distance(c.pos, i) < 4.5)
+    )
+      continue;
+    const around = near(i),
+      support = around.filter((j) => w.owner[j] === k.id);
+    if (support.length < 2) continue;
+    const gap = Math.min(...own.map((c) => distance(i, c.pos)));
+    const score =
+      yields[w.land[i]] +
+      support.reduce((n, j) => n + yields[w.land[j]], 0) * 0.45 +
+      (around.some((j) => w.land[j] < 2) ? 6 : 0) -
+      Math.abs(gap - 6) * 3;
+    if (score > best) {
+      best = score;
+      pos = i;
+    }
+  }
+  return pos;
+}
 export function settle(w, k, area) {
-  let n = k.cities.length;
+  const n = k.cities.length;
   if (
     n >= 4 ||
-    k.pop < 265 * n ||
-    !k.cities.some((c) => c.work?.boards >= 4 && c.work?.tools >= 2) ||
-    area < 22 * n ||
-    k.cash < 55 ||
-    k.food < 80 ||
-    k.stability < 55
+    k.pop < [0, 215, 505, 865][n] ||
+    area < [0, 25, 50, 78][n] ||
+    k.cash < 70 ||
+    k.food < 80 + Math.ceil(k.pop * 0.12) ||
+    k.stability < 55 ||
+    w.year % 4 ||
+    k.cities.some((c) => w.year - c.year < 16) ||
+    !k.cities.some((c) => c.work?.boards >= 4 && c.work?.tools >= 2)
   )
     return;
-  let pos = -1,
-    best = 3;
-  for (let i = 0; i < 9216; i++)
-    if (w.owner[i] === k.id) {
-      let score = Math.min(...k.cities.map((c) => distance(i, c.pos)));
-      if (score > best) {
-        best = score;
-        pos = i;
-      }
-    }
+  const pos = site(w, k);
   if (pos < 0) return;
   let name = ["", "Teluk ", "Bukit ", "Sari "][n] + k.name;
   k.cities.push({
@@ -136,7 +158,7 @@ export function settle(w, k, area) {
   const donor = k.cities
     .slice(0, -1)
     .reduce((a, b) => (a.people > b.people ? a : b));
-  const moved = Math.floor(donor.people * 0.32);
+  const moved = Math.min(95, Math.floor(donor.people * 0.3));
   donor.people -= moved;
   local(k.cities.at(-1), moved, 0);
   const workshop = k.cities.find(
@@ -148,5 +170,8 @@ export function settle(w, k, area) {
   k.cost += 55;
   k.food -= 80;
   sync(k);
+  const start = Math.min(30, donor.stock[0]);
+  donor.stock[0] -= start;
+  k.cities.at(-1).stock[0] += start;
   log(w, k, "mendirikan " + name + " · 55 koin dan 80 pangan");
 }

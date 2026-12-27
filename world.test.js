@@ -647,6 +647,9 @@ test("suku tumbuh menjadi konfederasi dan memerlukan dua sumber ilmu untuk berke
   k.stability = 75;
   sync(k);
   politics(w);
+  assert.equal(k.government, 3);
+  k.stateTech.points = [0.6, 0];
+  politics(w);
   assert.equal(k.government, 4);
   k.stateTech.points = [2, 2];
   politics(w);
@@ -714,6 +717,7 @@ import { elect } from "./regimes.js";
 test("Pelabuhan saja tidak cukup dan republik bisa berganti", () => {
   const k = generate("Theo").ks[0],
     c = k.cities[0];
+  k.stateTech.points = [3, 3];
   Object.assign(k, { government: 4, trait: 3, stability: 90, commerce: 0 });
   c.port = 1;
   c.ships = 1;
@@ -732,6 +736,7 @@ test("Pelabuhan saja tidak cukup dan republik bisa berganti", () => {
 test("Reformasi terpusat menunggu 60 tahun", () => {
   const w = generate("Theo"),
     k = w.ks[0];
+  k.stateTech.points = [2, 2];
   Object.assign(k, { government: 1, reform: 60, commerce: 0 });
   w.year = 80;
   politics(w);
@@ -965,4 +970,77 @@ test("Monumen terbuka sesuai teknologi dan rumah ibadah memiliki animasi berbeda
   assert.notDeepEqual(render([3, 3], 0, 0), render([3, 3], 1, 0));
   for (const faith of [0, 1])
     assert.notDeepEqual(render([3, 3], faith, 0), render([3, 3], faith, 200));
+});
+import { site } from "./kingdoms.js";
+import { plan, projects, skyline, preview } from "./urban.js";
+import { important, provinceMode } from "./province14.js";
+import { permitted } from "./regimes.js";
+test("Semua 72 teknologi punya visual tersendiri", () => {
+  const w = generate(),
+    k = w.ks[0];
+  assert.equal(skyline(w, k).length, 0);
+  k.stateTech.points = [6, 6];
+  w.peoples[k.culture].points = [6, 6];
+  assert.equal(skyline(w, k).length, 72);
+  assert.equal(
+    new Set(projects.map((_, i) => preview(i).split("</svg>")[0])).size,
+    72,
+  );
+});
+test("Reformasi harus memenuhi riset masing-masing bentuk", () => {
+  const k = generate().ks[0];
+  assert.equal(elect(k), 3);
+  assert.equal(permitted(k, 4), false);
+  k.stateTech.points = [0.6, 0];
+  assert.equal(permitted(k, 4), true);
+  k.stateTech.points = [2, 1];
+  assert.deepEqual(
+    [0, 1, 2].map((i) => permitted(k, i)),
+    [true, false, false],
+  );
+  k.stateTech.points = [2.3, 2];
+  assert.ok([0, 1, 2].every((i) => permitted(k, i)));
+});
+test("Pusat kota menjaga jarak dan lingkungan tumbuh di darat milik sendiri", () => {
+  const w = generate(),
+    k = w.ks[0];
+  w.owner.fill(-1);
+  w.land.fill(3);
+  k.cities[0].pos = 4800 + 40;
+  for (let i = 40; i <= 46; i++)
+    for (let j = 49; j <= 51; j++) w.owner[j * 96 + i] = 0;
+  for (let a of w.ks.slice(1)) a.cities[0].pos = 100;
+  assert.equal(site(w, k), 4845);
+  w.ks[1].cities[0].pos = 4847;
+  assert.equal(site(w, k), -1);
+  const { plots, roads } = plan(w, k, 0);
+  assert.ok(roads.length > 2);
+  for (let [x, y] of plots)
+    assert.equal(
+      w.owner[4840 + Math.round(x / 24) + 96 * Math.round(y / 24)],
+      0,
+    );
+});
+test("Notifikasi hanya untuk peristiwa penting dan batas peta sesuai zoom", () => {
+  for (const s of [
+    "mendirikan Tor",
+    "menerapkan Peta bidang",
+    "melawan Nara · menyatakan perang",
+  ])
+    assert.ok(important([1, 0, "A · " + s]));
+  for (const s of [
+    "mengirim 10 Kayu",
+    "meluas menjadi 10 petak",
+    "ketertiban pulih",
+  ])
+    assert.ok(!important([1, 0, "A · " + s]));
+  assert.ok(provinceMode(0, 7) && provinceMode(10, 16) && !provinceMode(0, 16));
+});
+test("Penunjukan pemimpin provinsi disimpan dan divalidasi", () => {
+  const w = generate(),
+    c = w.ks[0].cities[0];
+  c.office = 2;
+  assert.equal(decode(JSON.stringify(w)).ks[0].cities[0].office, 2);
+  c.office = 3;
+  assert.throws(() => decode(JSON.stringify(w)));
 });

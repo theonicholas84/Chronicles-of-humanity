@@ -33,14 +33,26 @@ export function scores(k) {
             (capital < 0.35 ? 6 : 0),
         )
       : 0;
-  return [mon, rep, council];
+  return [mon, rep, council].map((v, g) => (permitted(k, g) ? v : 0));
 }
 export function elect(k) {
   const s = scores(k),
     best = s.indexOf(Math.max(...s));
+  if (!s[best]) return k.government;
   return k.government < 3 &&
     s[k.government] > 0 &&
     s[best] < s[k.government] + 8
     ? k.government
     : best;
+}
+export const charters = [
+  "Arsip wilayah",
+  "Arsip wilayah + Jembatan",
+  "Arsip wilayah + Ukuran baku",
+  "Sejak awal",
+  "Aksara awal",
+];
+export function permitted(k, g) {
+  const [law, road] = k.stateTech.points;
+  return [law >= 2, law >= 2 && road >= 2, law >= 2.3, true, law >= 0.6][g];
 }

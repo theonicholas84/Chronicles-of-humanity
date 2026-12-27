@@ -1,3 +1,5 @@
+import { important, provinceMode } from "./province14.js";
+import "./city14.css";
 import { clock } from "./freight.js";
 import "./guild.css";
 import { help, tip, statePanel, ledger } from "./guides.js";
@@ -139,7 +141,7 @@ function menu() {
   close();
   resize();
   ui.innerHTML =
-    '<section class="citadel"><div class="folio"><small>✦　CROWNS & CARAVANS　 /　 V0.13</small><h1>Chronicles<span>of Humanity</span></h1><div class="rule">◆</div>' +
+    '<section class="citadel"><div class="folio"><small>✦　CITIES & PROVINCES　 /　 V0.14</small><h1>Chronicles<span>of Humanity</span></h1><div class="rule">◆</div>' +
     [
       ["create", "Ciptakan dunia"],
       ["load", "Lanjutkan dunia"],
@@ -265,6 +267,7 @@ function store() {
   }
 }
 function play(o, id = "coh-" + Date.now()) {
+  lastToast = -Infinity;
   rival = -1;
   w = o;
   control.reset();
@@ -274,7 +277,7 @@ function play(o, id = "coh-" + Date.now()) {
   acc = 0;
   close();
   resize();
-  tile = atlas(w, layer !== 1, layer);
+  tile = atlas(w, layer !== 1, provinceMode(layer, cam.s) ? 10 : layer);
   ui.innerHTML =
     "<header><div></div>" +
     [0, 1, 5, 20]
@@ -338,6 +341,7 @@ function hud() {
     .querySelectorAll("header button")
     .forEach((b) => b.classList.toggle("on", b.dataset.a === "s" + speed));
 }
+let lastToast = -Infinity;
 let tab12 = "home",
   metric = 0,
   rival = -1,
@@ -359,6 +363,9 @@ function peek(e) {
   floating.innerHTML =
     arms(k) +
     "<b>" +
+    (provinceMode(layer, cam.s)
+      ? esc(k.cities[provinceIndex(k, y * 96 + x)].province) + " · "
+      : "") +
     esc(k.name) +
     "</b><br>" +
     esc(crown(k).name) +
@@ -713,7 +720,7 @@ function manage(i) {
       (k.government >= 3
         ? "<details><summary>Perkembangan pemerintahan</summary><p>" +
           (k.government === 3
-            ? "Konfederasi suku memerlukan dua kota atau 300 warga, serta stabilitas minimal 45."
+            ? "Konfederasi suku memerlukan Aksara awal, dua kota atau 300 warga, serta stabilitas minimal 45."
             : "Pemerintahan terpusat memerlukan 400 warga, stabilitas 55, Arsip wilayah dan Seleksi benih.") +
           "</p></details>"
         : "") +
@@ -801,7 +808,7 @@ const actions = {
       save(next, key);
       w = next;
       $(".banners").replaceChildren();
-      tile = atlas(w, layer !== 1, layer);
+      tile = atlas(w, layer !== 1, provinceMode(layer, cam.s) ? 10 : layer);
       hud();
       detail(i);
       notice("Dunia tersimpan");
@@ -1083,7 +1090,7 @@ const actions = {
               " · Lihat peta</small></button>",
           )
           .join("") +
-        "<p>Setiap permukiman baru membutuhkan 55 koin, 80 pangan, 4 papan dan 2 alat, lalu menerima warga dari kota terpadat.</p>" +
+        "<p>Kota ke-2, 3 dan 4 membutuhkan 215, 505 dan 865 warga serta 25, 50 dan 78 petak. Jarak minimal 4,5 petak. Evaluasi setiap 4 tahun, jeda 16 tahun dan stabilitas 55. Perlu 70 koin dan 80 pangan + cadangan 12% populasi. Biaya 55 koin, 80 pangan, 4 papan dan 2 alat.</p>" +
         btn("k" + selected, "Kembali"),
     );
   },
@@ -1361,7 +1368,7 @@ const control = controls({
       w.frames.pop();
       record(w);
     }
-    tile = atlas(w, layer !== 1, layer);
+    tile = atlas(w, layer !== 1, provinceMode(layer, cam.s) ? 10 : layer);
     hud();
     store();
   },
@@ -1388,6 +1395,13 @@ document.onclick = (e) => {
     return updateLive();
   }
   if (/^v(home|line|pair|plot)$/.test(a)) return openLive(a.slice(1));
+  if (a.startsWith("focus14_")) {
+    const pos = +a.split("_")[1];
+    close();
+    cam.s = Math.min(62, Math.max(33, Math.min(innerWidth, innerHeight) / 10));
+    focusPlace(pos, false);
+    return;
+  }
   if (a.startsWith("grant13_")) {
     selected = Number(a.slice(8));
     return actions.bless();
@@ -1664,7 +1678,7 @@ document.onclick = (e) => {
     );
   } else if (/^map([0-9]|10)$/.test(a)) {
     layer = Number(a.slice(3));
-    tile = atlas(w, layer !== 1, layer);
+    tile = atlas(w, layer !== 1, provinceMode(layer, cam.s) ? 10 : layer);
     close();
     notice(
       layers[layer] + (layer >= 6 && layer < 10 ? " · terang = tinggi" : ""),
@@ -1776,7 +1790,7 @@ canvas.onpointerup = (e) => {
     y = Math.floor((e.y - cam.y) / cam.s),
     id = w.owner[y * 96 + x];
   if (x >= 0 && x < 96 && control.tap(y * 96 + x)) return;
-  if (x >= 0 && x < 96 && id >= 0 && layer === 10) {
+  if (x >= 0 && x < 96 && id >= 0 && provinceMode(layer, cam.s)) {
     selected = id;
     control.handle("district" + id + "_" + provinceIndex(w.ks[id], y * 96 + x));
   } else if (x >= 0 && x < 96 && id >= 0) detail(id);
@@ -1802,12 +1816,19 @@ function frame(t) {
       let fresh;
       for (const e of w.events) {
         if (e === event) break;
-        if (related(e, w.watch ?? -1)) {
+        if (important(e) && related(e, w.watch ?? -1)) {
           fresh = e;
           break;
         }
       }
-      if (fresh) notice(fresh[2]);
+      if (
+        fresh &&
+        (t - lastToast > 6000 ||
+          (fresh[2].includes("menyatakan perang") && t - lastToast > 2500))
+      ) {
+        notice(fresh[2]);
+        lastToast = t;
+      }
       if (w.watch >= 0 && w.ks[w.watch]?.end) {
         notice(w.ks[w.watch].name + " runtuh · pantauan berakhir");
         w.watch = -1;
@@ -1821,15 +1842,18 @@ function frame(t) {
         window.refresh12 = setTimeout(updateLive, 180);
       }
 
-      tile = atlas(w, layer !== 1, layer);
+      tile = atlas(w, layer !== 1, provinceMode(layer, cam.s) ? 10 : layer);
       hud();
     }
   }
   if (t - paint > (quiet ? 120 : w ? 30 : 65)) {
     paint = t;
     if (w) clock.set(w, acc / 1000);
-    if (w) draw(c, w, tile, cam, quiet ? 0 : t, labels, layer);
-    else moon(c, quiet ? 0 : t);
+    if (w) {
+      const mode = provinceMode(layer, cam.s) ? 10 : layer;
+      if (tile.mapMode !== mode) tile = atlas(w, mode !== 1, mode);
+      draw(c, w, tile, cam, quiet ? 0 : t, labels, mode);
+    } else moon(c, quiet ? 0 : t);
   }
   requestAnimationFrame(frame);
 }
