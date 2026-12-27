@@ -1,4 +1,4 @@
-import { civicNodes } from "./civic.js";
+import { civicNodes, civicCount } from "./civic.js";
 import { preview } from "./urban.js";
 import { sites } from "./village.js";
 import { forts, unlocked } from "./defense.js";
@@ -67,7 +67,7 @@ export function worldTree(w, esc, show, store, initial) {
       !!(k
         ? o.items.some((a) => a.i === (o.j < 2 ? k.culture : k.id))
         : o.items.length);
-    find(".bar8 b").textContent = nodes.filter(known).length + " / 72 dikuasai";
+    find(".bar8 b").textContent = nodes.filter(known).length + civicCount(w, k) + " / 108 dikuasai";
     find(".scope10").innerHTML = [0, 2]
       .map(
         (j) =>
@@ -90,7 +90,7 @@ export function worldTree(w, esc, show, store, initial) {
     board.style.width = "612px";
     root.querySelectorAll("[data-era]").forEach((el, n) => {
       const count = nodes.filter((o) => o.n === n && known(o)).length;
-      el.textContent = eras[n + 1] + " · " + count + "/12";
+      el.textContent = eras[n + 1] + " · " + (count + civicCount(w, k, n)) + "/18";
       el.classList.toggle("current13", stage === n);
     });
     let html = eras
@@ -185,7 +185,7 @@ export function worldTree(w, esc, show, store, initial) {
       links +
       "</svg>" +
       html;
-    civicNodes(w, k, board, find(".info8"), store);
+    civicNodes(w, k, board, find(".info8"), store, stage, render);
     select(chosen, false);
   }
   function select(id, jump = true) {

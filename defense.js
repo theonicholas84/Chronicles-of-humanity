@@ -1,3 +1,4 @@
+import { rankOf } from "./civic.js";
 import { near, rand, yields } from "./generator.js";
 import { log } from "./history.js";
 import { provinceIndex } from "./realms.js";
@@ -186,12 +187,13 @@ export function campaigns(w) {
         (x) => x.pact > w.year && (x.a === b.id || x.b === b.id),
       ).length;
       const off =
-        a.pop * (talent(crown(a)) === 0 ? 1.15 : 1) * (1 + a.tech * 0.05) * (1 + (a.civ?.gear[2] || 0) * 0.01);
+        a.pop * (talent(crown(a)) === 0 ? 1.15 : 1) * (1 + a.tech * 0.05) * (1 + (a.civ?.gear[2] || 0) * 0.01) * (1 + 0.03 * rankOf(a, 3));
       const def =
         b.pop *
         (b.government === 0 ? 1.1 : 1) *
         (talent(crown(b)) === 1 ? 1.15 : 1) *
         (1 + b.tech * 0.05) *
+        (1 + 0.03 * rankOf(b, 3)) *
         (1 + 0.18 * (c.fort || 0) + 0.25 * allies);
       if (rand(w) < off / (off + def)) {
         w.owner[p] = a.id;

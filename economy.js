@@ -1,3 +1,4 @@
+import { rankOf } from "./civic.js";
 import { fauna, send, incoming, available } from "./freight.js";
 import { mill, redistribute, validSupply } from "./supply.js";
 import { linked, validRoad } from "./roads.js";
@@ -257,7 +258,7 @@ export function market(w, l) {
       if (
         !route.length ||
         route.length >
-          (maritime ? 110 : 40) +
+          (maritime ? 110 + 8 * Math.max(rankOf(a, 4), rankOf(b, 4)) : 40) +
             Math.max(bonus(a.stateTech, 3), bonus(b.stateTech, 3))
       )
         continue;
