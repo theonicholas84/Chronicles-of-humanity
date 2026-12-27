@@ -186,7 +186,7 @@ export function campaigns(w) {
         (x) => x.pact > w.year && (x.a === b.id || x.b === b.id),
       ).length;
       const off =
-        a.pop * (talent(crown(a)) === 0 ? 1.15 : 1) * (1 + a.tech * 0.05);
+        a.pop * (talent(crown(a)) === 0 ? 1.15 : 1) * (1 + a.tech * 0.05) * (1 + (a.civ?.gear[2] || 0) * 0.01);
       const def =
         b.pop *
         (b.government === 0 ? 1.1 : 1) *

@@ -262,7 +262,8 @@ export function govern(w) {
           i,
           c.shortage || k.food < k.pop * 0.25 ? 1 : c.port >= 0 ? 2 : 3,
         );
-      if (i && c.loyalty <= 15 && w.war) {
+      if (i === (k.capital || 0)) c.loyalty = Math.min(100, c.loyalty + 2);
+      if (i && i !== (k.capital || 0) && c.loyalty <= 15 && w.war) {
         log(w, k, "pemberontakan di " + c.province);
         if (!establish(w, c.pos, k, i)) {
           c.loyalty = 55;

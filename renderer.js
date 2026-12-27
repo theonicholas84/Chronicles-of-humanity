@@ -46,32 +46,15 @@ export function atlas(w, political = true, layer = 0, base = w) {
         col = shades[id];
       if (layer === 10) {
         let p = provinceIndex(w.ks[id], i);
-        rect(
-          c,
-          [
-            "#131e34",
-            "#fff6da",
-            "#4c3214",
-            "#aadcee",
-            "#73815a",
-            "#66394f",
-            "#2a807c",
-            "#d8933f",
-          ][p % 8] + "70",
-          x,
-          y,
-          10,
-          10,
-        );
         for (let d of [-96, 96, -1, 1])
           if (w.owner[i + d] === id && provinceIndex(w.ks[id], i + d) !== p)
             rect(
               c,
-              "#fff4c7",
-              x + (d === 1 ? 9 : 0),
-              y + (d === 96 ? 9 : 0),
-              Math.abs(d) === 1 ? 1 : 10,
-              Math.abs(d) === 1 ? 10 : 1,
+              col,
+              x + (d === 1 ? 8 : 0),
+              y + (d === 96 ? 8 : 0),
+              Math.abs(d) === 1 ? 2 : 6,
+              Math.abs(d) === 1 ? 6 : 2,
             );
       }
 

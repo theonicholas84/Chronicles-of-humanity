@@ -245,6 +245,7 @@ export function market(w, l) {
     b = w.ks[l.b];
   l.flow = 0;
   if (!w.trade || l.trust < 0 || l.peace > w.year || a.end || b.end) return;
+  if ([a, b].some((k) => k.civ && !k.civ.done.includes("kafilah"))) return;
   let best = null;
   for (let x of a.cities)
     for (let y of b.cities) {

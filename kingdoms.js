@@ -134,6 +134,7 @@ export function settle(w, k, area) {
   const n = k.cities.length;
   if (
     n >= 4 ||
+    (k.civ && !k.civ.done.includes("ekspedisi")) ||
     k.pop < [0, 215, 505, 865][n] ||
     area < [0, 25, 50, 78][n] ||
     k.cash < 70 ||
