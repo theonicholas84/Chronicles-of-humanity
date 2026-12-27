@@ -1,3 +1,4 @@
+import { elect } from "./regimes.js";
 import { active, aggregate, governments, room, sync } from "./economy.js";
 import { establish } from "./realms.js";
 import { near, rand } from "./generator.js";
@@ -45,6 +46,7 @@ export function retire(w, k, target = null) {
     target.cash += k.cash;
     target.absorbed += k.cities.length;
     target.government = target.government >= 3 ? 4 : 2;
+    target.reform = w.year;
     aggregate(target);
   } else {
     // Some residents seek refuge. The remaining population leaves the simulated economy.
@@ -95,27 +97,26 @@ export function politics(w) {
       k.stability >= 55 &&
       k.pop >= 400
     ) {
-      k.government =
-        k.prosper >= 5 && k.cities.some((c) => c.port >= 0)
-          ? 1
-          : k.cities.length >= 3
-            ? 2
-            : 0;
+      k.government = elect(k);
+      k.reform = w.year;
       log(w, k, "konfederasi menjadi " + governments[k.government]);
-    } else if (k.government < 3 && w.year % 20 === 0) {
-      let g =
-        k.stability < 42
-          ? 0
-          : k.cities.length >= 3 && k.cities.some((c) => c.loyalty < 65)
-            ? 2
-            : k.prosper >= 5 && k.cities.some((c) => c.port >= 0)
-              ? 1
-              : k.government;
+    } else if (
+      k.government < 3 &&
+      w.year % 20 === 0 &&
+      w.year - (k.reform ?? 0) >= 60
+    ) {
+      const g = elect(k);
       if (g !== k.government) {
         k.government = g;
+        k.reform = w.year;
         log(w, k, "pemerintahan berubah menjadi " + governments[g]);
       }
     }
+    k.commerce = Math.min(
+      1,
+      (k.commerce ?? 0) * 0.94 +
+        (0.06 * k.exports) / Math.max(1, k.exports + k.tax + k.imports),
+    );
     k.prosper =
       k.exports + k.imports > 0
         ? Math.min(40, k.prosper + 2)

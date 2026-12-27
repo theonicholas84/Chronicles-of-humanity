@@ -128,7 +128,7 @@ export function traditions(w) {
     invest(
       w,
       t,
-      0.012 +
+      0.01 +
         Math.min(1600, pop) / 80000 +
         w.ks.reduce(
           (s, k) => s + (k.end || k.culture === id ? 0 : k.groups[id] * 0.004),

@@ -105,12 +105,12 @@ export function settle(w, k, area) {
   let n = k.cities.length;
   if (
     n >= 4 ||
-    k.pop < 400 * n ||
+    k.pop < 265 * n ||
+    !k.cities.some((c) => c.work?.boards >= 4 && c.work?.tools >= 2) ||
     area < 22 * n ||
-    k.cash < 90 ||
-    k.food < 120 ||
-    k.stability < 65 ||
-    w.year - (k.cities.at(-1).year ?? 0) < 75
+    k.cash < 55 ||
+    k.food < 80 ||
+    k.stability < 55
   )
     return;
   let pos = -1,
@@ -139,6 +139,11 @@ export function settle(w, k, area) {
   const moved = Math.floor(donor.people * 0.32);
   donor.people -= moved;
   local(k.cities.at(-1), moved, 0);
+  const workshop = k.cities.find(
+    (c) => c.work?.boards >= 4 && c.work?.tools >= 2,
+  ).work;
+  workshop.boards -= 4;
+  workshop.tools -= 2;
   k.cash -= 55;
   k.cost += 55;
   k.food -= 80;

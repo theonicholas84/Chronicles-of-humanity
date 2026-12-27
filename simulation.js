@@ -4,7 +4,6 @@ import { produce, consume, active, sync } from "./economy.js";
 import { politics, policy as choose } from "./politics.js";
 import { govern } from "./realms.js";
 import { record, traditions, institutions } from "./technology.js";
-import { family } from "./bloodline.js";
 import { court, crown, spread } from "./dynasty.js";
 import { bound, settle, diplomacy, pair, report } from "./kingdoms.js";
 import { rand, eras } from "./generator.js";
@@ -50,6 +49,7 @@ export function step(w) {
     k.stability = bound(
       k.stability +
         (crown(k).mind === 0 ? 1 : 0) +
+        (balance > 0 && k.government === 0 ? 1 : 0) +
         (balance < 0 ? -12 : k.cash === 0 ? -1 : 2),
       15,
       100,
@@ -59,18 +59,21 @@ export function step(w) {
         w,
         k,
         "kerusuhan akibat " +
+          (balance > 0 && k.government === 0 ? 1 : 0) +
           (balance < 0 ? "kelangkaan pangan" : "kas kosong"),
       );
     if (oldStability < 45 && k.stability >= 45) log(w, k, "ketertiban pulih");
 
     court(w, k);
-    family(w, k, policy);
     if (k.tech < w.cap) {
       let old = Math.floor(k.tech);
       institutions(
         w,
         k,
-        (policy === 2 ? 1.35 : 1) *
+        (0.65 +
+          (0.2 * k.cities.filter((c) => c.work?.used === c.work?.need).length) /
+            k.cities.length) *
+          (policy === 2 ? 1.35 : 1) *
           (1 + k.cities.filter((c) => c.works === 3).length * 0.1) *
           (0.004 + Math.min(p, 900) / 120000) *
           (crown(k).mind === 1 ? 1.2 : 1) *
@@ -92,7 +95,7 @@ export function step(w) {
       p > c * 0.65 &&
       k.food > p * 0.12 &&
       r() <
-        ((crown(k).mind === 2 ? 1.25 : 1) * (k.trait === 1 ? 0.56 : 0.35)) /
+        ((crown(k).mind === 2 ? 1.25 : 1) * (k.trait === 1 ? 0.46 : 0.29)) /
           (1 + area / 130)
     ) {
       let j = frontier(w, k);

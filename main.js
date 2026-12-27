@@ -1,3 +1,5 @@
+import "./guild.css";
+import { help, tip, statePanel, ledger } from "./guides.js";
 import { linked } from "./roads.js";
 import "./trails.css";
 import { portrait, panorama } from "./pixel.js";
@@ -10,8 +12,6 @@ import { moon } from "./moon.js";
 import { icon } from "./ornament.js";
 import "./style.css";
 import "./edition.css";
-import "./chronicle.css";
-import { dynastyView } from "./bloodline.js";
 import { record } from "./technology.js";
 import { controls } from "./play.js";
 import { arms } from "./heraldry.js";
@@ -132,7 +132,7 @@ function menu() {
   close();
   resize();
   ui.innerHTML =
-    '<section class="citadel"><div class="folio"><small>✦　TRIBES & TRAILS　 /　 V0.10</small><h1>Chronicles<span>of Humanity</span></h1><div class="rule">◆</div>' +
+    '<section class="citadel"><div class="folio"><small>✦　GUILDS & GOVERNANCE　 /　 V0.11</small><h1>Chronicles<span>of Humanity</span></h1><div class="rule">◆</div>' +
     [
       ["create", "Ciptakan dunia"],
       ["load", "Lanjutkan dunia"],
@@ -271,7 +271,7 @@ function play(o, id = "coh-" + Date.now()) {
     "<header><div></div>" +
     [0, 1, 5, 20]
       .map((n) =>
-        btn("s" + n, n ? n + "×" : "Ⅱ", "", "Tahun per detik · Ⅱ jeda"),
+        btn("s" + n, n ? n + "×" : "II", "", n ? "Tahun per detik" : "Jeda"),
       )
       .join("") +
     '</header><div class="zoom">' +
@@ -284,13 +284,10 @@ function play(o, id = "coh-" + Date.now()) {
       ["layer", "Peta"],
       ["world", "Dunia"],
       ["realms", "Kerajaan"],
-      ["dynasty", "Silsilah"],
       ["registry", "Teknologi"],
       ["history", "Kronik"],
-      ["gift", "Favor"],
-      ["modes", "Mode"],
     ]
-      .map(([a, label]) => btn(a, icon(a === "dynasty" ? "realms" : a) + label))
+      .map(([a, label]) => btn(a, icon(a) + label))
       .join("") +
     "</nav>";
   hud();
@@ -348,7 +345,12 @@ function detail(i) {
     pop = k.pop.toLocaleString("id"),
     lines = k.cities.filter((c) => linked(w, c)).length;
   const data = (name, value) =>
-    "<span><small>" + name + "</small><b>" + value + "</b></span>";
+    tip(
+      { Penduduk: "pop", Kas: "cash", Pangan: "food", Stabilitas: "stability" }[
+        name
+      ],
+      "<small>" + name + "</small><b>" + value + "</b>",
+    );
   const meter = (name, t) =>
     '<div class="study10">' +
     name +
@@ -376,11 +378,16 @@ function detail(i) {
       btn("district" + i + "_0", "Provinsi · " + k.cities.length, "gold") +
       btn("network" + i, "Jalan · " + lines) +
       btn("defense" + i, "Perang & benteng") +
+      btn("supply" + i, "Rantai pasok") +
       btn("economy", "Kota & ekonomi") +
+      btn("state" + i, "Pemerintahan") +
       btn("tree", "Teknologi") +
       btn("relations", "Diplomasi") +
       "</div>" +
       (w.ruler === i ? btn("decree", "Kebijakan penguasa", "gold") : "") +
+      '<details class="fold11"><summary>Penguasa · ' +
+      esc(k.king) +
+      "</summary>" +
       portrait(k, crown(k), k.age, esc) +
       '<div class="brief10">' +
       (k.regent >= 0 ? "Vasal " + esc(w.ks[k.regent].name) + " · " : "") +
@@ -403,8 +410,10 @@ function detail(i) {
             : "Pemerintahan terpusat memerlukan 400 warga, stabilitas 55, Arsip wilayah dan Seleksi benih.") +
           "</p></details>"
         : "") +
+      "</details>" +
       meter("Negeri · " + esc(k.name), k.stateTech) +
       meter("Etnis · " + esc(w.names.cultures[k.culture]), folk) +
+      '<details class="fold11"><summary>Wangsa, editor & berkah</summary>' +
       btn(
         "royal",
         "Wangsa " + esc(w.names.houses[crown(k).house]) + " · Silsilah",
@@ -424,7 +433,8 @@ function detail(i) {
           ? "Cabut berkah · " + (w.until - w.year) + " tahun"
           : "Berkah panen +25% · 25 tahun",
         "gold",
-      ),
+      ) +
+      "</details>",
   );
 }
 function history(id) {
@@ -452,9 +462,12 @@ function list(gift) {
   show(
     gift ? "Divine Favor" : "Kerajaan",
     (gift ? "Pilih penerima berkah panen." : "") +
-      btn("archive", "Negara terdahulu") +
+      '<div class="grid10">' +
+      btn("gift", "Favor") +
+      btn("archive", "Arsip") +
       btn("wars", "Perang dunia") +
       btn("market", "Pasar dunia") +
+      "</div>" +
       active(w)
         .map((k) =>
           btn(
@@ -564,23 +577,26 @@ const actions = {
   world() {
     show(
       "Dunia · " + esc(w.name),
-      btn("rewrite", "Editor dunia", "gold") +
-        "<p>" +
+      '<div class="grid10">' +
+        btn("modes", "Mode bermain", "gold") +
+        btn("rewrite", "Editor dunia") +
+        btn("replay", "Atlas waktu") +
+        btn("book", "Ensiklopedia") +
+        btn("settings", "Pengaturan") +
+        btn("gift", "Favor") +
+        "</div><details class='fold11'><summary>Hukum, konflik & batas era</summary><p>" +
         maps[w.type] +
         " · Seed " +
         esc(w.seed) +
         "</p><label>Batas era" +
         options("cap", eras, w.cap) +
-        "</label><small>Era yang telah dicapai tetap dimiliki.</small>" +
+        "</label>" +
         rules(w) +
-        btn("modes", "Mode bermain") +
-        btn("registry", "Penemuan dunia") +
-        btn("apply", "Terapkan hukum") +
-        btn("replay", "Atlas waktu") +
-        btn("book", "Ensiklopedia") +
-        btn("save", "Simpan sekarang", "gold") +
+        btn("apply", "Terapkan hukum", "gold") +
+        '</details><div class="grid10">' +
+        btn("save", "Simpan") +
         btn("export", "Ekspor JSON") +
-        btn("settings", "Pengaturan") +
+        "</div>" +
         btn("home", "Simpan & kembali"),
     );
   },
@@ -692,7 +708,8 @@ const actions = {
       net = k.transfer + k.tax + k.exports - k.cost - k.imports;
     show(
       "Kota & ekonomi",
-      "<small>" +
+      btn("supply" + selected, "Rantai pasok", "gold") +
+        "<small>" +
         esc(k.name) +
         " · Tahun " +
         w.year +
@@ -736,7 +753,7 @@ const actions = {
               " · Lihat peta</small></button>",
           )
           .join("") +
-        "<p>Setiap permukiman baru membutuhkan 55 koin dan 80 pangan, lalu menerima warga dari kota terpadat.</p>" +
+        "<p>Setiap permukiman baru membutuhkan 55 koin, 80 pangan, 4 papan dan 2 alat, lalu menerima warga dari kota terpadat.</p>" +
         btn("k" + selected, "Kembali"),
     );
   },
@@ -981,12 +998,21 @@ const handleAtlas = atlasUI({
   esc,
   store,
 });
+help(() => w?.ks[selected]);
 document.onclick = (e) => {
   let a = e.target.closest("button")?.dataset.a;
   if (!a) return;
-  if (w && /^(dynasty|kin\d+)$/.test(a)) {
-    const id = a !== "dynasty" ? +a.slice(3) : selected >= 0 ? selected : (active(w)[0]?.id ?? 0);
-    return show("Silsilah", dynastyView(w, id, btn, esc), true);
+  if (/^(state|supply)\d+$/.test(a)) {
+    selected = +a.match(/\d+/)[0];
+    let k = w.ks[selected];
+    return a.startsWith("state")
+      ? show(
+          "Pemerintahan",
+          tip("gov", "Cara kerja") +
+            statePanel(k) +
+            btn("k" + selected, "Profil negeri"),
+        )
+      : show("Rantai pasok", ledger(w, k, esc, btn));
   }
   if (/^past[0-9]+$/.test(a)) return history(+a.slice(4));
   if (a.startsWith("district")) selected = Number(a.slice(8).split("_")[0]);

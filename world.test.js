@@ -75,7 +75,12 @@ test("seribu tahun, konflik dan batas lahan", () => {
   // The capped islands can remain peaceful. Also exercise conquest on contiguous land.
   let land = generate("Theo0", 0, 4);
   land.cap = 6;
-  for (let i = 0; i < 300; i++) step(land);
+  for (
+    let i = 0;
+    i < 1000 && !land.events.some((e) => e[2].includes("merebut"));
+    i++
+  )
+    step(land);
   assert.ok(land.events.some((e) => e[2].includes("merebut")));
   assert.ok(land.events.some((e) => e[2].includes("menyatakan perang")));
   decode(JSON.stringify(land));
@@ -688,4 +693,80 @@ test("rekaman jalan tidak ikut berubah setelah jalan hilang", () => {
     view = historical(d, d.frames.at(-1));
   assert.equal(view.ks[0].cities[1].pos, pos);
   assert.deepEqual(view.ks[0].cities[1].road, road);
+});
+import { mill, redistribute } from "./supply.js";
+import { elect } from "./regimes.js";
+test("Pelabuhan saja tidak cukup dan republik bisa berganti", () => {
+  const k = generate("Theo").ks[0],
+    c = k.cities[0];
+  Object.assign(k, { government: 4, trait: 3, stability: 90, commerce: 0 });
+  c.port = 1;
+  c.ships = 1;
+  assert.equal(elect(k), 0);
+  k.commerce = 0.8;
+  assert.equal(elect(k), 1);
+  k.government = 1;
+  k.commerce = 0;
+  assert.equal(elect(k), 0);
+  c.loyalty = 50;
+  k.cities.push(structuredClone(c), structuredClone(c));
+  k.pop = c.people * 3;
+  k.trait = 0;
+  assert.equal(elect(k), 2);
+});
+test("Reformasi terpusat menunggu 60 tahun", () => {
+  const w = generate("Theo"),
+    k = w.ks[0];
+  Object.assign(k, { government: 1, reform: 60, commerce: 0 });
+  w.year = 80;
+  politics(w);
+  assert.equal(k.government, 1);
+  w.year = 120;
+  politics(w);
+  assert.equal(k.government, 0);
+});
+test("Neraca bahan dan prioritas pangan", () => {
+  const c = generate("Theo").ks[0].cities[0];
+  c.people = 210;
+  c.stock = [400, 10, 10, 10, 20, 0];
+  c.work = { boards: 12, tools: 8 };
+  assert.ok(mill(c) > 0);
+  let u = c.work;
+  assert.equal(u.boards, 12 + 2 * u.cut - u.made - u.craft);
+  assert.equal(u.tools, 8 + u.made - u.used - u.craft);
+  assert.deepEqual(c.stock, [
+    400,
+    10 - u.cut,
+    10,
+    10 - u.made,
+    20 - u.craft,
+    u.craft,
+  ]);
+  c.stock[0] = 100;
+  assert.equal(mill(c), 0);
+});
+test("Distribusi memerlukan rute dan mematuhi batas muatan", () => {
+  const w = generate("Theo"),
+    k = w.ks[0],
+    c = k.cities[0];
+  k.government = 0;
+  c.people = 100;
+  c.work = { boards: 0, tools: 0, inbound: 0, outbound: 0 };
+  c.stock = Array(6).fill(0);
+  const b = structuredClone(c);
+  b.pos++;
+  k.cities.push(b);
+  c.stock[0] = 500;
+  redistribute(w, k, () => []);
+  assert.equal(b.stock[0], 0);
+  redistribute(w, k, () => [1, 2]);
+  assert.equal(b.stock[0], 80);
+  assert.equal(c.stock[0], 420);
+});
+test("Simpanan menolak alat negatif", () => {
+  const w = generate("Theo");
+  step(w);
+  decode(JSON.stringify(w));
+  w.ks[0].cities[0].work.tools = -1;
+  assert.throws(() => decode(JSON.stringify(w)));
 });

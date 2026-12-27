@@ -189,6 +189,7 @@ export function campaigns(w) {
         a.pop * (talent(crown(a)) === 0 ? 1.15 : 1) * (1 + a.tech * 0.05);
       const def =
         b.pop *
+        (b.government === 0 ? 1.1 : 1) *
         (talent(crown(b)) === 1 ? 1.15 : 1) *
         (1 + b.tech * 0.05) *
         (1 + 0.18 * (c.fort || 0) + 0.25 * allies);

@@ -94,6 +94,11 @@ export function controls({
         .map((i) => sites[i][0])
         .join(" · ") +
       "</p></details>";
+    body +=
+      btn("supply" + id, "Rantai pasok") +
+      "<details><summary>Pertahanan · " +
+      forts[c.fort || 0] +
+      "</summary>";
     let level = c.fort || 0,
       price = quote(k, c);
     body += "<p>" + forts[level] + " · Pertahanan +" + level * 18 + "%</p>";
@@ -115,7 +120,7 @@ export function controls({
           : w.ruler === id
             ? btn("fort" + id + "_" + n, "Bangun " + forts[level + 1], "gold")
             : "<p>Pembangunan otomatis oleh AI</p>");
-    body += btn("defense" + id, "Riset benteng & perang");
+    body += btn("defense" + id, "Riset benteng & perang") + "</details>";
     body +=
       "<h3>" +
       esc(c.name) +

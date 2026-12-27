@@ -1,4 +1,34 @@
-# Chronicles of Humanity · V0.10 Tribes & Trails
+# Chronicles of Humanity · V0.11
+
+Jalankan `npm install`, lalu `npm run dev`. Untuk produksi jalankan `npm run build`. Di Vercel gunakan preset Vite dan direktori keluaran `dist`.
+
+**Coba langsung** lewat Koleksi dunia → Impor JSON. Jeda dengan II.
+
+- `examples/Industry.json` membawa kamu ke tahun 300. Pilih Kerajaan → Namar → Rantai pasok. Buka setiap kota untuk melihat prioritas, bahan terpakai dan pengiriman. Di profil, ketuk Kas → Alat → Papan untuk menelusuri istilah. Pada desktop arahkan penunjuk lalu klik untuk menyematkan penjelasan. Gunakan Kembali atau Esc.
+- `examples/Councils.json` menampilkan tahun 1.000. Bandingkan profil negeri → Pemerintahan untuk melihat bobot reformasi dan keunggulan yang berlaku.
+- Lima tombol utama menggantikan tujuh tombol. Pilihan mode ada di Dunia → Mode bermain. Berkah juga bisa diakses dari profil negeri.
+
+| Penjelasan bertingkat | Produksi | Reformasi |
+|---|---|---|
+| ![](docs/guide11.png) | ![](docs/supply11.png) | ![](docs/gov11.png) |
+
+## Pemerintahan dan perdagangan
+
+Suku memperoleh tambahan kapasitas panen 8%. Konfederasi memperoleh tambahan distribusi 15% dan loyalitas +1. Monarki memperoleh pertahanan +10% dan pemulihan stabilitas +1 saat pangan cukup. Dewan provinsi memperoleh distribusi +30% dan loyalitas +1. Republik dagang memperoleh kapasitas ekspor +25% sebelum pembulatan dan peningkatan kepercayaan mitra lebih cepat.
+
+Republik membutuhkan pelabuhan berkapal, stabilitas minimal 60 dan indeks ketergantungan ekspor minimal 16%. Setiap tahun, 6% bobot indeks berasal dari bagian ekspor dalam total ekspor, impor dan pajak. Pemerintahan terpusat dievaluasi setiap 20 tahun dengan masa minimum 60 tahun. Pesaing perlu unggul minimal 8 poin jika pemerintahan lama masih memenuhi syarat. Bobot yang terlihat saat ini belum tentu sama dengan bobot saat reformasi terakhir.
+
+## Rantai pasok
+
+Satu kayu menghasilkan dua papan. Satu papan dengan satu besi atau dua batu menjadi satu alat. Kebutuhan tahunan satu alat per 180 warga dibulatkan ke atas. Satu papan, satu alat dan satu garam menjadi barang dagang. Saat pangan sebelum konsumsi di bawah 115% kebutuhan, AI menunda produksi barang dagang. Kekurangan alat memangkas pertumbuhan dasar 20%. Pengali riset terkait alat berkisar 0,65–0,85. Kota baru membutuhkan tambahan empat papan dan dua alat di satu bengkel.
+
+Distribusi dihitung per tahun melalui rute darat atau pelabuhan yang terhubung. Kota menerima hingga 16 muatan dasar, atau 48 jika ibu kota atau tersambung jalan. Satu muatan membawa lima pangan atau satu unit barang lain. Papan dan alat beredar di dalam negeri. Pasar luar negeri tetap memperdagangkan enam komoditas. Kendaraan di peta merupakan ilustrasi. Simpanan lama membentuk data bengkel setelah langkah tahunan pertama.
+
+## Verifikasi
+
+Jalankan `npm test` dan `node balance.mjs`. Lima seed Theo0–Theo4 dengan batas Industri menghasilkan 29 republik dari 33 negeri aktif pada tahun 1.000 di V0.10 dan 6 dari 33 di V0.11. Rata-rata nilai tech 24 negeri awal pada tahun 300 turun dari 1,58 menjadi 1,31. Sampel ini mengukur perubahan pada skenario yang sama, tanpa kuota untuk tiap bentuk pemerintahan. Catatan versi lama di bawah mendokumentasikan perilaku saat dirilis.
+
+## Arsip Chronicles of Humanity · V0.10 Tribes & Trails
 
 **Lihat jalan dalam satu menit.** Buka Koleksi dunia → Impor JSON → `examples/Trails.json`. Jeda di tahun 254. Pilih Kerajaan → Namar → Jalan → Ikuti jalur. Tiga rute yang selesai pada tahun 253 menghubungkan Namar dengan Teluk Namar, Bukit Namar dan Sari Namar. Perbesar untuk melihat gerobak, warga dan fauna.
 
@@ -14,7 +44,7 @@ Dunia baru Zaman Batu dimulai sebagai suku dengan suksesi keluarga. Dua permukim
 
 ## Membangun jalan
 
-1. Gunakan Mode → pilih negeri. Buka profil → Jalan → kota tujuan. Dalam mode Pengamat, AI memeriksa proyek setiap lima tahun jika kas melebihi 50 koin.
+1. Gunakan Dunia → Mode bermain → pilih negeri. Buka profil → Jalan → kota tujuan. Dalam mode Pengamat, AI memeriksa proyek setiap lima tahun jika kas melebihi 50 koin.
 2. Teliti Jalan tanah pada Prasarana kerajaan dan Cor perunggu pada Kerajinan etnis. Jalan memerlukan sedikitnya dua kota dan jalur daratan di dalam wilayah sendiri.
 3. Siapkan empat kayu di ibu kota dan 12 koin ditambah dua koin per langkah. Tekan Bangun jalan lalu Ikuti jalur. Pekerjaan berlangsung tiga tahun. Pajak dasar kota tujuan naik 10% setelah jalur selesai. Batas penerimaan kas masih berlaku.
 4. Jalur berpusat pada ibu kota dan putus jika koridornya kehilangan wilayah. Pekerja dan gerobak menggambarkan status jalan secara visual. Setiap gerobak tidak memiliki inventaris sendiri. Atlas waktu merekam jalur mulai V0.10. Save lama tidak memiliki rekaman jalan.
@@ -40,7 +70,7 @@ Uji V0.10 mencakup lima dunia hingga tahun 1.000, pengujian otomatis Node dan Ch
 
 ## Perang dan casus belli
 
-Buka Mode → pilih negeri, lalu Perang & benteng. Dalam mode Penguasa, AI menyerahkan keputusan menyerang dan membangun benteng kepadamu. Pilih Nyatakan perang pada klaim yang tersedia. Pengamat dapat memeriksa alasan dan riwayat. AI menilai kemungkinan menyerang setiap lima tahun.
+Buka Dunia → Mode bermain → pilih negeri, lalu Perang & benteng. Dalam mode Penguasa, AI menyerahkan keputusan menyerang dan membangun benteng kepadamu. Pilih Nyatakan perang pada klaim yang tersedia. Pengamat dapat memeriksa alasan dan riwayat. AI menilai kemungkinan menyerang setiap lima tahun.
 
 - Sasaran harus berupa petak perbatasan selain pusat kota. Empat alasan yang sah adalah merebut kembali petak terakhir yang hilang dalam 60 tahun, mengambil ladang subur saat stok pangan di bawah setengah populasi, hutan saat kayu di bawah 10 atau tambang saat besi di bawah 6.
 - Konflik harus aktif. Penyerang bukan vasal, punya minimal 80 warga, stabilitas 40, 12 koin dan stok pangan 8% populasi. Kedua pihak harus bebas dari perang lain, aliansi bersama dan gencatan senjata.
@@ -235,7 +265,7 @@ Dua tangkapan game dengan zoom yang sama. Angka di atas kota menunjukkan pendudu
 
 ## Ekonomi kota
 
-Setiap kota memiliki penduduk dan persediaannya sendiri. Luas dan jenis lahan, pekerja, hasil panen dan kebutuhan konsumsi menentukan pertumbuhan. Hutan memasok kayu, pegunungan memasok batu dan besi, pesisir dan gurun menghasilkan garam. Bengkel memakai dua kayu dan satu besi atau garam untuk menghasilkan barang dagang. Lumbung menaikkan kapasitas panen provinsi 18%. AI mempertimbangkan pangan, stabilitas, cadangan kas, karakter serta kondisi pesisir saat memilih kebijakan dan proyek.
+Setiap kota memiliki penduduk dan persediaannya sendiri. Luas dan jenis lahan, pekerja, hasil panen dan kebutuhan konsumsi menentukan pertumbuhan. Hutan memasok kayu, pegunungan memasok batu dan besi, pesisir dan gurun menghasilkan garam. Bengkel mengolah papan, alat dan garam menjadi barang dagang. Lumbung menaikkan kapasitas panen provinsi 18%. AI mempertimbangkan pangan, stabilitas, cadangan kas, karakter serta kondisi pesisir saat memilih kebijakan dan proyek.
 
 Pelabuhan membutuhkan 45 warga, 10 kayu, 5 batu dan 12 koin dengan kas awal minimal 22. Kapal memakai 8 kayu dan 6 koin dengan kas minimal 18. Saudagar dapat memiliki tiga kapal per pelabuhan, lainnya dua. Kedua ujung jalur laut memerlukan kapal dan perairan tersambung.
 
@@ -261,7 +291,7 @@ Build produksi membuat sw.js yang menyimpan halaman, ikon dan aset build. Setela
 
 ## Pengujian dan roadmap
 
-Jalankan `npm test` untuk 40 tes otomatis. Jalankan `node benchmark.mjs` untuk simulasi Theo0–Theo4 selama 1.000 tahun. Tiap baris menunjukkan indeks seed, tahun, penduduk, progres negara (X berarti berakhir), jumlah kumulatif kargo laut, jumlah kegagalan riset kerajaan, sebab negara berakhir, dan kota aktif.
+Jalankan `npm test` untuk 45 tes otomatis. Jalankan `node benchmark.mjs` untuk simulasi Theo0–Theo4 selama 1.000 tahun. Tiap baris menunjukkan indeks seed, tahun, penduduk, progres negara (X berarti berakhir), jumlah kumulatif kargo laut, jumlah kegagalan riset kerajaan, sebab negara berakhir, dan kota aktif.
 
 Pengujian antarmuka V0.8 dilakukan dengan Chromium lokal pada 1260×780, 390×844 dan 844×390. Skenario meliputi 72 simpul, pemilihan kerajaan, pencarian Lokomotif, prioritas cabang, pembatalan dan penghapusan slot uji. Perangkat fisik dan deployment Vercel belum diuji.
 

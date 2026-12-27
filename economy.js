@@ -1,3 +1,4 @@
+import { mill, redistribute, validSupply } from "./supply.js";
 import { linked, validRoad } from "./roads.js";
 import { bonus } from "./inventions.js";
 import { near, rand, yields } from "./generator.js";
@@ -148,6 +149,7 @@ export function produce(w, k, policy) {
       raw[0] *
         (1 +
           bonus(w.peoples[k.culture], 0) / 100 +
+          (k.government === 3 ? 0.08 : 0) +
           (k.trait === 0 ? 0.13 : 0) +
           (c.works === 1 ? 0.18 : 0)),
     );
@@ -167,19 +169,7 @@ export function produce(w, k, policy) {
       0,
     ];
     for (let j = 0; j < 5; j++) s[j] += c.output[j];
-    let craft = Math.min(
-      Math.floor(pop / (c.works === 2 ? 26 : 48)),
-      Math.floor(Math.max(0, s[1] - (shore >= 0 ? 16 : 3)) / 2),
-      s[3] + s[4],
-    );
-    if (craft) {
-      let iron = Math.min(craft, s[3]);
-      s[1] -= 2 * craft;
-      s[3] -= iron;
-      s[4] -= craft - iron;
-      s[5] += craft;
-      c.output[5] = craft;
-    }
+    let craft = mill(c, k);
     function spend(n) {
       k.cash -= n;
       k.cost += n;
@@ -236,22 +226,7 @@ export function produce(w, k, policy) {
     );
     k.harvest += harvest;
   }
-  // Relief and building materials move between districts before foreign sales.
-  for (let c of k.cities)
-    for (let b of k.cities)
-      if (c !== b)
-        for (let j = 0; j < 5; j++) {
-          let n = Math.floor(
-            Math.min(
-              c.stock[j] - (j ? 18 : c.people * 1.35),
-              (j ? 8 : b.people * 1.12) - b.stock[j],
-            ),
-          );
-          if (n > 0) {
-            c.stock[j] -= n;
-            b.stock[j] += n;
-          }
-        }
+  redistribute(w, k, path);
   aggregate(k);
 }
 export function market(w, l) {
@@ -288,7 +263,10 @@ export function market(w, l) {
           diff(x) > diff(y) ? [x, y, a, b] : [y, x, b, a];
         let price = [1, 1, 1, 2, 1, 3][j],
           batch = j ? 1 : 5;
-        let max = maritime ? 8 * Math.min(x.ships, y.ships) : 5;
+        let max = Math.floor(
+          (maritime ? 8 * Math.min(x.ships, y.ships) : 5) *
+            (seller.government === 1 ? 1.25 : 1),
+        );
         let qty = Math.floor(
           Math.min(
             diff(from) / batch,
@@ -300,6 +278,7 @@ export function market(w, l) {
         if (qty <= 0) continue;
         let score =
           (j === 0 && to.stock[0] < to.people ? 100 : 0) +
+          (to.work?.used < to.work?.need && [1, 2, 3].includes(j) ? 12 : 0) +
           qty * price +
           (j === 4 ? 3 : 0) -
           route.length * 0.02;
@@ -376,10 +355,11 @@ export function consume(w, k) {
     deaths += loss;
     let growth =
       p *
-        0.038 *
+        0.05 *
+        (c.work?.used < c.work?.need ? 0.8 : 1) *
         (0.5 + k.stability / 180) *
         (1 - p / (1.1 * Math.max(6, c.capacity))) +
-      Math.min(p * 0.003, lux * 0.3) -
+      Math.min(p * 0.006, lux * 0.3) -
       c.shortage * 0.24 -
       loss;
     c.people = Math.max(
@@ -406,6 +386,7 @@ export function validateEconomy(w, int) {
     !w.ks.every(
       (k) =>
         Number.isSafeInteger(k.transfer) &&
+        validSupply(k, int) &&
         int(k.government, 4) &&
         k.cities.every((c) => validRoad(w, k, c)) &&
         int(k.distress, 1e8) &&

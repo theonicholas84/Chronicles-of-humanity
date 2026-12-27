@@ -1,0 +1,119 @@
+#guide11 {
+  position: fixed;
+  z-index: 5000;
+  box-sizing: border-box;
+  width: min(320px, 94vw);
+  max-height: 90dvh;
+  overflow: auto;
+  padding: 14px;
+  background: #112630;
+  color: #eee6cf;
+  border: 1px solid #d2aa65;
+  box-shadow:
+    0 8px 30px #06121bd6,
+    inset 0 0 0 4px #1d3941;
+  font: 14px/1.5 system-ui;
+  text-align: left;
+}
+#guide11 .tiphead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #ffda94;
+  font: 19px Georgia;
+  border-bottom: 1px solid #ac905455;
+  padding-bottom: 5px;
+}
+#guide11 p {
+  margin: 10px 0;
+}
+#guide11 button,
+aside .term11 {
+  width: auto;
+  padding: 6px 8px;
+  font-size: 13px;
+  margin: 1px 3px 1px 0;
+  min-height: 32px;
+}
+#guide11 small {
+  display: block;
+  color: #b3c9c3;
+  margin-top: 8px;
+}
+button.term11 {
+  background: none;
+  border: none;
+  border-radius: 0;
+  color: #9cdccf;
+  text-decoration: underline dotted;
+  text-underline-offset: 4px;
+}
+.fig10 button.term11 {
+  width: 100%;
+  margin: 0;
+  padding: 0 0 4px;
+  min-height: 44px;
+  text-decoration: none;
+  border-bottom: 1px dotted #82c9b6;
+  border-right: 1px solid #426062;
+}
+.fig10 button.term11:last-child {
+  border-right: 0;
+}
+button.term11:hover,
+button.term11:focus {
+  background: #365656;
+}
+.fold11,
+aside:not(.wide) details {
+  margin: 8px 0;
+  border-block: 1px solid #c59e513b;
+  padding: 4px 0;
+}
+aside:not(.wide) details[open] {
+  padding-bottom: 10px;
+}
+.chain11 {
+  border-left: 2px solid #cb9b53;
+  padding-left: 10px;
+  font: 14px system-ui;
+}
+.cargo11 {
+  border-bottom: 1px solid #66888566;
+  padding: 8px 0;
+}
+.cargo11 b,
+.bar11 b {
+  color: #8bdbca;
+}
+.bar11 b {
+  float: right;
+}
+.bar11 progress {
+  display: block;
+  width: 100%;
+  height: 10px;
+  accent-color: #cfa554;
+  margin: 6px 0 14px;
+}
+nav button {
+  min-width: 72px;
+}
+aside .grid10 button {
+  min-height: 42px;
+}
+@media (max-width: 680px) {
+  nav button {
+    font-size: 12px;
+    min-width: 0;
+  }
+  .grid10 button {
+    font-size: 13px;
+  }
+  #guide11 button {
+    min-height: 38px;
+  }
+  aside:not(.wide) h2 {
+    line-height: 50px;
+  }
+}
