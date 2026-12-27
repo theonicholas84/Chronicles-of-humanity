@@ -1,3 +1,4 @@
+import { successionClaim } from "./diplomacy16.js";
 import { log } from "./history.js";
 import { rand } from "./generator.js";
 import { pair, report } from "./kingdoms.js";
@@ -137,11 +138,17 @@ export function court(w, k) {
     dispute = false;
     next = person(w, w.year - 28 - pick(w, 15), pick(w, houses.length));
   }
+  const claimant = !p.heir && (k.government===0||k.government===3)
+    ? w.ks.find(a=>a!==k && !a.end && successionClaim(a,k) && (pair(w,a.id,k.id)?.trust??-100)>=25) : null;
+  if(claimant) {
+    next=person(w,w.year-25-pick(w,12),crown(claimant).house);
+    log(w,k,"Kerabat dari Wangsa "+w.names.houses[next.house]+" mengajukan klaim takhta");
+  }
   if (dispute) {
     k.stability = Math.max(15, k.stability - 30);
     log(w, k, "perebutan takhta · stabilitas turun");
   }
-  let reason =
+  let reason = claimant ? "Klaim dinasti" :
     k.government !== 0 && k.government !== 3
       ? "Pilihan dewan"
       : overthrown

@@ -276,7 +276,7 @@ export function market(w, l) {
           batch = j ? 1 : 5;
         let max = Math.floor(
           (maritime ? 8 * Math.min(x.ships, y.ships) : 5) *
-            (seller.government === 1 ? 1.25 : 1),
+            (seller.government === 1 ? 1.25 : 1) * (l.accord > w.year ? 1.25 : 1),
         );
         let qty = Math.floor(
           Math.min(

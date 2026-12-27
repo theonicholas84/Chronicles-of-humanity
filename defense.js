@@ -65,6 +65,7 @@ export function claim(w, a, b, l) {
     b.end ||
     a.regent >= 0 ||
     l.pact > w.year ||
+    l.nap > w.year ||
     l.peace > w.year ||
     l.war ||
     a.pop < 80 ||
@@ -109,6 +110,7 @@ export function declare(w, a, b, l) {
   const d = claim(w, a, b, l);
   if (!d) return false;
   l.war = d;
+  if (l.accord > w.year) { l.accord = w.year; a.reputation16 = Math.max(0,(a.reputation16 ?? 50)-12); }
   l.trust = Math.max(-100, Math.min(-25, l.trust - 25));
   note(
     w,
