@@ -170,13 +170,14 @@ function validate(w, int, str) {
     !w.ks.every(
       (k) =>
         int(k.stability, 100) &&
+        (k.army17===undefined || (int(k.army17.active,1e6) && int(k.army17.cost,1e6))) &&
         (k.reputation16 === undefined || int(k.reputation16,100)) &&
         ["tax", "cost", "cash", "imports", "exports", "harvest"].every((f) =>
           int(k[f], 1e8),
         ) &&
         Array.isArray(k.cities) &&
         k.cities.length >= 1 &&
-        k.cities.length <= 8 &&
+        k.cities.length <= 12 &&
         k.cities[0].pos === k.pos &&
         new Set(k.cities.map((c) => c.pos)).size === k.cities.length &&
         k.cities.every(
@@ -185,6 +186,7 @@ function validate(w, int, str) {
             int(c.pos, 9215) &&
             ((w.v === 7 && k.end) || w.owner[c.pos] === k.id) &&
             int(c.year, w.year) &&
+            (c.living17===undefined || (int(c.living17.kind,3) && int(c.living17.housing,1e7) && int(c.living17.comfort,100) && str(c.living17.rank))) &&
             (c.gov16===undefined || (c.gov16 && str(c.gov16.name) && str(c.gov16.predecessor) &&
               Number.isInteger(c.gov16.born) && c.gov16.born >= -80 && c.gov16.born<=w.year &&
               int(c.gov16.start,w.year) && int(c.gov16.house,11) && int(c.gov16.ambition,100) &&

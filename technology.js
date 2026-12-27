@@ -294,7 +294,7 @@ export function validateAtlas(w, int) {
         f.data.length > w.ks.length ||
         (f.trails !== undefined &&
           (!Array.isArray(f.trails) ||
-            f.trails.length > 84 ||
+            f.trails.length > 132 ||
             !f.trails.every(
               (r) =>
                 Array.isArray(r) &&
@@ -338,7 +338,7 @@ export function validateAtlas(w, int) {
           int(d[4], w.ks.length - 1) &&
           int(d[5], w.ks.length - 1) &&
           d[6] > 0 &&
-          int(d[6], 8),
+          int(d[6], 12),
       );
     })
   )

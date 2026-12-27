@@ -239,10 +239,11 @@ export function worldTree(w, esc, show, store, initial) {
       }[id] ?? "") +
       "</b>" +
       preview(id) +
-      ({36:"<p>Kapasitas provinsi: 2</p>",37:"<p>Kapasitas provinsi: 3</p>",
-        38:"<p>Kapasitas provinsi: 4</p>",41:"<p>Kapasitas provinsi: 5</p>",
-        44:"<p>Kapasitas provinsi: 6</p>",47:"<p>Kapasitas provinsi: 7</p>",
-        50:"<p>Kapasitas provinsi: 8</p>"}[id] ?? "") +
+      ({37:"<p>Kapasitas provinsi: 2</p>",40:"<p>Mata uang: harga pasar mengikuti kelangkaan</p>",
+        41:"<p>Kapasitas provinsi: 3</p>",44:"<p>Kapasitas provinsi: 4</p>",
+        47:"<p>Kapasitas provinsi: 6</p>",50:"<p>Kapasitas provinsi: 8</p>",53:"<p>Kapasitas provinsi: 12</p>",
+        54:"<p>Perdagangan luar negeri terbuka jika kedua kerajaan memiliki Jejak kafilah.</p>",
+        65:"<p>Jalan batu meningkatkan kapasitas angkut dalam negeri.</p>"}[id] ?? "") +
       ({
         37: "Konfederasi suku",
         41: "Monarki",

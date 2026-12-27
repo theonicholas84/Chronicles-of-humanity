@@ -5,12 +5,12 @@ import { provinceCapacity, provinceRequirement } from "./kingdoms.js";
 import { atlas } from "./renderer.js";
 test("V15: kapasitas provinsi mengikuti riset dan batas save", () => {
   const w = generate("V15"), k = w.ks[0];
-  for (const [point, expected] of [[0,1],[0.3,2],[0.6,3],[1,4],[2,5],[3,6],[4,7],[5,8],[6,8]]) {
+  for (const [point, expected] of [[0,1],[0.3,1],[0.6,2],[1,2],[2,3],[3,4],[4,6],[5,8],[6,12]]) {
     k.stateTech.points[0] = point;
     assert.equal(provinceCapacity(k), expected);
   }
   k.stateTech.points[0] = 0;
-  assert.equal(provinceRequirement(k).next, "Token tanah liat");
+  assert.equal(provinceRequirement(k).next, "Aksara awal");
 });
 test("V15: layer provinsi memakai isian kerajaan; hanya garis internal berbeda", () => {
   const w = generate("V15-MAP"), k = w.ks[0];

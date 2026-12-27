@@ -52,3 +52,61 @@ aside.province16{width:min(355px,100vw);padding:0 12px 12px;background:#283a36;b
 .province16 .provLead16,.province16 .provStats16{background:#304039;margin:5px 0;padding:8px;border:1px solid #657567}
 .province16 .provLead16 small{display:block}
 @media(max-width:700px) and (orientation:portrait){aside.province16{width:100%;max-height:52dvh;top:auto;bottom:0}.province16 .provTabs16{top:43px}}
+
+.living17{padding:9px 12px;margin:8px 0;border:1px solid #786b4e;border-radius:5px;background:#263135;color:#efd6a3}.living17 small{display:block;margin-top:4px;color:#bcbdac}
+
+/* V17: compact, consistent game panels; override the world toolbar's absolute nav defaults. */
+aside.inspector16,aside.province16,aside.manage17{
+  --panel-bg:#273431;--panel-line:#64736a;--panel-gold:#e7c589;
+  background:var(--panel-bg);color:#eee4cb;box-sizing:border-box;
+  width:min(370px,calc(100vw - 24px));font:13px/1.45 system-ui,sans-serif;
+}
+aside.inspector16 h2,aside.province16 h2,aside.manage17 h2{
+  display:flex;align-items:center;gap:8px;min-height:48px;line-height:1.25;
+  padding:6px 10px;margin:0 -11px;text-align:left;font:600 18px/1.25 Georgia;
+  background:#1c2927;color:#f4d8a1;border-bottom:2px solid #a28b57;z-index:6;
+}
+aside.inspector16 h2 img,aside.province16 h2 img,aside.manage17 h2 img{width:24px;height:auto}
+aside.inspector16 h2 button,aside.province16 h2 button,aside.manage17 h2 button{
+  order:3;margin:0 0 0 auto;width:32px;height:32px;flex:0 0 32px;min-height:0;
+  background:#503a31;border:1px solid #a58b68;border-radius:3px;color:#f5d5a3;
+}
+aside.inspector16 #stream12 .section16,aside.province16 .provTabs16{
+  left:auto;right:auto;bottom:auto;transform:none;white-space:normal;width:100%;
+  position:sticky;top:48px;z-index:5;align-items:stretch;gap:5px;padding:7px 0;margin:0 0 8px;
+  background:var(--panel-bg);border-bottom:1px solid #667568;
+}
+aside.inspector16 #stream12 .section16 button{min-height:48px;font-size:18px;padding:4px 2px}
+aside.inspector16 #stream12 .section16 small{font-size:10px;white-space:normal;line-height:1.1}
+aside.province16 .provTabs16 button{font-size:11px;min-height:40px}
+aside.inspector16 .overview16,aside.manage17 .overview16{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+aside.inspector16 .overview16 span{border-color:#4a5f56;background:#1f2e2b;padding:5px 8px}
+aside.inspector16 .overview16 b{font-size:15px;overflow-wrap:anywhere}
+aside.inspector16 .grid10,aside.province16 .grid10,aside.manage17 .grid10{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:7px 0;
+}
+aside.inspector16 .grid10 button,aside.province16 .grid10 button,aside.manage17 .grid10 button{
+  width:100%;margin:0;padding:7px;min-height:40px;border:1px solid #66796e;background:#30423c;
+  border-radius:3px;font:600 12px/1.3 system-ui;white-space:normal;
+}
+aside.inspector16 .grid10 button:hover,aside.province16 .grid10 button:hover,aside.manage17 .grid10 button:hover{border-color:#d6b576;color:#ffe6ad}
+aside.inspector16 .grid10 button.gold,aside.province16 .grid10 button.gold,aside.manage17 .grid10 button.gold{border-color:#e1bb74;background:#504932;color:#ffe6ad}
+aside.inspector16 h3,aside.province16 h3,aside.manage17 h3{
+  font:600 13px/1.3 system-ui;color:#e6c88b;border-bottom:1px solid #65766a;margin:11px 0 5px;padding:0 0 5px;
+}
+aside.province16 .ledger{width:100%;table-layout:auto;font-size:11px}
+aside.province16 .ledger td,aside.province16 .ledger th{padding:4px 3px}
+aside.manage17 .hero10 img{height:80px;object-fit:cover}
+aside.manage17 .menuGroups17{margin:6px 0}
+.miniSummary17{display:none}
+@media(max-width:750px) and (orientation:portrait){
+ aside.live12.realm13.inspector16:not(.wide){width:100%;height:76dvh;max-height:76dvh;right:0;bottom:0;top:auto}
+ aside.live12.realm13.inspector16.mini13:not(.wide){height:26dvh;max-height:26dvh}
+ aside.live12.realm13.inspector16 h2{top:22px;min-height:44px;margin:0 -11px;font-size:17px}
+ aside.live12.realm13.inspector16 .grip13{height:22px;margin:0 -11px;width:calc(100% + 22px);background:#1c2927}
+ aside.inspector16 #stream12 .section16{top:66px}
+ aside.live12.realm13.inspector16.mini13 #stream12 > .miniSummary17{display:flex;flex-direction:column;gap:5px;padding:8px 5px}
+ aside.live12.realm13.inspector16.mini13 #stream12 > .court13{display:none}
+ aside.province16,aside.manage17{width:100%;right:0;max-height:65dvh;bottom:0;top:auto}
+ aside.manage17 .hero10{display:none}
+}

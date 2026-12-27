@@ -1,3 +1,35 @@
+# Chronicles of Humanity · V0.17 The Living World
+
+Ekstrak ZIP ke root repositori, unggah ke GitHub, preset Vite di Vercel, build `npm run build`, output `dist`. Save V0.16 dan contoh lama tetap memakai schema 7; sistem baru memiliki nilai awal kompatibel.
+
+## Ekonomi & kota
+- Jejak kafilah (prasarana 0,3) membuka perdagangan luar negeri jika kedua kerajaan menguasainya. Mata uang & peta bidang (administrasi 1,6) membuka harga pasar variabel jika dimiliki keduanya. Sebelumnya nilai tercatat menggunakan unit akuntansi lama, bukan mekanisme barter fisik. Harga 1–6 sesuai stok relatif terhadap kebutuhan; pangan dihargai per 5 unit.
+- Spesialisasi otomatis: pertanian (+8% kapasitas pekerja panen), industri (+2 kapasitas bengkel), perdagangan (+20% kapasitas ekspor), pemerintahan (ibu kota administratif). Visual distrik memakai bangunan representatif.
+- Desa (<140), kota kecil (140–299), kota besar (300–649), metropolis (650+). Kepadatan bangunan menyesuaikan tahap. Hunian dibangun otomatis memakai papan, batu dan kas, kemakmuran dipengaruhi pangan, hunian dan barang dagang. Migrasi internal terjadi dari kemakmuran rendah ke tinggi jika hunian tersedia, tanpa mengubah total populasi nasional.
+- Jalan batu terbuka setelah teknologi Jalan batu, konsumsi batu dan kas, meningkatkan kapasitas distribusi internal menjadi 64 dari 48. Warna jalan berubah. Karavan dan kapal tetap memakai pengiriman fisik dari versi sebelumnya.
+- Kartu kerajaan dan provinsi menampilkan ekonomi, spesialisasi, hunian, kemakmuran dan harga indikatif. Perbaikan bug tab ringkasan provinsi.
+
+## UI V17
+- Panel kerajaan dan provinsi mengikuti lebar konsisten; tab tidak lagi mewarisi posisi toolbar peta. Tombol ringkas dua kolom dan jarak seragam. Menu Kelola dikelompokkan menurut wilayah/ekonomi dan negara/dunia. Tampilan ringkas HP menampilkan penduduk, tentara dan kas, tanpa panel kosong ketika tab lain diperkecil. Tampilan browser belum diverifikasi langsung; kontrol provinsi diuji dengan DOM/canvas tiruan.
+
+## Tentara
+- Tentara aktif, cadangan potensial (maks. 6% warga) dan total tenaga potensial (16%) pada inspector. Jumlah aktif memengaruhi produksi pangan dan hasil pertempuran, diperbarui otomatis dari populasi, alat, pangan dan kas. Biaya serta konsumsi pangan tahunan. Unit pertempuran menampilkan jumlah tentara negeri, bukan unit individu atau pasukan terpisah. Cadangan merupakan potensi, bukan pasukan permanen atau tambahan populasi.
+
+## Ekspansi
+| Teknologi | Kapasitas |
+|---|---:|
+| Kesukuan | 1 |
+| Aksara awal | 2 |
+| Arsip wilayah | 3 |
+| Kode hukum | 4 |
+| Kas negara | 6 |
+| Akuntansi | 8 |
+| Biro statistik | 12 |
+
+Syarat tambahan: stabilitas >=65%, minimal 25 tahun setelah kota terakhir, kas 80 + 12 × jumlah kota saat ini, populasi 300n + 45n², luas 30n + 2n², cadangan pangan dan bahan. Jarak minimum 6 petak antar pusat kota baru. Kota lama tidak dihapus ketika kapasitasnya melampaui riset; penggabungan negeri tetap memiliki batas teknis 12 dan bukan pendirian provinsi otomatis. 
+
+## Arsip versi sebelumnya
+
 # Chronicles of Humanity · V0.16 Lords & Dynasties
 
 Ekstrak ZIP ke root repositori, unggah ke GitHub, Vercel preset Vite, build `npm run build`, output `dist`. Save V0.15 kompatibel.

@@ -1,3 +1,4 @@
+import { specialties,price17,coinage } from "./living17.js";
 import { appointGovernor, governorName } from "./governor16.js";
 import { provinceRequirement } from "./kingdoms.js";
 import { leaders, offices } from "./province14.js";
@@ -51,16 +52,16 @@ export function controls({
     );
   }
   function province(id,n=0,tab="overview"){
-    const w=world(),k=w.ks[id],d=provinces(w,k)[n],c=d.city,req=provinceRequirement(k);
+    const w=world(),k=w.ks[id],data=provinces(w,k),d=data[n],c=d.city,req=provinceRequirement(k);
     const navigation='<nav class="provTabs16">'+[["overview","Ringkasan"],["gov","Penguasa"],["econ","Ekonomi"],["infra","Bangunan"]].map(([a,l])=>btn("provt16_"+id+"_"+n+"_"+a,l,a===tab?"gold":"")).join("")+'</nav>';
     let body=navigation+'<div class="provSummary16">'+arms(k)+'<b>'+esc(c.name)+'</b><small>'+esc(k.name)+(n===0?' · Ibu kota':' · '+rank(c.people))+'</small><p>'+c.people+' jiwa · '+d.land.length+' petak · '+c.loyalty+'% loyal</p></div>';
     if(tab==="overview"){
       body+= '<div class="grid10">'+btn("focus14_"+c.pos,"Amati kota","gold")+btn("k"+id,"Profil negeri")+'</div>'+
         '<div class="provLead16">'+(c.gov16?esc(c.gov16.name):esc(k.king))+'<small> · '+offices[c.office??0]+'</small></div>'+
-        '<div class="provStats16">Pangan '+c.stock[0]+' · Saldo '+c.balance+' koin<br>Proyek '+(c.works?titles[c.works]:"—")+' · '+forts[c.fort||0]+'</div>'+
+        '<div class="provStats16">Spesialisasi '+(specialties[c.living17?.kind??0])+' · '+rank(c.people)+'<br>Hunian '+(c.living17?.housing??Math.max(140,c.people))+' jiwa · kemakmuran '+(c.living17?.comfort??85)+'%<br>Pangan '+c.stock[0]+' · Saldo '+c.balance+' koin<br>Proyek '+(c.works?titles[c.works]:"—")+' · '+forts[c.fort||0]+'</div>'+
         '<details><summary>Wilayah dan provinsi lain · '+k.cities.length+'/'+req.capacity+'</summary><div class="grid10">'+
         data.map(({city},i)=>btn("district"+id+"_"+i,(i===0?"♛ ":"")+esc(city.province),n===i?"on":"")).join("")+'</div><p>'+
-        (req.next?"Syarat ekspansi: "+esc(req.next)+" · "+req.population+" warga · "+req.area+" petak":"Kapasitas maksimum delapan provinsi")+'</p></details>';
+        (req.next?"Syarat ekspansi: "+esc(req.next)+" · "+req.population+" warga · "+req.area+" petak · "+req.cash+" kas · stabilitas "+req.stability+"% · jeda "+req.cooldown+" tahun":"Kapasitas maksimum 12 provinsi")+'</p></details>';
     } else if(tab==="gov"){
       const g=c.gov16;
       body += g ? portrait(k,{...g,mind:0},w.year-g.born,esc)+'<p>Wangsa '+esc(w.names.houses[g.house])+' · Ambisi '+g.ambition+'/100 · Kekayaan '+g.wealth+' koin<br>Menjabat sejak '+g.start+(g.predecessor?' · Penerus '+esc(g.predecessor):'')+'</p>'
@@ -69,12 +70,12 @@ export function controls({
       if(w.mode==="creator"&&n>0&&w.ks.length<12)body+=btn("split"+id+"_"+n,"Merdekakan provinsi");
       body+='<details><summary>Budaya kerajaan</summary><p>'+k.groups.map((share,i)=>share>.0005?esc(w.names.cultures[i])+" "+(share*100).toFixed(1)+"%":"").filter(Boolean).join(" · ")+'</p></details>';
     } else if(tab==="econ"){
-      body+='<p>Panen dasar '+d.yield+' · Defisit pangan '+c.shortage+'<br>Penerimaan '+c.income+' · Pengeluaran '+c.expense+'<br>'+(c.port>=0?"Pelabuhan · "+c.ships+" kapal":"Tanpa pelabuhan")+'</p><table class="ledger"><tr><th>Komoditas</th><th>Produksi</th><th>Stok</th></tr>'+
-      goods.map((g,i)=>"<tr><td>"+g+"</td><td>"+c.output[i]+"</td><td>"+c.stock[i]+"</td></tr>").join("")+'</table>'+
+      body+='<p>Panen dasar '+d.yield+' · Defisit pangan '+c.shortage+'<br>Penerimaan '+c.income+' · Pengeluaran '+c.expense+'<br>'+(c.port>=0?"Pelabuhan · "+c.ships+" kapal":"Tanpa pelabuhan")+'</p><table class="ledger"><tr><th>Komoditas</th><th>Produksi</th><th>Stok</th><th>Harga*</th></tr>'+
+      goods.map((g,i)=>"<tr><td>"+g+"</td><td>"+c.output[i]+"</td><td>"+c.stock[i]+"</td><td>"+(coinage(k)?price17(c,i):"—")+"</td></tr>").join("")+'</table><small>* Harga pembelian indikatif; pangan per 5 unit, lainnya per unit.</small>'+
       '<div class="grid10">'+btn("supply"+id,"Rantai pasok")+btn("market","Pasar dunia")+'</div>';
     } else {
       const path=n?route(w,k,c):[], level=c.fort||0, price=quote(k,c);
-      body+='<p><b>Jalan</b> · '+(!n?"Ibu kota":linked(w,c)?"Terhubung · pajak +10%":c.road?"Pekerjaan hingga "+c.road.finish:!path.length?"Tidak tersambung":!roadTech(w,k)?"Perlu Jalan tanah dan Cor perunggu":roadPrice(path)+" koin · 4 kayu · 3 tahun")+'</p>'+
+      body+='<p><b>Jalan</b> · '+(!n?"Ibu kota":linked(w,c)?(c.road.stone?"Jalan batu · kapasitas angkut 64":"Jalan tanah · kapasitas angkut 48")+" · pajak +10%":c.road?"Pekerjaan hingga "+c.road.finish:!path.length?"Tidak tersambung":!roadTech(w,k)?"Perlu Jalan tanah dan Cor perunggu":roadPrice(path)+" koin · 4 kayu · 3 tahun")+'</p>'+
       (c.road?btn("trail"+n,"Ikuti jalur"):n&&path.length&&roadTech(w,k)&&w.ruler===id?btn("pave"+id+"_"+n,"Bangun jalan","gold"):btn("network"+id,"Jaringan jalan"))+
       '<details><summary>Bangunan khas · '+townSites(w,k,c).length+'</summary><p>'+townSites(w,k,c).map(i=>sites[i][0]).join(" · ")+'</p>'+panorama(w,k,c,true)+'</details>'+
       '<p><b>Pertahanan:</b> '+forts[level]+' · +'+level*18+'%</p>'+

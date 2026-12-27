@@ -1,3 +1,4 @@
+import { army, coinage, tradeReady, price17 } from "./living17.js";
 import { fauna, send, incoming, available } from "./freight.js";
 import { mill, redistribute, validSupply } from "./supply.js";
 import { linked, validRoad } from "./roads.js";
@@ -155,7 +156,7 @@ export function produce(w, k, policy) {
           (c.works === 1 ? 0.18 : 0)),
     );
     let harvest = Math.round(
-      Math.min(cap, pop * 1.33) *
+      Math.min(cap, pop * 1.33 * (1-army(k).active/Math.max(1,k.pop)) * (c.living17?.kind===0 ? 1.08 : 1)) *
         (0.89 + rand(w) * 0.26) *
         (policy === 1 ? 1.12 : 1) *
         (w.favor === k.id ? 1.25 : 1) *
@@ -244,7 +245,7 @@ export function market(w, l) {
   let a = w.ks[l.a],
     b = w.ks[l.b];
   l.flow = 0;
-  if (!w.trade || l.trust < 0 || l.peace > w.year || a.end || b.end) return;
+  if (!w.trade || l.trust < 0 || l.peace > w.year || a.end || b.end || !tradeReady(a) || !tradeReady(b)) return;
   let best = null;
   for (let x of a.cities)
     for (let y of b.cities) {
@@ -272,11 +273,11 @@ export function market(w, l) {
         let diff = (c) => c.stock[j] - target(c);
         let [from, to, seller, buyer] =
           diff(x) > diff(y) ? [x, y, a, b] : [y, x, b, a];
-        let price = [1, 1, 1, 2, 1, 3][j],
+        let price = coinage(seller)&&coinage(buyer) ? price17(to,j) : [1,1,1,2,1,3][j],
           batch = j ? 1 : 5;
         let max = Math.floor(
           (maritime ? 8 * Math.min(x.ships, y.ships) : 5) *
-            (seller.government === 1 ? 1.25 : 1) * (l.accord > w.year ? 1.25 : 1),
+            (seller.government === 1 ? 1.25 : 1) * (from.living17?.kind===2 ? 1.2 : 1) * (l.accord > w.year ? 1.25 : 1),
         );
         let qty = Math.floor(
           Math.min(
@@ -319,6 +320,7 @@ export function market(w, l) {
     qty,
     seller === a ? route : route.slice().reverse(),
     maritime,
+    linked(w,from) && linked(w,to),
   );
   seller.cash += cost;
   buyer.cash -= cost;
@@ -376,6 +378,7 @@ export function consume(w, k) {
       p *
         0.05 *
         (c.work?.used < c.work?.need ? 0.8 : 1) *
+        (c.living17 ? .8+.2*c.living17.comfort/100 : 1) *
         (0.5 + k.stability / 180) *
         (1 - p / (1.1 * Math.max(6, c.capacity))) +
       Math.min(p * 0.006, lux * 0.3) -

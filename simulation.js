@@ -1,3 +1,4 @@
+import { militaryTick, cityTick, migrate } from "./living17.js";
 import { arrive } from "./freight.js";
 import { treatyTick, knowledgeBonus } from "./diplomacy16.js";
 import { roads } from "./roads.js";
@@ -45,6 +46,10 @@ export function step(w) {
       r = () => rand(w);
     let policy = choose(w, k);
     consume(w, k);
+    for (const c of k.cities) cityTick(w,k,c);
+    migrate(k);
+    militaryTick(w,k);
+    sync(k);
     if (policy === 3) k.stability = Math.min(100, k.stability + 4);
     let balance =
       k.cities.reduce((s, c) => s + c.shortage, 0) > k.pop * 0.05 ? -1 : 1;

@@ -23,7 +23,7 @@ export function mill(c, k) {
           : 4;
   const capacity = Math.min(
     16,
-    Math.ceil(c.people / 105) + (c.works === 2 ? 2 : 0),
+    Math.ceil(c.people / 105) + (c.works === 2 ? 2 : 0) + (c.living17?.kind===1 ? 2 : 0),
   );
   const cut = Math.max(
     0,
@@ -80,7 +80,7 @@ export function redistribute(w, k, path) {
   const capital = k.cities[0];
   for (const c of k.cities) {
     let budget = Math.floor(
-      (linked(w, c) || c === capital ? 48 : 16) *
+      (c.road?.stone && linked(w,c) ? 64 : linked(w, c) || c === capital ? 48 : 16) *
         (k.government === 2 ? 1.3 : k.government === 4 ? 1.15 : 1),
     );
     for (let j of [0, 1, 2, 3, 4, 6, 7, 5]) {
@@ -149,7 +149,7 @@ export function validSupply(k, int) {
   if (
     k.freight !== undefined &&
     (!Array.isArray(k.freight) ||
-      k.freight.length > 448 ||
+      k.freight.length > 1056 ||
       !k.freight.every(
         (r) =>
           Array.isArray(r) &&

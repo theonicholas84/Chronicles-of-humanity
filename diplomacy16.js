@@ -96,6 +96,6 @@ export function negotiatePeace(w,a,b,l){
 export function unionOffer(w,a,b,l){
  if(!a||!b||!l||a.end||b.end||l.war)return {ok:false,reason:"Negeri tidak tersedia."};
  const ok=l.pact>w.year && l.trust>=85 && kinship(a,b)&&b.pop<a.pop*.55 &&
- a.cities.length+b.cities.length<=8 && a.stability>=55 && b.stability>=55;
+ a.cities.length+b.cities.length<=12 && a.stability>=55 && b.stability>=55;
  return {ok,reason:"Perlu aliansi, kepercayaan 85, hubungan wangsa, stabilitas 55, negeri mitra lebih kecil, dan kapasitas kota."};
 }

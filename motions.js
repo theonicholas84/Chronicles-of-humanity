@@ -1,3 +1,4 @@
+import { army } from "./living17.js";
 export function activity(b, e, t, col) {
   const f = Math.floor(t / 125),
     a = f % 4;
@@ -92,6 +93,10 @@ export function battle(c, w, cam, l, t) {
       b("#624437", x - 4, y - 2, 9, 1);
       b("#f3e4bf", x + dir * 5 - 1, y - 2, 3, 1);
     }
+  }
+  if (q >= 8) {
+    c.font="bold 9px Georgia"; c.textAlign="center"; c.lineWidth=2.5;c.strokeStyle="#17212c";c.fillStyle="#fff2ce";
+    for(const [x,id] of [[-24,attacker],[24,l.a+l.b-attacker]]){const label=String(army(w.ks[id]).active);c.strokeText(label,x,13);c.fillText(label,x,13);}
   }
   if (rush === 1)
     for (let j = 0; j < 7; j++) {

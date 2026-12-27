@@ -23,7 +23,7 @@ export function retire(w, k, target = null) {
     (target &&
       (target.end ||
         target === k ||
-        target.cities.length + k.cities.length > 8))
+        target.cities.length + k.cities.length > 12))
   )
     return false;
   const cause = target

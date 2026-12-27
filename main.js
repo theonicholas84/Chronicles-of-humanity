@@ -1,6 +1,6 @@
+import { army, coinage, tradeReady, specialties } from "./living17.js";
 import { retire } from "./politics.js";
 import { treaties, kinship, successionClaim, offer, sign, cancel, relation16, peaceOffer, negotiatePeace, unionOffer } from "./diplomacy16.js";
-import "./inspector16.css";
 import { important, provinceMode } from "./province14.js";
 import "./city14.css";
 import { clock } from "./freight.js";
@@ -39,6 +39,7 @@ import { ranking, categories, areas, plots, related } from "./watch.js";
 import "./watch.css";
 import { toolbar, chronicle, bindSheet } from "./court13.js";
 import "./regalia.css";
+import "./inspector16.css";
 const $ = (s) => document.querySelector(s),
   ui = $("main"),
   panel = $("aside"),
@@ -144,7 +145,7 @@ function menu() {
   close();
   resize();
   ui.innerHTML =
-    '<section class="citadel"><div class="folio"><small>✦　LORDS & DYNASTIES　 /　 V0.16</small><h1>Chronicles<span>of Humanity</span></h1><div class="rule">◆</div>' +
+    '<section class="citadel"><div class="folio"><small>✦　THE LIVING WORLD　 /　 V0.17</small><h1>Chronicles<span>of Humanity</span></h1><div class="rule">◆</div>' +
     [
       ["create", "Ciptakan dunia"],
       ["load", "Lanjutkan dunia"],
@@ -490,7 +491,7 @@ function updateLive() {
     const selectedTab = ["plot","pair"].includes(tab12)?"history":tab12;
     body='<nav class="section16" aria-label="Bagian profil">'+sections.map(([action,icon,label,tab])=>
       btn(action,'<span>'+icon+'</span><small>'+label+'</small>',selectedTab===tab?"chosen":"",label)
-    ).join("")+'</nav>';
+    ).join("")+'</nav><div class="miniSummary17"><b>'+esc(k.name)+'</b><span>Jiwa '+k.pop+' · Tentara '+army(k).active+' · Kas '+k.cash+'</span><small>Tarik panel ke atas untuk detail</small></div>';
     if (tab12 === "home") {
       const war = w.links.find((l) => l.war && (l.a === i || l.b === i)),
         evt = w.events.find((e) => related(e, i));
@@ -535,6 +536,8 @@ function updateLive() {
         ]) +
         '<div class="overview16"><span>Usia negeri <b>'+Math.max(0,w.year-k.born)+' th</b></span>'+
         '<span>Wilayah <b>'+land[i]+' petak</b></span>'+
+        '<span>Tentara aktif <b>'+army(k).active+'</b></span>'+
+        '<span>Cadangan <b>'+army(k).reserve+'</b></span>'+
         '<span>Ibu kota <b>'+esc(k.cities[0].name)+'</b></span>'+
         '<span>Perjanjian <b>'+w.links.filter(l=>(l.a===i||l.b===i)&&(l.pact>w.year||l.nap>w.year||l.accord>w.year)).length+'</b></span></div>'+
         '<div class="head16"><b>Provinsi · '+k.cities.length+'/'+provinceRequirement(k).capacity+'</b>'+
@@ -607,6 +610,8 @@ function updateLive() {
       body += '<h3>Ekonomi negeri</h3><div class="overview16">'+
         [['Kas',k.cash],['Pemasukan',income],['Pengeluaran',spend],['Saldo',income-spend],
         ['Panen',k.harvest],['Pangan',k.food]].map(([l,v])=>'<span>'+l+'<b>'+v+'</b></span>').join("")+'</div>'+
+        '<div class="living17"><b>'+ (coinage(k)?"Mata uang aktif":"Nilai tukar tercatat · belum ada mata uang")+'</b><small>'+ (tradeReady(k)?"Perdagangan luar negeri terbuka":"Riset Jejak kafilah diperlukan")+'</small></div>'+
+        '<div class="overview16">'+specialties.map((name,j)=>'<span>'+name+'<b>'+k.cities.filter(c=>(c.living17?.kind??0)===j).length+' kota</b></span>').join("")+'</div>'+
         '<div class="grid10">'+btn("supply"+i,"Pasokan & fauna")+btn("economy","Kota & ekonomi")+
         btn("market","Pasar & kargo")+btn("tree","Riset teknologi")+btn("network"+i,"Jaringan jalan")+
         btn("manage12","Pembangunan")+'</div>';
@@ -726,16 +731,17 @@ function manage(i) {
       data("Pangan", k.food) +
       data("Stabilitas", k.stability + "%") +
       "</div>" +
-      '<div class="grid10">' +
+      '<div class="menuGroups17"><h3>Wilayah & ekonomi</h3><div class="grid10">' +
       btn("district" + i + "_0", "Provinsi · " + k.cities.length, "gold") +
       btn("network" + i, "Jalan · " + lines) +
-      btn("defense" + i, "Perang & benteng") +
       btn("supply" + i, "Rantai pasok") +
       btn("economy", "Kota & ekonomi") +
+      '</div><h3>Negara & dunia</h3><div class="grid10">' +
+      btn("defense" + i, "Tentara & benteng") +
       btn("state" + i, "Pemerintahan") +
       btn("tree", "Teknologi") +
       btn("relations", "Diplomasi") +
-      "</div>" +
+      "</div></div>" +
       (w.ruler === i ? btn("decree", "Kebijakan penguasa", "gold") : "") +
       '<details class="fold11"><summary>Penguasa · ' +
       esc(k.king) +
@@ -788,6 +794,7 @@ function manage(i) {
       ) +
       "</details>",
   );
+  panel.classList.add("manage17");
 }
 function history(id) {
   chronicle(w, id, esc, btn, show);
@@ -1564,6 +1571,7 @@ document.onclick = (e) => {
         esc(k.name) +
         "</h3>" +
         btn("wars", "Perang dunia") +
+        '<div class="overview16"><span>Tentara aktif <b>'+army(k).active+'</b></span><span>Cadangan <b>'+army(k).reserve+'</b></span><span>Potensi <b>'+army(k).potential+'</b></span><span>Biaya / tahun <b>'+army(k).cost+'</b></span></div><p>Rekrutmen otomatis mengikuti kas, pangan dan persediaan alat; tentara mengurangi tenaga produksi.</p>' +
         "<p>Penyerang membayar 4 koin dan " +
         (talent(crown(k)) === 4 ? "1,5" : "3") +
         "% populasi dalam pangan per tahun. Kampanye 3 tahun untuk satu petak, disusul 12 tahun damai.</p>" +

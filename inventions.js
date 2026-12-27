@@ -1,7 +1,7 @@
 export const steps = [
   "Pengolahan lahan|Irigasi alur|Peternakan|Mata bajak|Kompos|Ladang bera|Bendung|Sawah lereng|Kebun bibit|Penyerbukan silang|Kimia tanah|Pupuk mineral",
   "Tungku tanah|Cor perunggu|Arang kayu|Tungku besi|Poros roda|Kincir air|Alat tenun|Gelendong|Kertas serat|Tinta minyak|Piston|Ketel tekanan",
-  "Token tanah liat|Aksara awal|Segel resmi|Peta bidang|Ukuran baku|Peradilan|Pajak lahan|Buku kas|Wesel|Pembukuan ganda|Registrasi sipil|Tabulasi",
+  "Token tanah liat|Aksara awal|Segel resmi|Mata uang & peta bidang|Ukuran baku|Peradilan|Pajak lahan|Buku kas|Wesel|Pembukuan ganda|Registrasi sipil|Tabulasi",
   "Jejak kafilah|Gerobak|Pilar batu|Bentang kayu|Survei elevasi|Akuaduk|Drainase|Pengerasan jalan|Pintu air|Galangan kapal|Rel besi|Lokomotif",
 ].map((s) => s.split("|"));
 export const benefits = [

@@ -46,6 +46,10 @@ export function roads(w, auto = true) {
             log(w, k, "jalur ke " + c.name + " terputus");
           } else if (auto && c.road.finish === w.year)
             log(w, k, "jalan tanah ke " + c.name + " dibuka");
+          else if(auto && linked(w,c) && !c.road.stone && k.stateTech.points[1]>=4 && k.cash>80 && k.cities[0].stock[2]>=6) {
+            c.road.stone=true; k.cash-=18;k.cost+=18;k.cities[0].stock[2]-=6;
+            log(w,k,"jalan batu ke "+c.name+" selesai");
+          }
         } else if (auto && w.year % 5 === 0 && k.id !== w.ruler && k.cash > 50)
           pave(w, k, c);
       }
@@ -55,6 +59,7 @@ export function validRoad(w, k, c) {
   const r = c.road,
     p = r?.path;
   return (
+    (r?.stone===undefined || typeof r.stone==="boolean") &&
     Number.isInteger(r?.finish) &&
     r.finish >= 3 &&
     r.finish <= w.year + 3 &&
@@ -91,9 +96,9 @@ export function drawRoad(g, r, point, s, t, year) {
   for (let i = 1; i <= L * f; i++) g.lineTo(...path[i]);
   g.lineTo(...pos(L * f));
   for (let [color, width] of [
-    ["#735337", 0.24],
-    ["#dcac6a", 0.16],
-    ["#efca88", 0.06],
+    [r.stone?"#555660":"#735337", 0.24],
+    [r.stone?"#b7b5ac":"#dcac6a", 0.16],
+    [r.stone?"#d9d7cc":"#efca88", 0.06],
   ]) {
     g.strokeStyle = color;
     g.lineWidth = Math.max(width * 10, s * width);

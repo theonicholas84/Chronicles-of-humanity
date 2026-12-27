@@ -1,3 +1,4 @@
+import { cityRank, specialty } from "./living17.js";
 import { plan, street, people, bazaar, facade, skyline } from "./urban.js";
 import { monuments } from "./motions.js";
 import { activity } from "./motions.js";
@@ -33,7 +34,8 @@ export function towns(c, w, cam, t, labels, layer) {
       };
       const { plots, roads } = plan(w, k, index),
         unlocked = skyline(w, k);
-      count = Math.min(plots.length, count + Math.min(10, Math.floor(p / 100)));
+      const stage=p<140?0:p<300?1:p<650?2:3;
+      count = Math.min(plots.length, [7,15,28,42][stage], count + Math.min(10, Math.floor(p / 100)));
       let occupied = plots.slice(0, count),
         special = townSites(w, k, city);
       for (let [x, y] of plots.slice(
@@ -64,6 +66,12 @@ export function towns(c, w, cam, t, labels, layer) {
             box("#395a82", x - 4 + worker, y - 1, 2, 3);
             box("#ffd0a0", x - 4 + worker, y - 3, 2, 2);
             box("#edd38b", x - 4 + worker, y - 4, 2, 1);
+            return;
+          }
+          const kind=city.living17?.kind??specialty(city,k);
+          if(i===3 && kind!==0) {
+            const id=kind===1?18+Math.min(17,Math.floor(k.tech)*3):kind===2?54+Math.min(17,Math.floor(k.tech)*3):36+Math.min(17,Math.floor(k.tech)*3);
+            facade((col,u,v,a,h)=>box(col,x+u,y+v,a,h),id,t);
             return;
           }
           let type = (i + city.pos) % 5,
@@ -228,7 +236,7 @@ export function towns(c, w, cam, t, labels, layer) {
       if (s >= 12)
         activity(box, Math.floor(k.tech), t + city.pos * 17, k.color);
       fortress(box, 0, -4, city.fort, k.color);
-      if (s >= 15) monuments(box, k, city, t);
+      if (s >= 15 && occupied.length>=16 && city.people>=300 && roads.length>=8) monuments(box, k, city, t);
       if (p >= 120 || city.works === 2)
         bazaar((col, x, y, a, h) => box(col, x, y + 9, a, h), t, k.color);
       if (s >= 13) people(box, roads, count, t, city.pos);

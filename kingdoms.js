@@ -1,3 +1,4 @@
+import { cityRank } from "./living17.js";
 import { near, yields } from "./generator.js";
 import { market, local, sync } from "./economy.js";
 import { log } from "./history.js";
@@ -57,7 +58,7 @@ export const cityPop = (k, i) =>
     ? Math.floor(k.pop / (k.cities.length + 1))
     : k.pop -
       (k.cities.length - 1) * Math.floor(k.pop / (k.cities.length + 1)));
-export const rank = (p) => (p < 140 ? "Desa" : p < 450 ? "Kota" : "Metropolis");
+export const rank = cityRank;
 export function report(w, l, s) {
   log(w, w.ks[l.a], w.ks[l.b].name + " · " + s);
   w.events[0].push(l.b);
@@ -113,7 +114,7 @@ export function site(w, k) {
     if (
       w.owner[i] !== k.id ||
       w.land[i] < 2 ||
-      cities.some((c) => distance(c.pos, i) < 4.5)
+      cities.some((c) => distance(c.pos, i) < 6)
     )
       continue;
     const around = near(i),
@@ -133,17 +134,17 @@ export function site(w, k) {
   return pos;
 }
 // Existing administration research unlocks additional provincial seats.
-export const provinceLimits = [0, 0.3, 0.6, 1, 2, 3, 4, 5];
-export const provinceResearch = ["", "Token tanah liat", "Aksara awal", "Segel resmi",
-  "Arsip wilayah", "Kode hukum", "Kas negara", "Akuntansi"];
+export const provinceLimits = [0, .6, 2, 3, 4, 4, 5, 5, 6, 6, 6, 6];
+export const provinceResearch = ["", "Aksara awal", "Arsip wilayah", "Kode hukum",
+  "Kas negara", "Kas negara", "Akuntansi", "Akuntansi", "Biro statistik", "Biro statistik", "Biro statistik", "Biro statistik"];
 export function provinceCapacity(k) {
   return provinceLimits.filter((threshold) => (k.stateTech?.points?.[0] ?? 0) >= threshold).length;
 }
 export function provinceRequirement(k) {
   const n = k.cities.length;
   return { capacity: provinceCapacity(k), next: provinceResearch[n] ?? null,
-    population: [0, 215, 505, 865, 1250, 1700, 2250, 2900][n] ?? null,
-    area: [0, 25, 50, 78, 110, 148, 190, 240][n] ?? null };
+    population: n < 12 ? 300*n + 45*n*n : null,
+    area: n < 12 ? 30*n + 2*n*n : null, cooldown:25, cash:80+12*n, stability:65 };
 }
 export function settle(w, k, area) {
   const n = k.cities.length, req = provinceRequirement(k);
@@ -151,17 +152,17 @@ export function settle(w, k, area) {
     n >= req.capacity ||
     k.pop < req.population ||
     area < req.area ||
-    k.cash < 70 ||
+    k.cash < req.cash ||
     k.food < 80 + Math.ceil(k.pop * 0.12) ||
-    k.stability < 55 ||
+    k.stability < req.stability ||
     w.year % 4 ||
-    k.cities.some((c) => w.year - c.year < 16) ||
+    k.cities.some((c) => w.year - c.year < req.cooldown) ||
     !k.cities.some((c) => c.work?.boards >= 4 && c.work?.tools >= 2)
   )
     return;
   const pos = site(w, k);
   if (pos < 0) return;
-  let name = ["", "Teluk ", "Bukit ", "Sari ", "Lembah ", "Hulu ", "Pesisir ", "Tanjung "][n] + k.name;
+  let name = ["", "Teluk ", "Bukit ", "Sari ", "Lembah ", "Hulu ", "Pesisir ", "Tanjung ", "Rimba ", "Kuala ", "Dataran ", "Bandar "][n] + k.name;
   if(w.ruins16?.some(r=>r.pos===pos)) { log(w,k,"Membangun kembali reruntuhan "+w.ruins16.find(r=>r.pos===pos).name); w.ruins16=w.ruins16.filter(r=>r.pos!==pos); }
   k.cities.push({
     pos,

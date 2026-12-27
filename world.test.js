@@ -100,6 +100,7 @@ test("pangan dan koin berpindah secara berimbang", () => {
     [a, b] = w.ks,
     l = w.links[0];
   l.trust = 15;
+  a.stateTech.points[1]=b.stateTech.points[1]=.3;
   w.land.fill(0);
   let x = a.cities[0],
     y = b.cities[0];
@@ -873,6 +874,8 @@ test("Tujuh era dan pertempuran menghasilkan gerak berbeda", () => {
         restore() {},
         translate() {},
         scale() {},
+        strokeText() {},
+        fillText() {},
         fillRect(...a) {
           boxes.push(a);
         },
@@ -1010,7 +1013,7 @@ test("Pusat kota menjaga jarak dan lingkungan tumbuh di darat milik sendiri", ()
   for (let i = 40; i <= 46; i++)
     for (let j = 49; j <= 51; j++) w.owner[j * 96 + i] = 0;
   for (let a of w.ks.slice(1)) a.cities[0].pos = 100;
-  assert.equal(site(w, k), 4845);
+  assert.equal(site(w, k), 4846);
   w.ks[1].cities[0].pos = 4847;
   assert.equal(site(w, k), -1);
   const { plots, roads } = plan(w, k, 0);
