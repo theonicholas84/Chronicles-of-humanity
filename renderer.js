@@ -103,6 +103,15 @@ export function draw(c, w, tile, cam, time, labels = true, layer = 0) {
   routes(c, w, cam, time, layer);
   coast(c, w, cam, time);
   wildlife(c, w, cam, time);
+  if(s>=8) for(const r of w.ruins16??[]) {
+    if(r.year>w.year || w.ks.some(k=>!k.end && k.cities.some(city=>city.pos===r.pos)))continue;
+    const x=cam.x+(r.pos%96+.5)*s,y=cam.y+(Math.floor(r.pos/96)+.5)*s;
+    if(x<-s||y<-s||x>W+s||y>H+s)continue;
+    const u=Math.max(1,s/8);
+    rect(c,"#595448",x-3*u,y-u,6*u,4*u);
+    for(const q of [-3,-1,2]){rect(c,"#89847a",x+q*u,y-2*u,1.5*u,3*u);rect(c,"#b8ac91",x+q*u,y-2*u,u,u);}
+    if(labels&&s>=22){c.save();c.font="10px system-ui";c.textAlign="center";c.strokeStyle="#172628";c.lineWidth=3;c.strokeText("Reruntuhan "+r.name,x,y-4*u);c.fillStyle="#d5cbb6";c.fillText("Reruntuhan "+r.name,x,y-4*u);c.restore();}
+  }
   towns(c, w, cam, time, labels, layer);
   for (let l of w.links) if (l.war) battle(c, w, cam, l, time);
   if (layer === 10 && s < 14) {

@@ -26,10 +26,11 @@ export function series(w, id) {
   if (!k.end) rows.push([w.year, k.pop, k.cash, areas(w)[id], k.stability]);
   return rows;
 }
-export function plots(w, id) {
+export function plots(w, id, only = null) {
   const rows = series(w, id);
   return ["Penduduk", "Kas negeri", "Wilayah · petak", "Stabilitas · %"]
     .map((name, i) => {
+      if(only!==null && only!==i)return "";
       const r = rows.filter((d) => Number.isFinite(d[i + 1])),
         v = r.map((d) => d[i + 1]),
         max = i === 3 ? 100 : Math.max(1, ...v),

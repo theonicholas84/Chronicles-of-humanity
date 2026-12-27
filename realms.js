@@ -1,3 +1,4 @@
+import { governorTick } from "./governor16.js";
 import { roads } from "./roads.js";
 import { economy, active, aggregate, sync } from "./economy.js";
 import { identities } from "./identity.js";
@@ -205,6 +206,10 @@ export function establish(w, pos, parent = null, index = -1) {
       if (w.owner[j] === -1 && w.land[j] > 1) w.owner[j] = id;
     log(w, k, "berdiri atas kehendak Pencipta");
   }
+  if(w.ruins16?.some(r=>r.pos===pos)){
+    log(w,k,"Menghuni kembali "+w.ruins16.find(r=>r.pos===pos).name);
+    w.ruins16=w.ruins16.filter(r=>r.pos!==pos);
+  }
   return true;
 }
 export function govern(w) {
@@ -245,6 +250,7 @@ export function govern(w) {
     }
     let ruling = w.mode === "ruler" && w.ruler === k.id;
     for (let [i, c] of k.cities.entries()) {
+      governorTick(w,k,c,i);
       c.loyalty = Math.max(
         0,
         Math.min(

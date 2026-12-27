@@ -81,6 +81,11 @@ export function preview(id) {
     "</b></span></div>"
   );
 }
+export function urbanBuffer(w,k,index,pos){
+ if (pos===k.cities[index].pos) return true;
+ return near(pos).every(j=>w.owner[j]<0 ||
+   (w.owner[j]===k.id && provinceIndex(k,j)===index));
+}
 const cache = new WeakMap();
 export function plan(w, k, index) {
   const city = k.cities[index],
@@ -112,7 +117,7 @@ export function plan(w, k, index) {
         ),
     );
     for (let j of around) {
-      if (seen.has(j) || w.owner[j] !== k.id || provinceIndex(k, j) !== index)
+      if (seen.has(j) || w.owner[j] !== k.id || provinceIndex(k, j) !== index || !urbanBuffer(w,k,index,j))
         continue;
       const u = ((j % 96) - (p % 96)) * 24,
         v = (Math.floor(j / 96) - Math.floor(p / 96)) * 24;

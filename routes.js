@@ -96,7 +96,7 @@ export function routes(c, w, cam, t, layer) {
     }
   if (layer === 3)
     for (let l of w.links) {
-      if (w.ks[l.a].end || w.ks[l.b].end) continue;
+      if (w.ks[l.a].end || w.ks[l.b].end || (w.dipFocus16 >= 0 && ![l.a,l.b].includes(w.dipFocus16))) continue;
       let a = point(w.ks[l.a].pos),
         b = point(w.ks[l.b].pos);
       let color = l.war
@@ -105,12 +105,12 @@ export function routes(c, w, cam, t, layer) {
           ? "#e9e5dc"
           : l.pact > w.year
             ? "#6effd6"
-            : l.trust < 0
+            : l.nap > w.year ? "#93c8ff" : l.accord > w.year ? "#ffda78" : l.trust < 0
               ? "#ff7360"
               : null;
       if (color) {
         line(a, b, "#13243299", 5);
-        line(a, b, color, 2, l.peace > w.year ? [5, 4] : []);
+        line(a, b, color, 2, l.peace > w.year || l.nap > w.year ? [5, 4] : []);
       }
     }
   c.restore();

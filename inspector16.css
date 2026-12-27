@@ -1,0 +1,54 @@
+/* Compact pixel inspector; each information category has its own live tab. */
+aside.inspector16{width:min(355px,100vw);padding:0 11px 10px;scrollbar-width:thin}
+.inspector16 h2{font-size:21px;margin:0;background:#1e2a2d}
+.inspector16 #stream12 .section16{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin:6px 0 9px;position:sticky;top:46px;z-index:4;background:#233034;padding:4px 0}
+.inspector16 .section16 button{min-width:0;width:auto;padding:3px 0;margin:0;height:46px;font-size:20px;border:1px solid #657571;border-radius:3px;background:#293a3b;color:#f1d7a0;display:flex;align-items:center;flex-direction:column;justify-content:center}
+.inspector16 .section16 small{font:9px system-ui;color:#e2dbbe;white-space:nowrap}
+.inspector16 .section16 .chosen{background:#495140;border:2px solid #dfbf77;box-shadow:inset 0 -3px #b08d49}
+.inspector16 .court13{min-height:0;margin:5px 0 9px}
+.inspector16 .flag13{max-width:118px}
+.inspector16 .flag13 .portrait9 img{max-width:62px;height:auto}
+.inspector16 .facts13{font-size:13px}
+.inspector16 .meta12{font-size:12px}
+.inspector16 .overview16{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:8px 0}
+.inspector16 .overview16 span{display:flex;flex-direction:column;background:#263737;padding:5px 7px;color:#d4c9a8;font:11px system-ui;border:1px solid #5d6e65}
+.inspector16 .overview16 b{color:#fff1c7;font-size:14px;margin-top:2px}
+.inspector16 .head16{display:flex;align-items:center;gap:5px;border-bottom:1px solid #738378;margin:8px 0 4px;padding:3px 0;color:#ead4a6}
+.inspector16 .head16 b{flex:1;font-size:13px}
+.inspector16 .head16 button{width:auto;margin:0;padding:4px 9px;min-height:28px}
+.inspector16 .provinceRow16{display:grid;grid-template-columns:1fr auto auto;gap:8px;text-align:left;align-items:center;padding:5px 6px;min-height:37px;margin:3px 0;background:#2b3c3b;border:1px solid #536b61}
+.inspector16 .provinceRow16 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+.inspector16 .provinceRow16 b{color:#ffd890;font-size:13px}
+.inspector16 .provinceRow16 small{font-size:10px}
+.inspector16 .partner16{display:flex;gap:8px;align-items:center;text-align:left;margin:4px 0;min-height:45px;background:#293c3c}
+.inspector16 .partner16 img{width:25px;height:25px;image-rendering:pixelated}
+.inspector16 .partner16 span{flex:1}
+.inspector16 .partner16 small{display:block;font-size:11px}
+.inspector16 .treaty16{border:1px solid #637165;background:#293834;padding:7px;margin:5px 0;display:flex;flex-direction:column;gap:4px;font-size:13px}
+.inspector16 .treaty16 button{margin:0;min-height:32px}
+.inspector16 .disabled16{color:#e9b8a6;font-size:12px}
+.inspector16 .event16{padding:8px;background:#263737;border-left:3px solid #b99854;margin:5px 0;font-size:13px}
+.inspector16 .event16 small{display:block;color:#ecce88;margin-bottom:3px}
+.inspector16.pixel16{background:#343e37;border:3px solid #77806a;border-radius:0;box-shadow:0 0 0 3px #202a28,0 5px 0 3px #161d1b,inset 0 0 0 2px #444d3f}
+.inspector16.pixel16 h2{background:#2a332b;border:2px solid #83836b;text-shadow:2px 2px #101814}
+.inspector16.pixel16 h2 button{border:2px solid #b88b68;background:#803b30;color:#ffdaa1;border-radius:2px}
+.inspector16.pixel16 .section16{background:#343e37}
+.inspector16.pixel16 button{border-radius:1px}
+@media(max-width:700px) and (orientation:portrait){
+ aside.inspector16:not(.wide){width:100vw;max-height:75dvh;}
+ .inspector16 #stream12 .section16{top:66px}
+ .inspector16 .mini13 #stream12 > nav,.mini13.inspector16 #stream12 > .section16{display:none}
+ .inspector16 .court13{min-height:85px}
+ .inspector16 .section16 small{font-size:10px}
+ .inspector16 .flag13 .portrait9 img{max-width:55px}
+}
+aside.province16{width:min(355px,100vw);padding:0 12px 12px;background:#283a36;border:2px solid #77826c}
+.province16 .provTabs16{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;position:sticky;top:44px;background:#283a36;z-index:4;padding:4px 0}
+.province16 .provTabs16 button{font-size:10px;width:auto;min-width:0;padding:4px 1px;margin:0;min-height:33px}
+.province16 .provSummary16{background:#354640;border:1px solid #74836c;padding:10px;margin:8px 0}
+.province16 .provSummary16 img{width:35px;float:left;margin-right:9px}
+.province16 .provSummary16 small{display:block}
+.province16 .provSummary16 p{margin:6px 0 0;font-size:12px}
+.province16 .provLead16,.province16 .provStats16{background:#304039;margin:5px 0;padding:8px;border:1px solid #657567}
+.province16 .provLead16 small{display:block}
+@media(max-width:700px) and (orientation:portrait){aside.province16{width:100%;max-height:52dvh;top:auto;bottom:0}.province16 .provTabs16{top:43px}}

@@ -111,6 +111,11 @@ export function decode(raw) {
     (!Number.isInteger(w.watch) || w.watch < -1 || w.watch >= w.ks.length)
   )
     throw Error("Negeri tidak valid");
+  if(w.dipFocus16!==undefined && (!Number.isInteger(w.dipFocus16)||w.dipFocus16 < -1||w.dipFocus16>=w.ks.length))
+    throw Error("Fokus diplomasi tidak valid");
+  if(w.ruins16!==undefined && (!Array.isArray(w.ruins16)||w.ruins16.length>240||
+      w.ruins16.some(r=>!int(r.pos,9215)||!int(r.year,w.year)||!str(r.name)||!int(r.realm,w.ks.length-1))))
+    throw Error("Arsip reruntuhan tidak valid");
   verifyCargo(w, int);
   return w;
 }
@@ -155,6 +160,8 @@ function validate(w, int, str) {
         int(l.trust + 100, 200) &&
         int(l.peace, w.year + 12) &&
         int(l.pact, w.year + 30) &&
+        (l.nap === undefined || int(l.nap,w.year+20)) &&
+        (l.accord === undefined || int(l.accord,w.year+15)) &&
         int(l.volume, 1e12) &&
         int(l.flow + 500, 1000) &&
         int(l.last + 1, w.year + 1)
@@ -163,6 +170,7 @@ function validate(w, int, str) {
     !w.ks.every(
       (k) =>
         int(k.stability, 100) &&
+        (k.reputation16 === undefined || int(k.reputation16,100)) &&
         ["tax", "cost", "cash", "imports", "exports", "harvest"].every((f) =>
           int(k[f], 1e8),
         ) &&
@@ -176,7 +184,11 @@ function validate(w, int, str) {
             str(c.name) &&
             int(c.pos, 9215) &&
             ((w.v === 7 && k.end) || w.owner[c.pos] === k.id) &&
-            int(c.year, w.year),
+            int(c.year, w.year) &&
+            (c.gov16===undefined || (c.gov16 && str(c.gov16.name) && str(c.gov16.predecessor) &&
+              Number.isInteger(c.gov16.born) && c.gov16.born >= -80 && c.gov16.born<=w.year &&
+              int(c.gov16.start,w.year) && int(c.gov16.house,11) && int(c.gov16.ambition,100) &&
+              int(c.gov16.wealth,500) && int(c.gov16.generation,1e8) && [1,2].includes(c.gov16.role))),
         ),
     )
   )

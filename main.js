@@ -1,3 +1,6 @@
+import { retire } from "./politics.js";
+import { treaties, kinship, successionClaim, offer, sign, cancel, relation16, peaceOffer, negotiatePeace, unionOffer } from "./diplomacy16.js";
+import "./inspector16.css";
 import { important, provinceMode } from "./province14.js";
 import "./city14.css";
 import { clock } from "./freight.js";
@@ -23,7 +26,7 @@ import { atlasUI } from "./atlas-ui.js";
 import { edit } from "./editor.js";
 import { crown, houses, cultures, faiths, minds } from "./dynasty.js";
 import { layers } from "./routes.js";
-import { status, cityPop, rank } from "./kingdoms.js";
+import { status, cityPop, rank, pair, provinceRequirement } from "./kingdoms.js";
 
 import { generate, eras, maps, colors } from "./generator.js";
 import { step, favor } from "./simulation.js";
@@ -141,7 +144,7 @@ function menu() {
   close();
   resize();
   ui.innerHTML =
-    '<section class="citadel"><div class="folio"><small>✦　UNIFIED REALMS　 /　 V0.15</small><h1>Chronicles<span>of Humanity</span></h1><div class="rule">◆</div>' +
+    '<section class="citadel"><div class="folio"><small>✦　LORDS & DYNASTIES　 /　 V0.16</small><h1>Chronicles<span>of Humanity</span></h1><div class="rule">◆</div>' +
     [
       ["create", "Ciptakan dunia"],
       ["load", "Lanjutkan dunia"],
@@ -342,6 +345,7 @@ function hud() {
     .forEach((b) => b.classList.toggle("on", b.dataset.a === "s" + speed));
 }
 let lastToast = -Infinity;
+let provincePage16=0, dipPage16=0, partner16=-1, chart16=0;
 let tab12 = "home",
   metric = 0,
   rival = -1,
@@ -396,23 +400,19 @@ function openLive(tab) {
     tab === "rank" ? "Peringkat dunia" : arms(k) + esc(k.name),
     '<div id="stream12"></div>',
   );
-  panel.className =
-    "live12 " + (tab === "home" ? "realm13" : tab === "line" ? "ruler13" : "");
-  if (tab === "home") {
+  panel.className = "live12 " + (tab === "rank" ? "" : "realm13 inspector16 " + (cam.s>=14?"pixel16":""));
+  if (tab !== "rank") {
     panel.insertAdjacentHTML(
       "afterbegin",
       '<button class="grip13" aria-label="Ubah tinggi profil"></button>',
     );
-    bindSheet(panel, true);
+    bindSheet(panel, tab === "home");
   }
-  if (tab === "line")
-    panel.querySelector("h2").lastChild.textContent = crown(k).name;
-
   updateLive();
 }
 function detail(i) {
   if (!w.ks[i] || w.ks[i].end) return actions.archive();
-  selected = i;
+  selected = i; provincePage16=0; dipPage16=0; partner16=-1;
   openLive("home");
 }
 function patch12(a, b) {
@@ -482,12 +482,15 @@ function updateLive() {
     const p = crown(k),
       i = k.id,
       land = areas(w);
-    body = group([
-      ["vhome", "Negeri", tab12 === "home"],
-      ["vline", "Takhta", tab12 === "line"],
-      ["vplot", "Grafik", tab12 === "plot"],
-      ["vpair", "Banding", tab12 === "pair"],
-    ]);
+    const sections = [
+      ["vhome","⌂","Negeri","home"],["vline","♛","Masyarakat","line"],
+      ["vecon","▦","Ekonomi","econ"],["vdip","⚑","Diplomasi","dip"],
+      ["vhistory","▤","Sejarah","history"]
+    ];
+    const selectedTab = ["plot","pair"].includes(tab12)?"history":tab12;
+    body='<nav class="section16" aria-label="Bagian profil">'+sections.map(([action,icon,label,tab])=>
+      btn(action,'<span>'+icon+'</span><small>'+label+'</small>',selectedTab===tab?"chosen":"",label)
+    ).join("")+'</nav>';
     if (tab12 === "home") {
       const war = w.links.find((l) => l.war && (l.a === i || l.b === i)),
         evt = w.events.find((e) => related(e, i));
@@ -530,21 +533,16 @@ function updateLive() {
           ["loc12", "Pusatkan"],
           ["manage12", "Kelola ›"],
         ]) +
-        '<div class="grid10">' +
-        btn("royal", "Wangsa " + esc(w.names.houses[p.house])) +
-        btn("relations", "Diplomasi") +
-        btn("supply" + i, "Pasokan & fauna") +
-        btn("tree", "Teknologi") +
-        "</div>" +
-        '<div class="meta12">' +
-        land[i] +
-        " petak · " +
-        k.cities.length +
-        " kota · " +
-        esc(w.names.cultures[k.culture]) +
-        "<br>" +
-        esc(k.plan) +
-        "</div>" +
+        '<div class="overview16"><span>Usia negeri <b>'+Math.max(0,w.year-k.born)+' th</b></span>'+
+        '<span>Wilayah <b>'+land[i]+' petak</b></span>'+
+        '<span>Ibu kota <b>'+esc(k.cities[0].name)+'</b></span>'+
+        '<span>Perjanjian <b>'+w.links.filter(l=>(l.a===i||l.b===i)&&(l.pact>w.year||l.nap>w.year||l.accord>w.year)).length+'</b></span></div>'+
+        '<div class="head16"><b>Provinsi · '+k.cities.length+'/'+provinceRequirement(k).capacity+'</b>'+
+        (k.cities.length>4?btn("pprev16","‹")+btn("pnext16","›"):"")+'</div>'+
+        '<div class="provinceList16">'+k.cities.slice((provincePage16%Math.ceil(k.cities.length/4))*4,(provincePage16%Math.ceil(k.cities.length/4))*4+4).map(c=>
+          btn("district"+i+"_"+k.cities.indexOf(c),
+           '<span>'+(c===k.cities[0]?"♛ ":"")+esc(c.province)+'</span><b>'+c.people+'</b><small>'+c.loyalty+'% loyal</small>','provinceRow16')
+        ).join("")+'</div>'+
         (war
           ? btn(
               "front12",
@@ -581,6 +579,7 @@ function updateLive() {
         group([
           ["bio" + (k.line.length - 1), "Biografi"],
           ["royal", "Wangsa ›"],
+          ["state"+i, "Pemerintahan"]
         ]) +
         "<h3>" +
         esc(w.names.houses[p.house]) +
@@ -603,9 +602,48 @@ function updateLive() {
             ),
           )
           .join("");
+    } else if (tab12 === "econ") {
+      const income=k.tax+k.exports+k.transfer, spend=k.cost+k.imports;
+      body += '<h3>Ekonomi negeri</h3><div class="overview16">'+
+        [['Kas',k.cash],['Pemasukan',income],['Pengeluaran',spend],['Saldo',income-spend],
+        ['Panen',k.harvest],['Pangan',k.food]].map(([l,v])=>'<span>'+l+'<b>'+v+'</b></span>').join("")+'</div>'+
+        '<div class="grid10">'+btn("supply"+i,"Pasokan & fauna")+btn("economy","Kota & ekonomi")+
+        btn("market","Pasar & kargo")+btn("tree","Riset teknologi")+btn("network"+i,"Jaringan jalan")+
+        btn("manage12","Pembangunan")+'</div>';
+    } else if(tab12==="dip"){
+      const links=w.links.filter(l=>[l.a,l.b].includes(i) && !w.ks[l.a+l.b-i].end);
+      const can=w.ruler===i || w.mode==="creator";
+      const l=links.find(l=>l.a+l.b-i===partner16), b=l&&w.ks[partner16];
+      body += '<div class="head16"><b>Reputasi '+(k.reputation16??50)+'/100</b>'+btn("dipmap16","Peta ⚑")+'</div>'+
+        (k.regent>=0?'<p>Vasal dari '+esc(w.ks[k.regent].name)+'</p>':'')+
+        (b ? btn("dipback16","‹ Semua negeri")+'<h3>'+arms(b)+esc(b.name)+'</h3>'+
+          '<p>'+relation16(w,l)+' · kepercayaan '+l.trust+'<br>'+
+          (kinship(k,b)?'Hubungan wangsa aktif. ':'Tidak ada ikatan wangsa langsung. ')+
+          (successionClaim(k,b)?'Kerabat memiliki kemungkinan klaim takhta.':'')+'</p>'+
+          Object.entries(treaties).map(([key,t])=>{
+            const accepted=offer(w,k,b,l,key), signed=l[key]>w.year;
+            return '<div class="treaty16"><b>'+t.name+'</b><small>'+
+            (signed?'Aktif hingga '+l[key]:esc(accepted.reason))+'</small>'+
+            (can?(signed?btn("cancel16_"+key,"Batalkan","red8"):accepted.ok?btn("sign16_"+key,"Sepakati","gold"):'<span class="disabled16">Belum diterima</span>'):'')+'</div>';
+          }).join("")+
+          (l.war?'<div class="treaty16"><b>Perundingan damai</b><small>'+esc(peaceOffer(w,k,b,l).reason)+'</small>'+
+          (can&&peaceOffer(w,k,b,l).ok?btn("peace16","Sepakati damai","gold"):"")+'</div>'
+          :'<details><summary>Persatuan negeri</summary><p>'+esc(unionOffer(w,k,b,l).reason)+'</p>'+
+          (can&&unionOffer(w,k,b,l).ok?btn("union16","Satukan negeri","gold"):"")+'</details>')+
+          (can?'':'<small>Mode Pengamat: NPC berunding sendiri. Untuk intervensi gunakan mode Pencipta atau Penguasa.</small>')
+          : '<div class="head16"><b>Mitra · '+links.length+'</b>'+
+          (links.length>4?btn("dprev16","‹")+btn("dnext16","›"):"")+'</div>'+
+          links.slice((dipPage16%Math.max(1,Math.ceil(links.length/4)))*4,(dipPage16%Math.max(1,Math.ceil(links.length/4)))*4+4).map(l=>{
+            const b=w.ks[l.a+l.b-i];
+            return btn("partner16_"+b.id,arms(b)+'<span>'+esc(b.name)+'<small>'+relation16(w,l)+(kinship(k,b)?' · Wangsa':'')+'</small></span><b>'+l.trust+'</b>',"partner16");
+          }).join("")+btn("defense"+i,"Konflik & perjanjian damai"));
+    } else if(tab12==="history") {
+      body += '<div class="grid10">'+btn("vplot","Grafik sejarah")+btn("vpair","Bandingkan negeri")+
+      btn("local","Kronik lengkap")+btn("replay","Atlas waktu")+'</div><h3>Catatan terakhir</h3>'+
+      w.events.filter(e=>related(e,i)).slice(0,4).map(e=>'<article class="event16"><small>Tahun '+e[0]+'</small>'+esc(e[2])+'</article>').join("");
     } else if (tab12 === "plot") {
-      body +=
-        "<small>Rekaman per dekade dan nilai saat ini</small>" + plots(w, i);
+      body += group(["Jiwa","Kas","Wilayah","Stabilitas"].map((l,n)=>["chart16_"+n,l,chart16===n]))+
+        "<small>Rekaman per dekade dan nilai saat ini</small>" + plots(w, i, chart16)+btn("vhistory","‹ Sejarah");
     } else {
       const rivals = active(w).filter((b) => b.id !== i);
       if (!rivals.some((b) => b.id === rival)) rival = rivals[0]?.id;
@@ -1307,7 +1345,7 @@ const actions = {
         layers
           .map((s, i) => btn("map" + i, s, i === layer ? "on" : ""))
           .join("") +
-        "<p>Budaya dan kepercayaan memakai warna kelompok. Untuk penduduk, kas, teknologi kerajaan dan pengetahuan bangsa, semakin terang semakin tinggi.</p><p>Perdagangan · Emas untuk kargo darat, biru untuk pelayaran tahun ini.</p><p>Diplomasi · Hijau untuk aliansi, merah untuk ketegangan, putih putus untuk gencatan senjata.</p>",
+        "<p>Budaya dan kepercayaan memakai warna kelompok. Untuk penduduk, kas, teknologi kerajaan dan pengetahuan bangsa, semakin terang semakin tinggi.</p><p>Perdagangan · Emas untuk kargo darat, biru untuk pelayaran tahun ini.</p><p>Diplomasi · Hijau aliansi, biru putus nonagresi, kuning dagang, merah konflik, putih putus gencatan senjata.</p>",
     );
   },
   gift() {
@@ -1394,7 +1432,28 @@ document.onclick = (e) => {
     rival = +a.slice(2);
     return updateLive();
   }
-  if (/^v(home|line|pair|plot)$/.test(a)) return openLive(a.slice(1));
+  if (/^v(home|line|econ|dip|history|pair|plot)$/.test(a)) return openLive(a.slice(1));
+  if(a==="pprev16"||a==="pnext16"){const n=Math.ceil(w.ks[selected].cities.length/4);provincePage16=(provincePage16+(a==="pprev16"?n-1:1))%n;return updateLive();}
+  if(a==="dprev16"||a==="dnext16"){const n=Math.max(1,Math.ceil(w.links.filter(l=>[l.a,l.b].includes(selected)&&!w.ks[l.a+l.b-selected].end).length/4));dipPage16=(dipPage16+(a==="dprev16"?n-1:1))%n;return updateLive();}
+  if(a.startsWith("partner16_")){partner16=+a.split("_")[1];return updateLive();}
+  if(a==="dipback16"){partner16=-1;return updateLive();}
+  if(a.startsWith("chart16_")){chart16=+a.split("_")[1];return updateLive();}
+  if(a==="dipmap16"){w.dipFocus16=selected;layer=3;tile=atlas(w,true,3);close();notice("Peta diplomasi · hijau aliansi, biru nonagresi, kuning dagang, merah konflik");return;}
+  if(a==="peace16"||a==="union16"){
+    const k=w.ks[selected],b=w.ks[partner16],l=pair(w,k.id,b?.id);
+    if(!l||!(w.ruler===k.id||w.mode==="creator"))return;
+    if(a==="peace16"){const r=negotiatePeace(w,k,b,l);notice(r.ok?"Perdamaian disepakati":r.reason);}
+    else if(unionOffer(w,k,b,l).ok && retire(w,b,k)){partner16=-1;tile=atlas(w,layer!==1,provinceMode(layer,cam.s)?10:layer);notice("Negeri bersatu");}
+    store();return updateLive();
+  }
+  if(/^(sign|cancel)16_(nap|pact|accord)$/.test(a)){
+    const k=w.ks[selected],b=w.ks[partner16],l=pair(w,k.id,b?.id);
+    if(!l||!(w.ruler===k.id||w.mode==="creator"))return;
+    const key=a.split("_")[1];
+    if(a.startsWith("sign")){const result=sign(w,k,b,l,key);notice(result.ok?treaties[key].name+" disepakati":result.reason);}
+    else {cancel(w,k,b,l,key);notice("Perjanjian dibatalkan. Reputasi turun.");}
+    store();return updateLive();
+  }
   if (a.startsWith("focus14_")) {
     const pos = +a.split("_")[1];
     close();
@@ -1678,6 +1737,7 @@ document.onclick = (e) => {
     );
   } else if (/^map([0-9]|10)$/.test(a)) {
     layer = Number(a.slice(3));
+    if(layer===3) w.dipFocus16=-1;
     tile = atlas(w, layer !== 1, provinceMode(layer, cam.s) ? 10 : layer);
     close();
     notice(

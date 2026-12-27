@@ -44,6 +44,8 @@ export const status = (w, l) =>
       ? "Gencatan senjata"
       : l.pact > w.year
         ? "Aliansi"
+        : l.nap > w.year ? "Nonagresi"
+        : l.accord > w.year ? "Perjanjian dagang"
         : l.trust < 0
           ? "Tegang"
           : l.trust >= 30
@@ -122,7 +124,7 @@ export function site(w, k) {
       yields[w.land[i]] +
       support.reduce((n, j) => n + yields[w.land[j]], 0) * 0.45 +
       (around.some((j) => w.land[j] < 2) ? 6 : 0) -
-      Math.abs(gap - 6) * 3;
+      Math.abs(gap - 6) * 3 + (w.ruins16?.some(r=>r.pos===i)?8:0);
     if (score > best) {
       best = score;
       pos = i;
@@ -160,6 +162,7 @@ export function settle(w, k, area) {
   const pos = site(w, k);
   if (pos < 0) return;
   let name = ["", "Teluk ", "Bukit ", "Sari ", "Lembah ", "Hulu ", "Pesisir ", "Tanjung "][n] + k.name;
+  if(w.ruins16?.some(r=>r.pos===pos)) { log(w,k,"Membangun kembali reruntuhan "+w.ruins16.find(r=>r.pos===pos).name); w.ruins16=w.ruins16.filter(r=>r.pos!==pos); }
   k.cities.push({
     pos,
     name,

@@ -1,3 +1,21 @@
+# Chronicles of Humanity · V0.16 Lords & Dynasties
+
+Ekstrak ZIP ke root repositori, unggah ke GitHub, Vercel preset Vite, build `npm run build`, output `dist`. Save V0.15 kompatibel.
+
+## Inspector dan kota
+- Klik negeri: **Negeri, Masyarakat, Ekonomi, Diplomasi, Sejarah**. Kelima tab tetap hidup saat waktu berjalan; grafik dipilih satu per satu. Daftar provinsi dan mitra memakai halaman kecil. Klik potret untuk Masyarakat. Zoom dekat memberi bingkai pixel, HP menggunakan panel geser yang ringkas.
+- Klik provinsi saat zoom jauh/lapisan Provinsi: empat tab Ringkasan, Penguasa, Ekonomi, Bangunan; fungsi lama tetap dapat diakses. Warna provinsi tetap sama dengan kerajaan.
+- Bangunan pinggir tidak tumbuh pada petak yang bersentuhan dengan provinsi milik negeri lain atau provinsi satu negeri yang berbeda. Ini menyisakan buffer pedesaan di kedua sisi batas, kecuali pusat kota lama yang dipertahankan. Tidak mengubah data pemilikan petak.
+
+## Diplomasi & wangsa
+- Hubungan wangsa memberi +15 pada skor penerimaan proposal. Skor juga dipengaruhi reputasi negeri. Pakta nonagresi 20 tahun memblokir deklarasi konflik, aliansi 30 tahun, perjanjian dagang 15 tahun memberi kapasitas ekspor +25%. Perjanjian dagang dengan negara lebih maju dapat mempercepat riset sampai +15%. Membatalkan pakta sebelum waktunya mengurangi reputasi 12 dan kepercayaan 15. NPC menilai pakta tiap lima tahun. Pada mode Pencipta atau Penguasa, pilih mitra lewat tab Diplomasi, lihat alasan penerimaan dan usulkan/batalkan secara manual.
+- Perundingan damai setelah minimal satu tahun konflik memberikan gencatan senjata 12 tahun dengan kompensasi maksimal lima koin. Persatuan sukarela membutuhkan hubungan wangsa, aliansi, kepercayaan tinggi dan kelayakan kota; memakai sistem integrasi yang sudah ada. Hubungan vasal tetap memakai upeti lama.
+- Kerabat dinasti dapat menjadi kandidat penerus jika monarki/suku tidak memiliki pewaris dan kepercayaan antar kerajaan memadai; calon dari garis keluarga tercatat di kronik. Peta diplomasi dari profil menampilkan hubungan negeri tersebut.
+- Gubernur provinsi memiliki potret, umur, wangsa, ambisi, kekayaan dan pendahulu. AI menunjuk pejabat setelah memiliki dua kota dan Aksara awal; pejabat setempat menerima gaji kecil, umur pensiun memulai penerus kerabat, ambisi tinggi mengurangi loyalitas saat negara tidak stabil. Penguasa langsung masih tersedia. Kerajaan yang runtuh menyisakan reruntuhan yang dapat didirikan lagi jika lahan layak; arsip reruntuhan terbatas 240.
+- Batas sejarah 12 identitas negeri dan maksimal 8 kota per negeri tetap berlaku. Belum ada pernikahan antarindividu bebas, silsilah keluarga gubernur lengkap, atau kongres multilateral. Upacara serta objek visual sebagian tetap ilustratif.
+
+## Arsip rilis sebelumnya
+
 # Chronicles of Humanity · V0.15 Unified Realms
 
 Ekstrak ZIP ke root repositori. Gunakan Vercel preset Vite, build `npm run build`, output `dist`.

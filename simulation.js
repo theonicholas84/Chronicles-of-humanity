@@ -1,4 +1,5 @@
 import { arrive } from "./freight.js";
+import { treatyTick, knowledgeBonus } from "./diplomacy16.js";
 import { roads } from "./roads.js";
 import { campaigns } from "./defense.js";
 import { produce, consume, active, sync } from "./economy.js";
@@ -80,7 +81,7 @@ export function step(w) {
           (0.004 + Math.min(p, 900) / 120000) *
           (crown(k).mind === 1 ? 1.2 : 1) *
           (k.trait === 2 ? 1.45 : 1) *
-          (k.crisis ? 0.3 : 1),
+          (k.crisis ? 0.3 : 1) * knowledgeBonus(w,k),
       );
       if (Math.floor(k.tech) > old) {
         crown(k).eras++;
@@ -115,6 +116,7 @@ export function step(w) {
   }
   for (let k of active(w)) sync(k);
   govern(w);
+  treatyTick(w);
   politics(w);
   roads(w);
   campaigns(w);

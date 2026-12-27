@@ -50,6 +50,12 @@ export function retire(w, k, target = null) {
     target.reform = w.year;
     aggregate(target);
   } else {
+    w.ruins16 ??= [];
+    for(const c of k.cities) {
+      w.ruins16=w.ruins16.filter(r=>r.pos!==c.pos);
+      w.ruins16.push({pos:c.pos,year:w.year,name:c.name,realm:k.id});
+    }
+    if(w.ruins16.length>240) w.ruins16.splice(0,w.ruins16.length-240);
     // Some residents seek refuge. The remaining population leaves the simulated economy.
     let host = active(w).sort((a, b) => b.food - a.food)[0];
     let n = Math.floor(k.pop * 0.4);
@@ -64,6 +70,7 @@ export function retire(w, k, target = null) {
     if (l.a === k.id || l.b === k.id) {
       l.flow = 0;
       l.pact = 0;
+      l.nap = 0; l.accord=0;
       l.last = -1;
     }
   w.shipments = w.shipments.filter((s) => s.a !== k.id && s.b !== k.id);
