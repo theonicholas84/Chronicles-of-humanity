@@ -30,7 +30,7 @@ import { step, favor } from "./simulation.js";
 import { total, log } from "./history.js";
 import { traits, survey } from "./ai.js";
 import { atlas, draw } from "./renderer.js";
-import { overlay, panel as civicPanel } from "./civic.js";
+import { overlay } from "./civic.js";
 import "./atlas8.css";
 import { erase, save, library, decode } from "./save.js";
 import { ranking, categories, areas, plots, related } from "./watch.js";
@@ -1797,9 +1797,7 @@ canvas.onpointerup = (e) => {
   } else if (x >= 0 && x < 96 && id >= 0) detail(id);
   else close();
 };
-const civicButton = civicPanel(() => w);
 function frame(t) {
-  civicButton();
   let dt = Math.min(250, t - last);
   last = t;
   if (

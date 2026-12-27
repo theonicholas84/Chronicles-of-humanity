@@ -1,3 +1,4 @@
+import { civicNodes } from "./civic.js";
 import { preview } from "./urban.js";
 import { sites } from "./village.js";
 import { forts, unlocked } from "./defense.js";
@@ -184,6 +185,7 @@ export function worldTree(w, esc, show, store, initial) {
       links +
       "</svg>" +
       html;
+    civicNodes(w, k, board, find(".info8"), store);
     select(chosen, false);
   }
   function select(id, jump = true) {

@@ -66,103 +66,100 @@ export function moveCapital(w, k, i) {
   return true;
 }
 
-// ---- Visual ----
+// ---- Visual pixel art: sprite pada grid, gerak per frame ----
+const art = (t) => t.split("/");
+const crown = art("y.y.y/yyyyy/yoyoy");
+const flags = [art("prrrr/prrr./prrrr/p..../p...."), art("prrr./prrrr/prrr./p..../p....")];
+const stall = art("rwrwrwr/.b...b./.bgogb./.bbbbb.");
+const carts = [art("..ww.../.wwww../bbbbbnn/.k..k.n"), art("..ww.../.wwww../bbbbbnn/k..k..n")];
+const coins = [art(".cc./cwcc/cccc/.cc."), art(".c./cwc/ccc/.c."), art("c/w/c/c"), art(".c./ccw/ccc/.c.")];
+const builders = [art(".yy.g/.ss.g/.bbbg/.bb../.k.k."), art(".yy../.ss../.bbgg/.bb.g/.k.k.")];
+const icons = [art("g../.n./..n"), art("ggg/.n./.n."), art("..g/.g./n..")];
+const colors = { y: "#ffd34d", o: "#c8702a", p: "#3a2a1a", w: "#fff1c4", b: "#8a5a2b", n: "#6b4a2a", g: "#cfd6dc", k: "#1b1b1b", s: "#f0c09a" };
+function sprite(c, map, x, y, u, tint) {
+  map.forEach((row, j) => [...row].forEach((ch, i) => {
+    if (ch === ".") return;
+    c.fillStyle = tint[ch] ?? colors[ch];
+    c.fillRect(x + i * u, y + j * u, u, u);
+  }));
+}
 const seen = new WeakMap();
 export function overlay(c, w, cam, time) {
-  const s = cam.s;
-  const at = (p) => [cam.x + ((p % 96) + 0.5) * s, cam.y + (Math.floor(p / 96) + 0.5) * s];
-  const box = (col, x, y, a, b) => ((c.fillStyle = col), c.fillRect(x, y, a, b));
-  const u = Math.max(1, Math.min(3, s / 8));
+  const s = cam.s, u = Math.max(1, Math.min(4, Math.round(s / 7)));
+  const snap = (v) => Math.round(v / u) * u;
+  const at = (p) => [snap(cam.x + ((p % 96) + 0.5) * s), snap(cam.y + (Math.floor(p / 96) + 0.5) * s)];
+  const box = (col, x, y, a, b) => ((c.fillStyle = col), c.fillRect(x, y, a * u, b * u));
+  const tick = Math.floor(time / 220);
   c.save();
   for (const l of w.links) {
-      const a = w.ks[l.a], b = w.ks[l.b];
-      if (!l.flow || a.end || b.end || !has(a, "kafilah") || !has(b, "kafilah")) continue;
-      const [x, y] = at(a.cities[a.capital || 0].pos), [X, Y] = at(b.cities[b.capital || 0].pos);
-      c.setLineDash([3, 6]);
-      c.lineDashOffset = -time / 90;
-      c.strokeStyle = "#ffe29a99";
-      c.beginPath(); c.moveTo(x, y); c.lineTo(X, Y); c.stroke();
-      const f = (time / 9000 + l.a * 0.17) % 1;
-      const px = x + (X - x) * f, py = y + (Y - y) * f;
-      box("#8a5a2b", px - 3 * u, py - 2 * u, 6 * u, 3 * u);
-      box("#fff1c4", px - 2 * u, py - 4 * u, 4 * u, 2 * u);
-      box("#222", px - 2 * u, py + u, u, u); box("#222", px + u, py + u, u, u);
-    }
+    const a = w.ks[l.a], b = w.ks[l.b];
+    if (!l.flow || a.end || b.end || !has(a, "kafilah") || !has(b, "kafilah")) continue;
+    const [x, y] = at(a.cities[a.capital || 0].pos), [X, Y] = at(b.cities[b.capital || 0].pos);
+    for (let i = 1; i < 16; i++)
+      box((i + tick) % 3 ? "#ffe29a55" : "#ffe29a", snap(x + ((X - x) * i) / 16), snap(y + ((Y - y) * i) / 16), 1, 1);
+    const f = (Math.floor(time / 300 + l.a * 7) % 40) / 40;
+    sprite(c, carts[tick % 2], snap(x + (X - x) * f) - 3 * u, snap(y + (Y - y) * f) - 4 * u, u, {});
+  }
   for (const k of w.ks) {
     if (k.end || !k.civ) continue;
     k.cities.forEach((city, i) => {
-      const [x, y] = at(city.pos);
-      const cap = i === (k.capital || 0);
+      const [x, y] = at(city.pos), cap = i === (k.capital || 0), tint = { r: k.color };
       const sig = [city.works, city.fort, cap, k.civ.done.length].join();
       let m = seen.get(city);
       if (!m) seen.set(city, (m = { sig, from: w.year > city.year + 1 ? -1e9 : time }));
       else if (m.sig !== sig) Object.assign(m, { sig, from: time });
       if (cap) {
-        const wave = Math.sin(time / 220) * u;
-        box("#3a2a1a", x + 6 * u, y - 14 * u, u, 14 * u);
-        box(k.color, x + 7 * u, y - 14 * u + wave / 2, 7 * u, 4 * u);
-        box("#ffd34d", x - 4 * u, y - 13 * u, 8 * u, 2 * u);
-        for (const d of [-4, -1, 2]) box("#ffd34d", x + d * u, y - 15 * u, 2 * u, 2 * u);
+        sprite(c, flags[tick % 2], x + 5 * u, y - 11 * u, u, tint);
+        sprite(c, crown, x - 3 * u, y - 11 * u, u, tint);
       }
-      if (has(k, "barter")) {
-        box(k.color, x - 11 * u, y + 2 * u, 7 * u, 2 * u);
-        box("#6b4a2a", x - 10 * u, y + 4 * u, 5 * u, 3 * u);
-      }
+      if (has(k, "barter")) sprite(c, stall, x - 11 * u, y + 2 * u, u, tint);
       const coin = has(k, "kertas") ? "#9fe0a0" : has(k, "emas") ? "#ffd34d" : has(k, "perak") ? "#e6edf2" : has(k, "tembaga") ? "#d8854f" : "";
-      if (cap && coin) {
-        const wid = Math.abs(Math.cos(time / 300)) * 4 * u + 1;
-        box(coin, x - wid / 2, y - (22 + Math.sin(time / 500) * 2) * u, wid, 4 * u);
-      }
-      k.civ.gear.forEach((n, j) => n >= 5 && box(["#9bd35a", "#c99a62", "#d6dbe0"][j], x + (j * 3 - 4) * u, y + 8 * u, 2 * u, 2 * u));
+      if (cap && coin) sprite(c, coins[tick % 4], x - 2 * u, y - (17 + (tick % 4 < 2)) * u, u, { c: coin });
+      k.civ.gear.forEach((n, j) => n >= 5 && sprite(c, icons[j], x + (j * 4 - 3) * u, y + 7 * u, u, {}));
       const t = (time - m.from) / 6000;
       if (time && t >= 0 && t < 1) {
-        const h = 16 * u * t;
-        box("#c9a15f", x - 8 * u, y - h, u, h); box("#c9a15f", x + 7 * u, y - h, u, h);
-        for (let r = 4 * u; r < h; r += 4 * u) box("#e0bd7c", x - 8 * u, y - r, 16 * u, u);
-        const arm = Math.sin(time / 400) * 8 * u;
-        box("#f2c14e", x + 10 * u, y - 22 * u, u, 22 * u);
-        box("#f2c14e", x + 10 * u + Math.min(arm, 0), y - 22 * u, Math.abs(arm) + u, u);
-        box("#555", x + 10 * u + arm, y - 21 * u, u, 6 * u);
-        for (let d = 0; d < 6; d++) {
-          const q = (time / 700 + d / 6) % 1;
-          box(`rgba(230,215,180,${1 - q})`, x + (d - 3) * 4 * u, y - q * 8 * u, 2 * u, 2 * u);
-        }
-        box("#102331", x - 9 * u, y + 11 * u, 18 * u, 2 * u);
-        box("#7af4b2", x - 9 * u, y + 11 * u, 18 * u * t, 2 * u);
+        const h = Math.floor(t * 8) * 2;
+        for (let r = 0; r <= h; r += 2) box("#c9a15f", x - 7 * u, y - r * u, 14, 1);
+        box("#8a5a2b", x - 7 * u, y - h * u, 1, h + 1);
+        box("#8a5a2b", x + 6 * u, y - h * u, 1, h + 1);
+        sprite(c, builders[tick % 2], x - 13 * u, y - 4 * u, u, {});
+        sprite(c, builders[(tick + 1) % 2], x + 8 * u, y - 4 * u, u, {});
+        for (let d = 0; d < 4; d++) box("#e6d7b4", x + (d * 4 - 7) * u, y - ((tick + d * 2) % 6) * u, 1, 1);
+        box("#102331", x - 8 * u, y + 12 * u, 16, 2);
+        box("#7af4b2", x - 8 * u, y + 12 * u, Math.ceil(t * 16), 2);
       }
     });
   }
   c.restore();
 }
 
-// ---- Panel ----
-export function panel(world) {
-  const open_ = document.createElement("button"), d = document.createElement("dialog");
-  open_.textContent = "Peradaban";
-  open_.style.cssText = "position:fixed;right:10px;top:calc(64px + env(safe-area-inset-top));z-index:5;padding:8px 12px;background:#17283a;color:#ffd370;border:2px solid #b8924a;font:bold 13px Georgia";
-  d.style.cssText = "width:min(420px,92vw);max-height:80vh;background:#17283a;color:#fff3d6;border:2px solid #b8924a;font:14px Georgia";
-  document.body.append(open_, d);
-  let id = 0;
-  const btn = (attr, text, off) => `<button ${attr} ${off ? "disabled" : ""} style="display:block;width:100%;text-align:left;margin:4px 0;padding:8px">${text}</button>`;
-  function show() {
-    const w = world(), live = w.ks.filter((k) => !k.end && k.civ);
-    const k = live.find((k) => k.id === id) ?? live[0];
-    if (!k) d.innerHTML = "<p>Jalankan waktu dulu satu tahun.</p>";
-    else {
-      id = k.id;
-      let branch = "";
-      d.innerHTML = `<select style="width:100%;padding:6px">${live.map((x) => `<option value="${x.id}" ${x === k ? "selected" : ""}>${x.name.replace(/</g, "&lt;")}</option>`).join("")}</select>` +
-        techs.map((t) => (t[1] !== branch ? `<h3 style="color:${k.color}">${(branch = t[1])}</h3>` : "") +
-          btn(`data-t="${t[0]}"`, `${has(k, t[0]) ? "✔ " : k.civ.cur === t[0] ? `⏳ ${Math.floor((k.civ.pts / t[3]) * 100)}% ` : ""}${t[2]}<br><small>${t[5]}</small>`, !open(k, t))).join("") +
-        `<h3>Produksi zaman ini</h3>` + gearOf(k).map((n, j) => `<div>${n}: ${k.civ.gear[j]}/30 · ${["menambah pangan", "menambah kas", "menguatkan serangan"][j]}</div>`).join("") +
-        `<h3>Ibu kota (pindah: 100 koin)</h3>` + k.cities.map((c, i) => btn(`data-c="${i}"`, (i === k.capital ? "♛ " : "") + c.name.replace(/</g, "&lt;"), i === k.capital || !has(k, "ibukota") || k.cash < 100)).join("");
-      d.querySelector("select").onchange = (e) => ((id = +e.target.value), show());
-      d.querySelectorAll("[data-t]").forEach((b) => (b.onclick = () => { if (k.civ.cur !== b.dataset.t) Object.assign(k.civ, { cur: b.dataset.t, pts: 0 }); show(); }));
-      d.querySelectorAll("[data-c]").forEach((b) => (b.onclick = () => { moveCapital(w, k, +b.dataset.c); show(); }));
+// ---- Simpul reformasi di dalam pohon teknologi ----
+export function civicNodes(w, k, board, info, store) {
+  board.style.height = "780px";
+  const esc = (t) => t.replace(/</g, "&lt;");
+  techs.forEach((t, n) => {
+    const b = document.createElement("button");
+    const done = k && has(k, t[0]), now = k?.civ?.cur === t[0];
+    const status = !k ? "Pilih negeri" : done ? "Dikuasai" : now ? Math.floor((k.civ.pts / t[3]) * 100) + "%" : k.civ && open(k, t) ? "Tersedia" : "Terkunci";
+    b.className = done ? "done8" : k?.civ && open(k, t) ? "open8" : "";
+    b.style.cssText = `left:${(n % 3) * 204 + 16}px;top:${500 + Math.floor(n / 3) * 90}px`;
+    b.innerHTML = `<span>${t[2]}<small>${t[1]} · ${status}</small></span>`;
+    board.append(b);
+    b.onclick = () => select();
+    function select() {
+      info.innerHTML = `<small>${t[1]}</small><h3>${t[2]}</h3><b>${t[5]}</b><p>Prasyarat: ${techs.find((x) => x[0] === t[4])?.[2] ?? "tidak ada"}</p>`;
+      if (!k?.civ) return void (info.innerHTML += "<p>Pilih negeri (dan jalankan waktu 1 tahun) untuk meriset.</p>");
+      const add = (text, run, off) => {
+        const a = document.createElement("button");
+        a.textContent = text;
+        a.disabled = off;
+        a.onclick = (e) => { e.stopPropagation(); run(); store(); select(); };
+        info.append(a);
+      };
+      if (!has(k, t[0])) add(k.civ.cur === t[0] ? "Sedang diriset" : "Riset ini", () => Object.assign(k.civ, { cur: t[0], pts: 0 }), k.civ.cur === t[0] || !open(k, t));
+      if (t[0] === "ibukota")
+        k.cities.forEach((c, i) => add((i === k.capital ? "♛ " : "Pindah ibu kota (100 koin): ") + c.name, () => moveCapital(w, k, i), i === k.capital || !has(k, "ibukota") || k.cash < 100));
+      info.insertAdjacentHTML("beforeend", "<p>Produksi zaman ini</p>" + gearOf(k).map((g, j) => `<div>${esc(g)}: ${k.civ.gear[j]}/30</div>`).join(""));
     }
-    d.insertAdjacentHTML("beforeend", btn("data-x", "Tutup"));
-    d.querySelector("[data-x]").onclick = () => d.close();
-  }
-  open_.onclick = () => { show(); d.showModal(); };
-  return () => (open_.hidden = !world());
+  });
 }
