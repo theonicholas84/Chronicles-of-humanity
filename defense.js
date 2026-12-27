@@ -1,3 +1,4 @@
+import { army } from "./living17.js";
 import { near, rand, yields } from "./generator.js";
 import { log } from "./history.js";
 import { provinceIndex } from "./realms.js";
@@ -68,7 +69,7 @@ export function claim(w, a, b, l) {
     l.nap > w.year ||
     l.peace > w.year ||
     l.war ||
-    a.pop < 80 ||
+    a.pop < 80 || army(a).active < 2 ||
     a.stability < 40 ||
     a.cash < 12 ||
     a.food < a.pop * 0.08 ||
@@ -161,7 +162,7 @@ export function campaigns(w) {
     if (d.attacker === b.id) [a, b] = [b, a];
     const p = d.pos,
       c = b.cities[provinceIndex(b, p)],
-      cost = Math.ceil(a.pop * (talent(crown(a)) === 4 ? 0.015 : 0.03));
+      cost = Math.ceil(Math.max(1,army(a).active) * (talent(crown(a)) === 4 ? 0.015 : 0.03));
     let outcome = "";
     if (
       !w.war ||
@@ -174,13 +175,13 @@ export function campaigns(w) {
       l.peace > w.year
     )
       outcome = "perang dihentikan";
-    else if (a.cash < 4 || a.food < cost || a.pop < 50)
+    else if (a.cash < 4 || a.food < cost || a.pop < 50 || army(a).active < 2)
       outcome = "mundur karena kehabisan bekal";
     else {
       a.cash -= 4;
       a.cost += 4;
       a.food -= cost;
-      a.pop = Math.max(12, a.pop - Math.ceil(a.pop * 0.012));
+      a.pop = Math.max(12, a.pop - Math.min(army(a).active,Math.ceil(a.pop * 0.012)));
       a.stability = Math.max(15, a.stability - 2);
       sync(a);
       if (w.year - d.start < 3) continue;
@@ -188,9 +189,9 @@ export function campaigns(w) {
         (x) => x.pact > w.year && (x.a === b.id || x.b === b.id),
       ).length;
       const off =
-        a.pop * (talent(crown(a)) === 0 ? 1.15 : 1) * (1 + a.tech * 0.05);
+        Math.max(1,army(a).active) * (talent(crown(a)) === 0 ? 1.15 : 1) * (1 + a.tech * 0.05);
       const def =
-        b.pop *
+        Math.max(1,army(b).active) *
         (b.government === 0 ? 1.1 : 1) *
         (talent(crown(b)) === 1 ? 1.15 : 1) *
         (1 + b.tech * 0.05) *
