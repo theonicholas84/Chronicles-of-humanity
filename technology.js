@@ -160,7 +160,7 @@ export function institutions(w, k, rate) {
     w,
     t,
     rate * 2 * (1 + bonus(folk, 1) / 100 + (cross ? 0.15 : 0)),
-    k.trait === 3 || k.trait === 1 ? 1 : 0,
+    k.ai21===3?0:k.ai21===5||k.trait === 3 || k.trait === 1 ? 1 : 0,
     2,
     k,
   );
@@ -290,7 +290,7 @@ export function validateAtlas(w, int) {
           (!Array.isArray(f.stability) ||
             f.stability.length !== f.data.length ||
             !f.stability.every((x) => int(x, 100)))) ||
-        f.data.length < 4 ||
+        f.data.length < 1 ||
         f.data.length > w.ks.length ||
         (f.trails !== undefined &&
           (!Array.isArray(f.trails) ||

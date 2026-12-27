@@ -1,3 +1,7 @@
+import {camp23,workshop23,villageLevel} from './villages23.js'
+import {camping,plots23} from './frontier23.js'
+import {structure22,permits} from './city22.js'
+import {civic21} from "./craft21.js"
 import {cityProject} from "./parade.js"
 import { cityRank, specialty } from "./living17.js";
 import { plan, street, people, bazaar, facade, skyline } from "./urban.js";
@@ -33,10 +37,14 @@ export function towns(c, w, cam, t, labels, layer) {
         c.fillStyle = col;
         c.fillRect(Math.round(x), Math.round(y), a, b);
       };
+      if(camping(w,k,city)){
+        camp23(box,t,k.color);c.restore()
+        if(labels&&s>=14){c.font='bold 12px system-ui';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#162936';c.fillStyle='#ffe9a3';const label=city.name+' · '+p;c.strokeText(label,X,Y-s);c.fillText(label,X,Y-s)}
+        return
+      }
       const { plots, roads } = plan(w, k, index),
         unlocked = skyline(w, k);
-      const stage=p<140?0:p<300?1:p<650?2:3;
-      count = Math.min(plots.length, [7,15,28,42][stage], count + Math.min(10, Math.floor(p / 100)));
+      count=Math.min(plots.length,plots23(city));
       let occupied = plots.slice(0, count),
         special = townSites(w, k, city);
       for (let [x, y] of plots.slice(
@@ -52,6 +60,10 @@ export function towns(c, w, cam, t, labels, layer) {
         box("#c3ac76", x - 5, y - 5, 10, 10);
       }
       street(box, roads, count, t, k.stateTech.points[1] >= 4);
+      const [palace,barracks,statue]=permits(k,index)
+      const large22=s>=15&&occupied.length>=16&&city.people>=300&&roads.length>=8
+      const era22=Math.min(6,Math.floor(k.tech))
+      if(city.fort)fortress(box,0,palace?-18:-12,city.fort,k.color)
       occupied
         .map(([x, y], i) => ({ x, y, i }))
         .sort((a, b) => a.y - b.y)
@@ -69,7 +81,15 @@ export function towns(c, w, cam, t, labels, layer) {
             box("#edd38b", x - 4 + worker, y - 4, 2, 1);
             return;
           }
+          if(i===2&&statue&&large22)return
+          const kind22=i===0&&palace?1:i===1&&barracks?2:i===2&&statue?3:0
+          if(i===0||kind22||i%6===3&&i>3||i===3&&city.people<160&&!(w.size23&&villageLevel(k))){
+            structure22((col,u,v,l,h)=>box(col,x+u,y+v,l,h),kind22,era22,t? t+city.pos*11+i*80:0,k.color)
+            return
+          }
+          if(w.size23&&i===3&&villageLevel(k)){workshop23((color,u,v,l,h)=>box(color,x+u,y+v,l,h),villageLevel(k)-1,t,k.color);return}
           if(cityProject(k,index,i,box,x,y,t))return;
+          if(civic21(box,x,y,i,k,t))return;
           const kind=city.living17?.kind??specialty(city,k);
           if(i===3 && kind!==0) {
             const id=kind===1?18+Math.min(17,Math.floor(k.tech)*3):kind===2?54+Math.min(17,Math.floor(k.tech)*3):36+Math.min(17,Math.floor(k.tech)*3);
@@ -237,8 +257,8 @@ export function towns(c, w, cam, t, labels, layer) {
         });
       if (s >= 12)
         activity(box, Math.floor(k.tech), t + city.pos * 17, k.color);
-      fortress(box, 0, -4, city.fort, k.color);
-      if (s >= 15 && occupied.length>=16 && city.people>=300 && roads.length>=8) monuments(box, k, city, t);
+
+      if (large22) monuments(box, k, city, t, occupied[2]);
       if (p >= 120 || city.works === 2)
         bazaar((col, x, y, a, h) => box(col, x, y + 9, a, h), t, k.color);
       if (s >= 13) people(box, roads, count, t, city.pos);
@@ -255,7 +275,7 @@ export function towns(c, w, cam, t, labels, layer) {
               ...occupied.map((lot) => lot[1]),
               city.people >= 100 && k.stateTech.points[1] >= 2 ? -30 : 0,
             ) -
-              19) *
+              (city.fort?46:palace?29:20)) *
               s) /
               24 -
             5;

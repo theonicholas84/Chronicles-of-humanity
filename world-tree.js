@@ -1,388 +1,128 @@
-import { preview } from "./urban.js";
-import { sites } from "./village.js";
-import { forts, unlocked } from "./defense.js";
-import { paths } from "./technology.js";
-import { steps, benefits, when } from "./inventions.js";
-import { eras } from "./generator.js";
-import { icons, dateText } from "./discoveries.js";
-import {extend} from './panels18.js'
-export function worldTree(w, esc, show, store, initial, applied=false) {
-  show("Teknologi dunia", '<div id="codex"></div>', true);
-  const root = document.querySelector("#codex");
-  root.parentNode.classList.add("full8");
-  let realm = w.ks[initial]?.end ? -1 : initial,
-    chosen = Math.min(5, Math.floor(w.ks[realm]?.tech ?? 0)) * 3;
-  const nodes = Array.from({ length: 72 }, (_, id) => {
-    let j = Math.floor(id / 18),
-      x = id % 18,
-      n = Math.floor(x / 3),
-      m = x % 3;
-    let label = m === 2 ? paths[j][n + 1] : steps[j][2 * n + m];
-    let items = (j < 2 ? w.peoples : w.ks.map((k) => k.stateTech))
-      .map((t, i) => ({
-        name: j < 2 ? w.names.cultures[i] : w.ks[i].name,
-        y: when(t, j % 2, n, m),
-        i,
-      }))
-      .filter((a) => a.y !== null)
-      .sort((a, b) => (a.y < 0 ? Infinity : a.y) - (b.y < 0 ? Infinity : b.y));
-    return {
-      id,
-      j,
-      x,
-      n,
-      m,
-      label,
-      items,
-      req: [
-        ...(!x ? [] : m ? [id - 1] : [id - 1, id - 1 + (j % 2 ? -18 : 18)]),
-        ...(j >= 2 && m === 2 ? [n * 3 + 2, 18 + n * 3 + 2] : []),
-      ],
-    };
-  });
-  const find = (s) => root.querySelector(s);
-  root.innerHTML =
-    '<div class="bar8"><select aria-label="Sudut pandang"><option value="-1">Seluruh dunia</option>' +
-    w.ks
-      .filter((k) => !k.end)
-      .map((k) => '<option value="' + k.id + '">' + esc(k.name) + "</option>")
-      .join("") +
-    '</select><input type="search" aria-label="Cari teknologi" placeholder="Cari teknologi…" list="inventions"><datalist id="inventions">' +
-    nodes.map((o) => '<option value="' + o.label + '">').join("") +
-    '</datalist><b></b></div><div class="scope10"></div><div class="jump8">' +
-    eras
-      .slice(1)
-      .map((e, n) => '<button data-era="' + n + '">' + e + "</button>")
-      .join("") +
-    '</div><div class="view8"><div class="scroll8"><div class="board8"></div></div><div class="info8"></div></div>';
-  const rail = find(".scroll8"),
-    board = find(".board8"),
-    picker = find("select");
-  picker.value = realm;
-  let k, t, known;
-  function render() {
-    k = w.ks[realm];
-    t = (j) => (!k ? null : j < 2 ? w.peoples[k.culture] : k.stateTech);
-    known = (o) =>
-      !!(k
-        ? o.items.some((a) => a.i === (o.j < 2 ? k.culture : k.id))
-        : o.items.length);
-    find(".bar8 b").textContent = nodes.filter(known).length + " / 72 dikuasai";
-    find(".scope10").innerHTML = [0, 2]
-      .map(
-        (j) =>
-          '<button data-go="' +
-          (nodes
-            .filter((o) => Math.floor(o.j / 2) === j / 2 && !known(o))
-            .sort((a, b) => a.x - b.x)[0]?.id ?? j * 18) +
-          '">' +
-          (j === 0 ? "Etnis" : "Kerajaan") +
-          (k
-            ? " · " + esc(j === 0 ? w.names.cultures[k.culture] : k.name)
-            : "") +
-          " · " +
-          nodes.filter((o) => Math.floor(o.j / 2) === j / 2 && known(o))
-            .length +
-          "/36</button>",
-      )
-      .join("");
-    const stage = nodes[chosen].n;
-    board.style.width = "612px";
-    root.querySelectorAll("[data-era]").forEach((el, n) => {
-      const count = nodes.filter((o) => o.n === n && known(o)).length;
-      el.textContent = eras[n + 1] + " · " + count + "/12";
-      el.classList.toggle("current13", stage === n);
-    });
-    let html = eras
-      .slice(1)
-      .map(
-        (e, n) =>
-          '<strong style="left:' +
-          (stage === n ? 0 : -5000) +
-          'px">' +
-          e +
-          (n >= w.cap ? " · Batas era" : "") +
-          "</strong>",
-      )
-      .join("");
-    let links = "";
-    for (let o of nodes) {
-      if (o.n !== stage) continue;
-      let { j, n, m, id, x, label } = o,
-        X = (x % 3) * 204 + 16,
-        Y = 56 + j * 110,
-        done = known(o),
-        open = !done && n < w.cap && o.req.every((r) => known(nodes[r]));
-      let v = t(j),
-        pct = v
-          ? Math.max(
-              0,
-              Math.min(
-                100,
-                Math.floor(
-                  ((v.points[j % 2] - n - m * 0.3) / (m === 2 ? 0.4 : 0.3)) *
-                    100,
-                ),
-              ),
-            )
-          : 0;
-      let status = done
-        ? k
-          ? "Dikuasai"
-          : o.items.length + (j < 2 ? " bangsa" : " negara")
-        : n >= w.cap
-          ? "Batas era"
-          : !k
-            ? "Belum ditemukan"
-            : !open
-              ? "Terkunci"
-              : v.retry > w.year
-                ? "Jeda · " + v.retry
-                : pct
-                  ? pct + "%"
-                  : "Tersedia";
-      html +=
-        '<button data-tech="' +
-        id +
-        '" class="' +
-        (done ? "done8" : open && k ? "open8" : "") +
-        '" style="left:' +
-        X +
-        "px;top:" +
-        Y +
-        'px"><svg viewBox="0 0 24 24"><path d="' +
-        symbols[j][m] +
-        '"/></svg><span>' +
-        label +
-        "<small>" +
-        status +
-        '</small></span><i style="width:' +
-        (done ? 100 : pct) +
-        '%"></i></button>';
-      for (let r of o.req) {
-        if (nodes[r].n !== n || nodes[r].j !== j) continue;
-        let y = 56 + nodes[r].j * 110 + 38;
-        links +=
-          '<path stroke="' +
-          (known(nodes[r]) ? "#deb678" : "#52676d") +
-          '" d="M' +
-          (X - 32) +
-          " " +
-          y +
-          " H" +
-          (X - 20) +
-          " L" +
-          (X - 12) +
-          " " +
-          (Y + 38) +
-          " H" +
-          X +
-          '"/>';
-      }
-    }
-    board.innerHTML =
-      '<svg width="612" height="498" style="position:absolute;inset:0" fill="none" stroke-width="2">' +
-      links +
-      "</svg>" +
-      html;
-    select(chosen, false);
+import {arts23,sites23,bonus23,skills23,villageLevel} from './villages23.js'
+import {eras} from './generator.js'
+import {paths} from './technology.js'
+import {steps,benefits,when} from './inventions.js'
+import {fields,names,buildings18,need18} from './arsenal18.js'
+import {lore,ranks} from './seasons.js'
+import {branches,projects,effects,fresh,cost20,target20} from './council.js'
+import {icon19} from './frontier.js'
+import {harbors,vessels} from './maritime.js'
+
+const rails=['Pangan etnis','Kriya etnis','Administrasi','Prasarana',...fields,...branches,'Permukiman']
+export function graph(w,k){
+ const list=[],levels=ranks(w,k),d=k.council??fresh()
+ const add=(id,label,row,era,col,req,progress,effect,owner,key,year=null)=>{
+  const done=progress>=1
+  list.push({id,label,row,era,x:era*576+col*138+18,y:row*66+12,req,done,pct:done?100:Math.min(99,Math.max(0,Math.floor(progress*100))),effect,owner,key,year})
+ }
+ for(let j=0;j<4;j++){
+  const t=j<2?w.peoples[k.culture]:k.stateTech,i=j%2
+  for(let n=0;n<7;n++){
+   const id=j*18+3*n
+   add('b'+j+n,lore[j][n],j,n,0,n?[id-1]:[],levels[j]>n?1:0,
+   ['Panen +0,9%','Tambang +1 lokasi','Kesejahteraan naik setelah tingkat awal','Nilai emas +1 dan ruang stok +8'][j],t,i)
+   if(n===6)continue
+   for(let m=0;m<3;m++){
+    const deps=m?[id+m-1]:['b'+j+n,...(n?[id-1+(i?-18:18)]:[])]
+    if(j>=2&&m===2)deps.push(n*3+2,n*3+20)
+    const val=t.points[i]-n,threshold=[0,.3,.6][m],end=[.3,.6,1][m]
+    add(id+m,m===2?paths[j][n+1]:steps[j][n*2+m],j,n,m+1,deps,
+     val>=end?1:(val-threshold)/(end-threshold),benefits[j][m]+(j===3&&m===2&&[0,2,4].includes(n)?' · Akses '+harbors[(n+2)/2]+' dan '+vessels[(n+2)/2]:''),t,i,when(t,i,n,m))
+   }
+   const p=k.tech18?.[j]??0
+   add('a'+j+n,names[j][n],4+j,n,2,[need18(j,n),...(n?['a'+j+(n-1)]:[])],(p-n*100)/100,'Bangunan · '+buildings18[j][n],k,j)
   }
-  function select(id, jump = true) {
-    if (nodes[id].n !== nodes[chosen].n) {
-      chosen = id;
-      rail.scrollLeft = 0;
-      rail.scrollTop = 0;
-      render();
-      select(id, true);
-      return;
-    }
-    chosen = id;
-    const o = nodes[id],
-      { j, n, m, items } = o,
-      v = t(j),
-      first = items.find((a) => a.y >= 0);
-    find(".scope10")
-      .querySelectorAll("button")
-      .forEach((b, i) =>
-        b.classList.toggle("active10", i === Math.floor(j / 2)),
-      );
-    find(".pick8")?.classList.remove("pick8");
-    let el = find('[data-tech="' + id + '"]');
-    el.classList.add("pick8");
-    if (jump) {
-      rail.scrollLeft = el.offsetLeft - 24;
-      rail.scrollTop = el.offsetTop - 55;
-    }
-    const related = (a) =>
-      a
-        .map(
-          (i) => '<button data-go="' + i + '">' + nodes[i].label + "</button>",
-        )
-        .join("");
-    let info = find(".info8");
-    info.innerHTML =
-      "<small>" +
-      eras[n + 1] +
-      " · " +
-      (j < 2 ? "Bangsa" : "Kerajaan") +
-      " / " +
-      paths[j][0] +
-      "</small><h3>" +
-      o.label +
-      "</h3><b>" +
-      benefits[j][m] +
-      ({
-        3: " · Peternakan aktif",
-        57: " · Kuil berkolom",
-        39: " · Patung kota",
-        59: " · Tembok kota",
-        44: " · Gereja",
-      }[id] ?? "") +
-      "</b>" +
-      preview(id) +
-      ({37:"<p>Kapasitas provinsi: 2</p>",40:"<p>Mata uang: harga pasar mengikuti kelangkaan</p>",
-        41:"<p>Kapasitas provinsi: 3</p>",44:"<p>Kapasitas provinsi: 4</p>",
-        47:"<p>Kapasitas provinsi: 6</p>",50:"<p>Kapasitas provinsi: 8</p>",53:"<p>Kapasitas provinsi: 12</p>",
-        54:"<p>Perdagangan luar negeri terbuka jika kedua kerajaan memiliki Jejak kafilah.</p>",
-        65:"<p>Jalan batu meningkatkan kapasitas angkut dalam negeri.</p>"}[id] ?? "") +
-      ({
-        37: "Konfederasi suku",
-        41: "Monarki",
-        42: "Dewan provinsi",
-        59: "Republik dagang · juga perlu Arsip wilayah",
-      }[id] ?? "") +
-      "<p>Untuk naik era, tuntaskan kedua jalur etnis dan kedua jalur kerajaan.</p>" +
-      ([19, 56].includes(id)
-        ? "<p>Jalan antarprovinsi</p>Cor perunggu + Jalan tanah" +
-          (k
-            ? '<button data-a="network' + k.id + '">Jaringan jalan</button>'
-            : "")
-        : "") +
-      (j >= 1 && m === 2
-        ? "<p>Teknologi pertahanan</p>" +
-          forts[n + 1] +
-          " · membutuhkan " +
-          paths[2][n + 1] +
-          " dan " +
-          paths[3][n + 1] +
-          " dan " +
-          paths[1][n + 1] +
-          (k
-            ? unlocked(k, w) > n
-              ? " · Siap dibangun"
-              : " · Belum lengkap"
-            : "") +
-          " · +" +
-          18 * (n + 1) +
-          "% pertahanan setelah dibangun" +
-          (k
-            ? '<button data-a="defense' + k.id + '">Perang & benteng</button>'
-            : "")
-        : "") +
-      sites
-        .filter((a) =>
-          j < 2
-            ? a[1] === j && a[2] === n + [0.3, 0.6, 1][m]
-            : a[3] + 2 === j && a[4] === n + [0.3, 0.6, 1][m],
-        )
-        .map((a) => {
-          const deps = nodes.filter(
-            (x) =>
-              x.j === (j < 2 ? a[3] + 2 : a[1]) &&
-              x.n + [0.3, 0.6, 1][x.m] === (j < 2 ? a[4] : a[2]),
-          );
-          return (
-            "<div>" +
-            a[0] +
-            (deps.length
-              ? " · juga perlu " + related(deps.map((x) => x.id))
-              : "") +
-            "</div>"
-          );
-        })
-        .join("") +
-      "<p>Prasyarat</p>" +
-      (related(o.req) || "Fondasi Zaman Batu") +
-      (v
-        ? "<p>Uji gagal pada pohon ini · " +
-          v.failures +
-          (v.retry > w.year ? " · Lanjut tahun " + v.retry : "") +
-          '</p><button id="focus8">' +
-          (v.focus === j % 2
-            ? "Kembali ke otomatis"
-            : "Prioritaskan " + paths[j][0]) +
-          "</button>"
-        : "<p>Pilih negeri untuk melihat progres dan mengatur prioritas.</p>") +
-      "<p>Catatan pertama</p>" +
-      (first
-        ? esc(first.name) + " · " + dateText(first.y)
-        : "Belum ada tanggal") +
-      "<p>Riwayat penguasaan (" +
-      items.length +
-      ")</p>" +
-      items
-        .map((a) => "<div>" + esc(a.name) + " · " + dateText(a.y) + "</div>")
-        .join("") +
-      "<p>Membuka</p>" +
-      (related(nodes.filter((d) => d.req.includes(id)).map((d) => d.id)) ||
-        "Akhir cabang");
-    info.scrollTop = 0;
-    if (v)
-      find("#focus8").onclick = () => {
-        v.focus = v.focus === j % 2 ? -1 : j % 2;
-        store();
-        select(id, false);
-      };
-  }
-  root.onclick = (e) => {
-    let b = e.target.closest("button");
-    if (!b) return;
-    let { tech, era, go } = b.dataset;
-    if (tech !== undefined) select(+tech, false);
-    if (go !== undefined) select(+go);
-    if (era !== undefined) select(+era * 3 + Math.floor(chosen / 18) * 18);
-  };
-  picker.onchange = () => {
-    realm = +picker.value;
-    chosen = Math.min(5, Math.floor(w.ks[realm]?.tech ?? 0)) * 3;
-    rail.scrollLeft = rail.scrollTop = 0;
-    render();
-  };
-  find("input").oninput = (e) => {
-    let q = e.target.value.trim().toLowerCase(),
-      o = nodes.find((o) => o.label.toLowerCase().includes(q));
-    if (q && o) select(o.id);
-    e.target.setCustomValidity(o ? "" : "Tidak ditemukan");
-    if (!o) e.target.reportValidity();
-  };
-  rail.onwheel = (e) => {
-    if (!e.deltaX && rail.scrollHeight <= rail.clientHeight) {
-      rail.scrollLeft += e.deltaY;
-      e.preventDefault();
-    }
-  };
-  render();
-  extend(root,w,picker,nodes,esc,store,applied);
+ }
+ for(let j=0;j<6;j++)for(let n=0;n<7;n++){
+  const a=d.dates[j],deps=n?['p'+j+(n-1),35+3*n,53+3*n]:[]
+  add('p'+j+n,projects[j][n],8+j,n,1,deps,a.length>n?1:a.length===n?d.xp[j]/cost20(n):0,effects[j]+' · '+cost20(n)+' poin',d,j,a[n]??null)
+ }
+ if(w.size23)for(let n=0;n<7;n++){
+  const j=skills23[n],need=['p'+j+n,...(n?['v'+(n-1)]:[])]
+  add('v'+n,arts23[n],14,n,2,need,villageLevel(k)>n?1:0,sites23[n]+' · '+bonus23[n],d,j,d.dates[j][n]??null)
+ }
+ const by=new Map(list.map(o=>[o.id,o]))
+ for(const o of list){
+  o.lock=!o.done&&(o.req.some(id=>!by.get(id).done)||(o.row>=8?Math.floor(k.tech)<o.era:o.era>=w.cap))
+  o.focus=o.owner[o.owner===k?'focus18':'focus']===o.key
+ }
+ return list
 }
-const symbols = [
-  [
-    "M3 18L10 6H21L14 18Z M7 18L14 6 M11 18L18 6 M6 12H17",
-    "M12 2Q16 9 18 13A6 6 0 1 1 6 13Q7 10 12 2Z M9 14Q9 17 12 17",
-    icons[0],
-  ],
-  [
-    "M5 21V10L9 4H15L19 10V21Z M9 21V14Q12 10 15 14V21 M7 9H17",
-    "M4 9L9 4H19L21 13L16 18H3Z M4 9H15L19 4 M15 9L16 18",
-    icons[1],
-  ],
-  [
-    "M5 4H19V20H5Z M8 8H16 M8 12H16 M8 16H12",
-    "M4 20L8 13L18 3L21 6L11 16Z M8 13L11 16 M12 20H21",
-    icons[2],
-  ],
-  [
-    "M4 3H20V21H4Z M4 15L9 7L15 16L20 8 M9 7V3 M15 16V21",
-    "M3 18H21L17 21H7Z M11 18V3L19 14H11 M8 8L4 14H8Z",
-    icons[3],
-  ],
-];
+export function worldTree(w,esc,show,store,initial,applied=false){
+ let k=w.ks[initial]&&!w.ks[initial].end?w.ks[initial]:w.ks.find(x=>!x.end)
+ if(!k)return
+ show('Teknologi dunia','<div id="atlas21"></div>',true)
+ const root=document.querySelector('#atlas21'),q=s=>root.querySelector(s)
+ root.parentElement.classList.add('tree21')
+ root.innerHTML='<div class="command21"><select aria-label="Kerajaan">'+w.ks.filter(x=>!x.end).map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join('')+'</select><input type="search" placeholder="Cari teknologi…" aria-label="Cari teknologi"><button data-next>Temukan</button><select aria-label="Lompat ke jalur" id="jump21"><option value="">Jalur…</option>'+rails.map((r,i)=>'<option value="'+i+'">'+r+'</option>').join('')+'</select><strong></strong><button data-zoom>75%</button></div><div class="ages21">'+eras.map((s,i)=>'<button data-age="'+i+'">'+s+'</button>').join('')+'</div><div class="space21" tabindex="0" aria-label="Pohon riset, geser untuk menjelajahi"><div class="mesh21"></div></div><div class="note21"></div>'
+ const viewport=q('.space21'),mesh=q('.mesh21'),note=q('.note21')
+ let nodes,by,selected,scale=1
+ q('select').value=k.id
+ function render(){
+  k.council??=fresh()
+  nodes=graph(w,k);by=new Map(nodes.map(o=>[o.id,o]))
+  q('strong').textContent=nodes.filter(o=>o.done).length+' / '+nodes.length
+  const paths=nodes.flatMap(o=>o.req.map(key=>{
+    const a=by.get(key),x=a.x+122,y=a.y+25,X=o.x,Y=o.y+25
+    const route=a.row===o.row?'M'+x+' '+y+'H'+X:'M'+x+' '+y+'h7V'+(Y-30)+'H'+(X-7)+'V'+Y+'H'+X
+    return '<path data-to="'+o.id+'" stroke="'+(a.done?'#75baa0':'#435c6b')+'" d="'+route+'"/>'
+  })).join('')
+  mesh.innerHTML='<svg width="4032" height="1012" fill="none" stroke-width="1.7">'+paths+'</svg>'+eras.map((e,i)=>'<div class="era21">'+e+'</div>').join('')+nodes.map(o=>'<button data-node="'+o.id+'" style="left:'+o.x+'px;top:'+(o.y+32)+'px" class="'+(o.done?'known21':o.lock?'locked21':'ready21')+'">'+icon19([0,1,2,3,2,1,3,1,0,1,4,3,2,1,2][o.row])+'<span>'+o.label+'</span><small>'+(o.done?'✓':o.lock?'◆':o.pct+'%')+(o.focus?' ★':'')+'</small></button>').join('')
+ }
+ function select(o,move=true){
+  if(!o)return
+  selected=o
+  q('#jump21').value=o.row
+  for(const b of mesh.querySelectorAll('[data-node]')){
+   b.classList.toggle('picked21',b.dataset.node===String(o.id))
+   b.classList.toggle('parent21',o.req.some(id=>String(id)===b.dataset.node))
+  }
+  for(const path of mesh.querySelectorAll('path'))path.classList.toggle('lit21',path.dataset.to===String(o.id))
+  for(const a of root.querySelectorAll('[data-age]'))a.classList.toggle('gold',+a.dataset.age===o.era)
+  const hot=q('.ages21 .gold')
+  if(hot)q('.ages21').scrollLeft=hot.offsetLeft-q('.ages21').clientWidth/2+hot.offsetWidth/2
+  const peers=w.ks.filter(x=>!x.end&&graph(w,x).find(n=>n.id===o.id).done)
+  const prior=o.req.map(id=>'<button data-link="'+id+'">'+(by.get(id).done?'✓ ':'')+by.get(id).label+'</button>').join('')
+  note.innerHTML='<div><b>'+o.label+'</b> · '+rails[o.row]+' · '+(o.done?'Dikuasai'+(o.year>0?' tahun '+o.year:''):o.lock?'Terkunci':o.pct+'%')+'<br>'+o.effect+'<br><small>'+(o.row<2?'Bersama etnis '+esc(w.names.cultures[k.culture])+' · ':'')+'Dikuasai '+peers.length+' negeri'+(peers.length?' · '+peers.map(x=>esc(x.name)).join(', '):'')+'</small></div><div>'+(prior?'Syarat '+prior:'Sejak '+eras[o.era])+(o.row>=8&&prior?' · '+eras[o.era]:'')+(o.era>=w.cap&&o.row<8&&!o.done?' · Batas era dunia':'')+' <button class="gold" data-focus>'+(o.focus?'Lepas fokus':'Fokus jalur')+'</button></div>'
+  if(move)viewport.scrollTo({left:(o.x+61)*scale-viewport.clientWidth/2,top:(o.y+57)*scale-viewport.clientHeight/2})
+ }
+ function start(){
+  render()
+  const j=target20(k)
+  select(applied?nodes.find(o=>o.row>=4&&o.row<8&&!o.done)??nodes[0]:nodes.find(o=>!o.done&&!o.lock&&o.row<4)??by.get('p'+j+k.council.dates[j]?.length)??nodes[0])
+ }
+ q('select').onchange=e=>{k=w.ks[+e.target.value];start()}
+ function find(next){
+  const text=q('input').value.trim().toLowerCase(),hits=nodes.filter(o=>o.label.toLowerCase().includes(text))
+  q('[data-next]').textContent=hits.length?'Temukan':'Nihil'
+  if(hits.length&&text)select(hits[next?(hits.indexOf(selected)+1)%hits.length:0])
+ }
+ q('#jump21').onchange=e=>{
+  if(e.target.value==='')return
+  const line=nodes.filter(o=>o.row===+e.target.value)
+  select(line.find(o=>!o.done)??line.at(-1))
+ }
+ q('input').oninput=()=>find(false)
+ q('input').onkeydown=e=>{if(e.key==='Enter')find(true)}
+ root.onclick=e=>{
+  const b=e.target.closest('button');if(!b)return
+  const a=b.dataset
+  if('node'in a||'link'in a)select(nodes.find(o=>String(o.id)===(a.node??a.link)),'link'in a)
+  if('age'in a)select(nodes.find(o=>o.era===+a.age&&o.row===selected.row)??nodes.find(o=>o.era===+a.age))
+  if('focus'in a){
+   selected.owner[selected.owner===k?'focus18':'focus']=selected.focus?-1:selected.key
+   store();render();select(by.get(selected.id),false)
+  }
+  if('next'in a)find(true)
+  if('zoom'in a){scale=scale===1?.75:1;mesh.style.zoom=scale;b.textContent=scale===1?'75%':'100%';select(selected)}
+ }
+ let drag
+ viewport.onpointerdown=e=>{if(e.pointerType==='mouse')drag=[e.clientX,e.clientY,viewport.scrollLeft,viewport.scrollTop]}
+ viewport.onpointermove=e=>{
+  if(!drag||!(e.buttons&1))return
+  const dx=e.clientX-drag[0],dy=e.clientY-drag[1]
+  if(Math.abs(dx)+Math.abs(dy)>5){viewport.setPointerCapture(e.pointerId);viewport.scrollLeft=drag[2]-dx;viewport.scrollTop=drag[3]-dy}
+ }
+ viewport.onpointerup=viewport.onpointercancel=()=>drag=null
+ start()
+}

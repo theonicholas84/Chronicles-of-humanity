@@ -34,7 +34,7 @@ test("V17: army consumes cash and supplies and is population bounded",()=>{
 });
 test("V17: housing consumes inputs; population shares migrate conservatively",()=>{
  const w=generate(),k=w.ks[0],c=k.cities[0];w.year=4;k.cash=100;
- c.people=150;c.living17={housing:140,comfort:30,kind:0,rank:"Desa"};c.work={boards:10,tools:8};c.stock[2]=5;
+ c.people=150;c.living17={housing:140,comfort:30,kind:0,rank:"Desa"};c.work={boards:10,tools:8};c.stock[2]=5;c.stock[1]=20;
  cityTick(w,k,c);assert.equal(c.living17.housing,180);assert.equal(c.work.boards,8);
  const other={...c,people:100,living17:{housing:300,comfort:100}};c.living17.comfort=20;k.cities.push(other);
  const pop=c.people+other.people;migrate(k);assert.equal(c.people+other.people,pop);assert.ok(other.people>100);

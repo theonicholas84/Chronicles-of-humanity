@@ -20,6 +20,7 @@ test("24 riset terapan terikat teknologi dasar, era dan urutan", () => {
     k = w.ks[0];
   assert.equal(new Set(names.flat()).size, 24);
   w.cap = 6;
+  k.depot18={goods:[999,999,999,999,0,0],flow:[0,0,0,0,0,0],mode:1,weapons:0,forged:0};
   k.tech18 = [0, 0, 0, 0];
   for (let j = 0; j < 4; j++)
     for (let n = 0; n < 6; n++) {

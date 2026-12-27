@@ -1,3 +1,4 @@
+import {ship21,pier21} from './craft21.js'
 // Small coastal landings for settled waterfronts. Boats are decorative.
 export function coast(c, w, cam, t) {
   const s = cam.s;
@@ -32,21 +33,14 @@ export function coast(c, w, cam, t) {
       }
       for (let i of [-11, -2])
         for (let j of [-3, 2]) box("#553b28", i, j, 2, 2);
+      pier21(box,city.dock21??0,t);
       c.restore();
       if (!city.ships || w.cargo?.some((r) => r.sea && r.from === city.pos)) {
         c.restore();
         continue;
       }
       c.translate(a * 5, b * 5 + Math.round(Math.sin(t / 600 + x)));
-      box("#9adcd2", -5, 2, 11, 1);
-      box("#59352b", -5, 0, 10, 2);
-      box("#bd834b", -6, -1, 12, 1);
-      if (k.tech >= 1) {
-        box("#603d25", -1, -10, 1, 9);
-        box(k.color, 0, -10, 4, 2);
-        for (let j = 0; j < 6; j++)
-          box("#ffe5b3", 0, -8 + j, 1 + Math.floor(j * 0.8), 1);
-      }
-      c.restore();
+      ship21(box,city.fleet21??0,t,k.color)
+      c.restore()
     }
 }

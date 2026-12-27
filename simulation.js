@@ -1,3 +1,8 @@
+import {intrigue} from "./intrigue.js";
+import {villageLevel} from './villages23.js'
+import {pioneers} from "./frontier23.js"
+import {strategy} from "./maritime.js"
+import {openYear,finishYear,level20,character,relief} from "./council.js";
 import {study,balanceDepot} from "./arsenal18.js";import { militaryTick, cityTick, migrate } from "./living17.js";
 import { arrive } from "./freight.js";
 import { treatyTick, knowledgeBonus } from "./diplomacy16.js";
@@ -22,13 +27,20 @@ export function favor(w, id) {
   );
 }
 export function step(w) {
+  const r = step0(w);
+  intrigue(w);
+  return r;
+}
+function step0(w) {
   w.year++;
   arrive(w);
   for (const k of w.ks) if (k.end) k.exports = k.imports = k.transfer = 0;
   const stats = w.ks.map((k) => survey(w, k));
   w.shipments = [];
   for (let k of active(w)) {
+    k.ai21=w.ruler===k.id?0:strategy(w,k);
     let policy = choose(w, k);
+    openYear(k,w.year);
     k.plan = [
       "Seimbang",
       "Amankan pangan",
@@ -36,6 +48,7 @@ export function step(w) {
       "Tenangkan warga",
     ][policy];
     produce(w, k, policy);
+    k.cost+=k.council.paid; k.transfer+=k.council.gold;
   }
   diplomacy(w);
   spread(w);
@@ -45,7 +58,7 @@ export function step(w) {
       p = k.pop,
       r = () => rand(w);
     let policy = choose(w, k);
-    study(w,k);balanceDepot(k);consume(w, k);
+    study(w,k);balanceDepot(k);relief(k);consume(w, k);
     for (const c of k.cities) cityTick(w,k,c);
     migrate(k);
     militaryTick(w,k);
@@ -55,7 +68,7 @@ export function step(w) {
       k.cities.reduce((s, c) => s + c.shortage, 0) > k.pop * 0.05 ? -1 : 1;
     let oldStability = k.stability;
     k.stability = bound(
-      k.stability +
+      k.stability + (character(k)===1?1:0) +
         (crown(k).mind === 0 ? 1 : 0) +
         (balance > 0 && k.government === 0 ? 1 : 0) +
         (balance < 0 ? -12 : k.cash === 0 ? -1 : 2),
@@ -86,7 +99,7 @@ export function step(w) {
           (0.004 + Math.min(p, 900) / 120000) *
           (crown(k).mind === 1 ? 1.2 : 1) *
           (k.trait === 2 ? 1.45 : 1) *
-          (k.crisis ? 0.3 : 1) * knowledgeBonus(w,k),
+          (k.crisis ? 0.3 : 1) * (w.size23&&villageLevel(k)>=6?1.05:1)* knowledgeBonus(w,k)*(1+.04*level20(k,5)),
       );
       if (Math.floor(k.tech) > old) {
         crown(k).eras++;
@@ -125,7 +138,9 @@ export function step(w) {
   politics(w);
   roads(w);
   campaigns(w);
+  pioneers(w);
   roads(w, false);
+  for(const k of active(w))finishYear(k,w.year);
   if (w.year % 10 === 0) record(w);
   if (w.year % 25 === 0)
     log(

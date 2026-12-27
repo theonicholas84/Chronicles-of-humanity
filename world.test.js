@@ -371,6 +371,7 @@ test("pencipta, lambang, penguasa dan kas proyek", () => {
   w.mode = "creator";
   assert.ok(w.land.some((v, i) => v === 3 && establish(w, i)));
   let k = w.ks[5];
+  k.cities[0].stock.fill(30,1,4);
   k.sign = 4;
   w.mode = "ruler";
   w.ruler = k.id;

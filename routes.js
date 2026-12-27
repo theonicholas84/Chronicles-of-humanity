@@ -1,3 +1,4 @@
+import {ship21} from './craft21.js'
 import { clock } from "./freight.js";
 import { drawRoad } from "./roads.js";
 import { colors } from "./generator.js";
@@ -55,7 +56,7 @@ export function routes(c, w, cam, t, layer) {
   }
 
   if (layer === 2 || s >= 14)
-    for (let { route, sea, depart, due } of w.cargo ?? []) {
+    for (let { route, sea, depart, due, j, vessel } of w.cargo ?? []) {
       if (layer === 2) {
         c.beginPath();
         c.moveTo(...point(route[0]));
@@ -79,7 +80,13 @@ export function routes(c, w, cam, t, layer) {
         [u, v] = point(route[i + 1] ?? route[i]);
       let x = a + (u - a) * (at - i),
         y = b + (v - b) * (at - i);
-      if (!sea) {
+      if (sea) {
+        y+=Math.sin(t/370+a)*1.5;
+        c.fillStyle="#c0f4ff9a";
+        for(let n=1;n<=3;n++)c.fillRect(x-Math.sign(u-a)*n*4-2,y+4-Math.sign(v-b)*n*4+Math.sin(t/260+n),4,1);
+        ship21((col,dx,dy,w,h)=>{c.fillStyle=col;c.fillRect(Math.round(x+dx),Math.round(y+dy),w,h)},vessel??0,t,"#b84338")
+        continue
+      } else {
         c.fillStyle = "#211c25";
         c.fillRect(x - 5, y + 3, 3, 3);
         c.fillRect(x + 2, y + 3, 3, 3);
@@ -87,12 +94,9 @@ export function routes(c, w, cam, t, layer) {
 
       c.fillStyle = "#492c23";
       c.fillRect(x - 6, y, 12, 4);
-      c.fillStyle = "#ffda7c";
+      c.fillStyle = ["#ffda7c","#db9767","#ccc2b8","#aacbe6","#fff6f1","#d18bde"][j];
       c.fillRect(x - 4, y - 3, 8, 4);
-      if (sea) {
-        c.fillStyle = "ivory";
-        for (let i = 1; i <= 8; i++) c.fillRect(x - 3, y - 10 + i, i, 1);
-      }
+
     }
   if (layer === 3)
     for (let l of w.links) {

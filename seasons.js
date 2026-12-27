@@ -1,5 +1,7 @@
+import {villageLevel} from './villages23.js'
+import {character,level20} from "./council.js"
 export const lore=[
-['Benih liar','Kebun tumpang sari','Parit ladang','Kebun buah','Kincir air','Rumah kaca','Pupuk mineral'],
+['Benih liar','Kebun tumpang sari','Parit ladang','Kebun buah','Kincir irigasi','Rumah kaca','Analisis unsur hara'],
 ['Kapak serpih','Cetakan lilin','Bara tinggi','Katrol batu','Pompa tambang','Uji kadar','Bor uap'],
 ['Giliran ronda','Lumbung desa','Juru ukur','Saluran kota','Rumah singgah','Klinik umum','Sanitasi kota'],
 ['Tukar kulit','Timbangan bijih','Pasar pandai','Kontrak angkut','Kredit dagang','Bursa logam','Wesel industri']]
@@ -13,16 +15,17 @@ export const minerals=['Tembaga','Timah','Bijih besi','Bijih emas','Perunggu','E
 export function refine(w,k,c,land){
  const [farm,dig,civic,trade]=ranks(w,k),a=Math.min(6,Math.floor(k.tech)),s=c.stock
  const m=c.metal19??=Array(7).fill(0),old=m.slice()
- let limit=Math.min(2+dig,1+Math.floor(c.people/32)),sites=0
+ let limit=Math.min(2+(w.size23&&villageLevel(k)>=5?1:0)+dig+level20(k,1)+(character(k)===3?1:0),1+Math.floor(c.people/32)),sites=0
  for(const i of land)if(vein(w,i)){
    sites++
    if(limit-->0){let j=ore(i);m[j]+=1+Number(dig>=4)+Number(dig>=6)}
  }
  const mode=k.mode19||0
+ c.fire20=0
  let fuel=Math.min(Math.floor(Math.max(0,s[1]-2)/2),1+Math.floor(dig/2))
  function fire(j){
   if(!fuel||!m[j]||!a||j===2&&a<2||j===0&&!m[1])return
-  fuel--;s[1]-=2;m[j]--
+  fuel--;c.fire20++;s[1]-=2;m[j]--
   if(j===0){m[1]--;m[4]+=2}
   if(j===2)s[3]+=2
   if(j===3)m[5]++
@@ -32,7 +35,7 @@ export function refine(w,k,c,land){
   if(m[4])m[4]--;else s[3]--
   s[1]--;m[6]+=2
  }
- if(m[5]&&mode!==2){m[5]--;k.cash+=trade;c.income+=trade;s[5]++}
+ if(m[5]&&mode!==2){m[5]--;k.cash+=trade;if(k.council)k.council.gold+=trade;c.income+=trade;s[5]++}
  const need=1+Math.floor(c.people*(a+1)/450)
  c.tools19=Math.min(m[6],need);m[6]-=c.tools19
  m.forEach((v,j)=>m[j]=Math.min(32+trade*8,v))
@@ -48,11 +51,19 @@ export function welfare(w,k,c,salt,lux){
 export function landscape(g,w,cam,t){
  const {x,y,s}=cam,W=g.canvas.width,H=g.canvas.height,z=weather(w)
  g.save()
- if(s>=10)for(let r=Math.max(0,Math.floor(-y/s));r<Math.min(96,(H-y)/s);r++)
+ if(s>=4)for(let r=Math.max(0,Math.floor(-y/s));r<Math.min(96,(H-y)/s);r++)
  for(let q=Math.max(0,Math.floor(-x/s));q<Math.min(96,(W-x)/s);q++){
  const i=r*96+q,k=w.ks[w.owner[i]]
- if(w.land[i]<2||k?.cities.some(c=>c.pos===i))continue
- const u=Math.max(1,Math.floor(s/14)),X=Math.round(x+(q+.5)*s),Y=Math.round(y+(r+.5)*s)
+ if(w.urban23?.[i]||w.land[i]<2||k?.cities.some(c=>c.pos===i))continue
+ if(s<12){
+  if(grove(w,i)&&!(w.cut19?.[i]>w.year)){
+   const X=Math.round(x+(q+.5)*s),Y=Math.round(y+(r+.5)*s)
+   g.fillStyle='#284e3e';g.fillRect(X-1,Y-1,3,3);g.fillStyle='#7bad4f';g.fillRect(X-1,Y-2,2,2)
+  }
+  continue
+ }
+ const hash=Math.imul(i+57,0x45d9f3b)>>>0
+ const u=Math.max(1,Math.floor(s/(13+(hash%4)))),X=Math.round(x+(q+.36+((hash>>>9)%29)/100)*s),Y=Math.round(y+(r+.36+((hash>>>19)%29)/100)*s)
  const b=(col,a,h,l,d)=>{g.fillStyle=col;g.fillRect(X+a*u,Y+h*u,l*u,d*u)}
  if(grove(w,i)){
  const f=w.cut19?.[i]>w.year

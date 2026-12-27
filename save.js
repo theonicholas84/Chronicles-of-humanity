@@ -1,3 +1,4 @@
+import {checkCouncil} from "./council.js";
 import {validate18} from "./arsenal18.js";import { verifyCargo } from "./freight.js";
 import { identities, verifyNames } from "./identity.js";
 import { upgrade7, validateEconomy } from "./economy.js";
@@ -16,10 +17,12 @@ export function decode(raw) {
     !int(w.year, 1e8) ||
     !int(w.state, 4294967295) ||
     !int(w.cap, 6) ||
-    !int(w.type, 4) ||
+    (w.settle23!==undefined&&typeof w.settle23!=='boolean')||
+    (w.urban23!==undefined&&(!w.urban23||typeof w.urban23!=='object'||Array.isArray(w.urban23)||!Object.entries(w.urban23).every(([p,v])=>int(+p,9215)&&v===1)))||
+    !int(w.type, 8)|| (w.size23!==undefined&&![48,72,96].includes(w.size23)) || (w.aggression23!==undefined&&!int(w.aggression23,2)) ||
     ![w.war, w.plague, w.famine].every((x) => typeof x === "boolean") ||
     !Array.isArray(w.ks) ||
-    w.ks.length < 4 ||
+    w.ks.length < 1 ||
     w.ks.length > (w.v === 7 ? 12 : 6) ||
     !int(w.until, 1e8 + 25) ||
     !(
@@ -85,7 +88,7 @@ export function decode(raw) {
           (!l.war ||
             ![l.a, l.b].includes(l.war.attacker) ||
             !int(l.war.start, w.year) ||
-            !int(l.war.cause, 3) ||
+            !int(l.war.cause, 4) ||
             !int(l.war.pos, 9215))) ||
         (l.loss !== undefined &&
           (!l.loss ||
@@ -116,7 +119,7 @@ export function decode(raw) {
   if(w.ruins16!==undefined && (!Array.isArray(w.ruins16)||w.ruins16.length>240||
       w.ruins16.some(r=>!int(r.pos,9215)||!int(r.year,w.year)||!str(r.name)||!int(r.realm,w.ks.length-1))))
     throw Error("Arsip reruntuhan tidak valid");
-  verifyCargo(w, int);validate18(w,int);
+  verifyCargo(w, int);validate18(w,int);for(const k of w.ks)checkCouncil(k,w,int);
   return w;
 }
 export function save(w, key) {
