@@ -9,7 +9,6 @@ import { court, crown, spread } from "./dynasty.js";
 import { bound, settle, diplomacy, pair, report } from "./kingdoms.js";
 import { rand, eras } from "./generator.js";
 import { survey, frontier } from "./ai.js";
-import { civic } from "./civic.js";
 import { log, total } from "./history.js";
 export function favor(w, id) {
   w.favor = id;
@@ -115,7 +114,6 @@ export function step(w) {
     w.favor = -1;
   }
   for (let k of active(w)) sync(k);
-  civic(w);
   govern(w);
   politics(w);
   roads(w);

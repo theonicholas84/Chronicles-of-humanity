@@ -53,6 +53,19 @@ export function towns(c, w, cam, t, labels, layer) {
         .map(([x, y], i) => ({ x, y, i }))
         .sort((a, b) => a.y - b.y)
         .forEach(({ x, y, i }) => {
+          if (index > 0 && w.year - city.year < 3 && i === occupied.length - 1) {
+            // Recently founded settlements show an animated timber construction site.
+            box("#83674d", x - 6, y - 4, 12, 9);
+            box("#e7c486", x - 5, y - 3, 10, 7);
+            for (let dx of [-5, 4]) box("#68402c", x + dx, y - 9, 2, 12);
+            box("#9e7146", x - 5, y - 8, 11, 2);
+            box("#9e7146", x - 5, y - 3, 11, 1);
+            const worker = Math.floor((t / 180) % 8);
+            box("#395a82", x - 4 + worker, y - 1, 2, 3);
+            box("#ffd0a0", x - 4 + worker, y - 3, 2, 2);
+            box("#edd38b", x - 4 + worker, y - 4, 2, 1);
+            return;
+          }
           let type = (i + city.pos) % 5,
             wall = advanced ? "#e1d2af" : "#eec892";
           box("#213f3566", x - 4, y - 1, 11, 5);
