@@ -1,3 +1,4 @@
+import {pay} from "./timber.js";
 import { log } from "./history.js";
 export const fields = [
   "🛡 Pertahanan",
@@ -110,7 +111,10 @@ export function study(w, k) {
           Math.min(4, Math.floor(k.pop / 200)) +
           Number(k.cities.some((c) => c.works === 3))),
   );
-  if (tier(k, j) > n) log(w, k, "menerapkan " + names[j][n]);
+  if (tier(k, j) > n) {
+    if (pay(k, k.cities[0])) log(w, k, "menerapkan " + names[j][n]);
+    else v[j]--;
+  }
 }
 export function storehouse(k) {
   return (k.depot18 ??= {

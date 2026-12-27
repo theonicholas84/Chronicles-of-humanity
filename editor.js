@@ -1,3 +1,4 @@
+import {bounds23} from "./frontier23.js"
 export function edit(canvas, w, refresh) {
   const names = [
     "Samudra",
@@ -50,18 +51,19 @@ export function edit(canvas, w, refresh) {
   canvas.style.touchAction = "none";
   const paint = (e) => {
     let box = canvas.getBoundingClientRect(),
-      x = Math.floor(((e.clientX - box.left) * 96) / box.width),
-      y = Math.floor(((e.clientY - box.top) * 96) / box.height),
+      size=canvas.width/10,pad=(96-size)/2,
+      x = pad+Math.floor(((e.clientX - box.left) * size) / box.width),
+      y = pad+Math.floor(((e.clientY - box.top) * size) / box.height),
       r = Number(ui.querySelector("input").value),
       v = Number(ui.querySelector("select").value);
     for (let a = Math.max(0, x - r); a <= Math.min(95, x + r); a++)
       for (let b = Math.max(0, y - r); b <= Math.min(95, y + r); b++) {
         let i = b * 96 + a;
-        if (w.owner[i] < 0 && Math.hypot(a - x, b - y) <= r) {
+        if (bounds23(w,i)&&w.owner[i] < 0 && Math.hypot(a - x, b - y) <= r) {
           w.land[i] = v;
           let c = canvas.getContext("2d");
           c.fillStyle = palette[v];
-          c.fillRect(a * 10, b * 10, 10, 10);
+          c.fillRect((a-pad) * 10, (b-pad) * 10, 10, 10);
         }
       }
   };

@@ -1,3 +1,9 @@
+import {drama} from "./intrigue.js";
+import {scene} from "./town24.js";
+import {life} from "./life.js";
+import {woods} from "./timber.js";
+import {glades} from './nature22.js'
+import {bustle} from "./bustle.js"
 import {landscape as terrain19} from "./seasons.js"
 import {march} from "./parade.js"
 import { battle } from "./motions.js";
@@ -9,6 +15,7 @@ import { towns } from "./towns.js";
 import { landscape } from "./landscape.js";
 import { routes } from "./routes.js";
 import { colors } from "./generator.js";
+import {detail,ambient} from "./fx.js";
 const rect = (c, color, x, y, w, h) => {
   c.fillStyle = color;
   c.fillRect(Math.round(x), Math.round(y), w, h);
@@ -20,6 +27,7 @@ export function atlas(w, political = true, layer = 0, base = w) {
   let c = tile.getContext("2d");
   if (!terrainCache.has(base)) {
     landscape(c, w);
+    detail(c, w);
     terrainCache.set(base, tile);
     tile = document.createElement("canvas");
     tile.width = tile.height = 960;
@@ -100,8 +108,13 @@ export function draw(c, w, tile, cam, time, labels = true, layer = 0) {
       }
     c.restore();
   }
+  const pad=(96-(w.size23??96))/2
+  c.save()
+  if(pad){c.beginPath();c.rect(cam.x+pad*s,cam.y+pad*s,w.size23*s,w.size23*s);c.clip()}
+  try {
   c.imageSmoothingEnabled = false;
   c.drawImage(tile, cam.x, cam.y, 96 * s, 96 * s);
+  if(layer===0||layer===1||layer===10)glades(c,w,cam,time);
   routes(c, w, cam, time, layer);
   coast(c, w, cam, time);
   terrain19(c,w,cam,time);
@@ -116,7 +129,13 @@ export function draw(c, w, tile, cam, time, labels = true, layer = 0) {
     if(labels&&s>=22){c.save();c.font="10px system-ui";c.textAlign="center";c.strokeStyle="#172628";c.lineWidth=3;c.strokeText("Reruntuhan "+r.name,x,y-4*u);c.fillStyle="#d5cbb6";c.fillText("Reruntuhan "+r.name,x,y-4*u);c.restore();}
   }
   towns(c, w, cam, time, labels, layer);
+  bustle(c,w,cam,time,layer)
   march(c,w,cam,time);
+  woods(c,w,cam,time);
+  scene(c,w,cam,time);
+  life(c,w,cam,time);
+  drama(c,w,cam,time);
+  ambient(c,w,cam,time);
   for (let l of w.links) if (l.war) battle(c, w, cam, l, time);
   if (layer === 10 && s < 14) {
     const boxes = [];
@@ -181,4 +200,5 @@ export function draw(c, w, tile, cam, time, labels = true, layer = 0) {
       c.fillText(label, x, y - 11, 145);
     }
   }
+  }finally{c.restore()}
 }

@@ -1,3 +1,5 @@
+import {summary} from "./timber.js";
+import {item22} from './goods22.js'
 import {
   fields,
   names,
@@ -16,7 +18,7 @@ export const badges = ["🌾", "🪵", "🪨", "⛓️", "🧂", "📦"];
 export function depotPanel(k, esc, btn) {
   const d = storehouse(k);
   return (
-    '<div class="store18"><div class="caption18">🏰 ' +
+    summary(k)+'<div class="store18"><div class="caption18">🏰 ' +
     esc(k.cities[0].name) +
     " · " +
     (tier(k, 2) ? buildings18[2][tier(k, 2) - 1] : "Persediaan istana") +
@@ -34,7 +36,7 @@ export function depotPanel(k, esc, btn) {
           change = d.flow[i];
         return (
           "<div><b>" +
-          badges[i] +
+          item22(name) +
           " " +
           name +
           "</b><strong>" +

@@ -1,3 +1,5 @@
+import {loyal, limit as cap24} from "./life.js";
+import {pay} from "./timber.js";
 import { governorTick } from "./governor16.js";
 import { roads } from "./roads.js";
 import { economy, active, aggregate, sync } from "./economy.js";
@@ -88,9 +90,10 @@ export function provinces(w, k) {
 }
 export function build(w, k, i, type) {
   let c = k.cities[i];
-  if (!c || k.cash < 30 || type === c.works || type < 1 || type > 3)
+  if (!c || k.cash < 30 || type === c.works || type < 1 || type > 3 || !pay(k, c))
     return false;
   c.works = type;
+  c.built = w.year + 4;
   k.cash -= 30;
   k.cost += 30;
   log(w, k, c.province + " membangun " + titles[type] + " · 30 koin");
@@ -131,7 +134,7 @@ export function establish(w, pos, parent = null, index = -1) {
   ][id];
   k.name = parent
     ? district.city.province
-    : ["Avara", "Tirun", "Maris", "Kelana", "Aluna", "Veyra", "Nusa", "Adara"][
+    : id<4?["Aruna","Talora","Iskara","Nerai"][id]: ["Avara", "Tirun", "Maris", "Kelana", "Aluna", "Veyra", "Nusa", "Adara"][
         id - 4
       ];
   k.pos = pos;
@@ -259,7 +262,7 @@ export function govern(w) {
           c.loyalty +
             (c.office === 1 ? 1 : c.office === 2 ? -1 : 0) +
             (k.government === 2 || k.government === 4 ? 1 : 0) +
-            (c.shortage ? -8 : k.stability < 45 ? -4 : 2),
+            (c.shortage ? -8 : k.stability < 45 ? -4 : 2) + loyal(k, i),
         ),
       );
       if (!ruling && !c.works && k.cash > 130 && w.year % 10 === 0)
@@ -269,7 +272,7 @@ export function govern(w) {
           i,
           c.shortage || k.food < k.pop * 0.25 ? 1 : c.port >= 0 ? 2 : 3,
         );
-      if (i && c.loyalty <= 15 && w.war) {
+      if (i && c.loyalty <= (k.cities.length > cap24(k) ? 35 : 15) && w.war) {
         log(w, k, "pemberontakan di " + c.province);
         if (!establish(w, c.pos, k, i)) {
           c.loyalty = 55;

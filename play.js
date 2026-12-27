@@ -1,3 +1,5 @@
+import {card} from "./town24.js";
+import {item22} from './goods22.js'
 import { specialties,price17,coinage } from "./living17.js";
 import { appointGovernor, governorName } from "./governor16.js";
 import { provinceRequirement } from "./kingdoms.js";
@@ -56,7 +58,7 @@ export function controls({
     const navigation='<nav class="provTabs16">'+[["overview","Ringkasan"],["gov","Penguasa"],["econ","Ekonomi"],["infra","Bangunan"]].map(([a,l])=>btn("provt16_"+id+"_"+n+"_"+a,l,a===tab?"gold":"")).join("")+'</nav>';
     let body=navigation+'<div class="provSummary16">'+arms(k)+'<b>'+esc(c.name)+'</b><small>'+esc(k.name)+(n===0?' · Ibu kota':' · '+rank(c.people))+'</small><p>'+c.people+' jiwa · '+d.land.length+' petak · '+c.loyalty+'% loyal</p></div>';
     if(tab==="overview"){
-      body+= '<div class="grid10">'+btn("focus14_"+c.pos,"Amati kota","gold")+btn("k"+id,"Profil negeri")+'</div>'+
+      body+= card(k)+'<div class="grid10">'+btn("focus14_"+c.pos,"Amati kota","gold")+btn("k"+id,"Profil negeri")+'</div>'+
         '<div class="provLead16">'+(c.gov16?esc(c.gov16.name):esc(k.king))+'<small> · '+offices[c.office??0]+'</small></div>'+
         '<div class="provStats16">Spesialisasi '+(specialties[c.living17?.kind??0])+' · '+rank(c.people)+'<br>Hunian '+(c.living17?.housing??Math.max(140,c.people))+' jiwa · kemakmuran '+(c.living17?.comfort??85)+'%<br>Pangan '+c.stock[0]+' · Saldo '+c.balance+' koin<br>Proyek '+(c.works?titles[c.works]:"—")+' · '+forts[c.fort||0]+'</div>'+
         '<details><summary>Wilayah dan provinsi lain · '+k.cities.length+'/'+req.capacity+'</summary><div class="grid10">'+
@@ -71,7 +73,7 @@ export function controls({
       body+='<details><summary>Budaya kerajaan</summary><p>'+k.groups.map((share,i)=>share>.0005?esc(w.names.cultures[i])+" "+(share*100).toFixed(1)+"%":"").filter(Boolean).join(" · ")+'</p></details>';
     } else if(tab==="econ"){
       body+='<p>Panen dasar '+d.yield+' · Defisit pangan '+c.shortage+'<br>Penerimaan '+c.income+' · Pengeluaran '+c.expense+'<br>'+(c.port>=0?"Pelabuhan · "+c.ships+" kapal":"Tanpa pelabuhan")+'</p><table class="ledger"><tr><th>Komoditas</th><th>Produksi</th><th>Stok</th><th>Harga*</th></tr>'+
-      goods.map((g,i)=>"<tr><td>"+g+"</td><td>"+c.output[i]+"</td><td>"+c.stock[i]+"</td><td>"+(coinage(k)?price17(c,i):"—")+"</td></tr>").join("")+'</table><small>* Harga pembelian indikatif; pangan per 5 unit, lainnya per unit.</small>'+
+      goods.map((g,i)=>"<tr><td>"+item22(g)+g+"</td><td>"+c.output[i]+"</td><td>"+c.stock[i]+"</td><td>"+(coinage(k)?price17(c,i):"—")+"</td></tr>").join("")+'</table><small>* Harga pembelian indikatif; pangan per 5 unit, lainnya per unit.</small>'+
       '<div class="grid10">'+btn("supply"+id,"Rantai pasok")+btn("market","Pasar dunia")+'</div>';
     } else {
       const path=n?route(w,k,c):[], level=c.fort||0, price=quote(k,c);

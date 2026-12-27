@@ -1,3 +1,4 @@
+import {structure22} from "./city22.js"
 import { army } from "./living17.js";
 export function activity(b, e, t, col) {
   const f = Math.floor(t / 125),
@@ -86,7 +87,32 @@ export function battle(c, w, cam, l, t) {
     }
   }
   for (const dir of [1, -1]) {
-    const col = w.ks[dir === 1 ? attacker : l.a + l.b - attacker].color;
+    const side=w.ks[dir===1?attacker:l.a+l.b-attacker],col=side.color
+    const skill=Math.floor((side.tech18?.[1]??0)/100),strength=army(side).active
+    if(q>=10){
+      const ranks=Math.min(3,Math.floor(strength/7))
+      for(let row=1;row<=ranks;row++)for(let j=0;j<3;j++){
+        const x=-dir*(20+row*6-7*rush),y=-4+j*5+row
+        const stride=Math.floor(t/135+j+row)%2
+        b('#25213477',x-3,y+2,7,2)
+        if(skill>=4&&row===1){
+          b('#76462d',x-4,y-2,9,4);b('#854d36',x+dir*4-1,y-5,3,5)
+          for(let leg of [-3,2])b('#472930',x+leg+stride,y,1,4)
+        }
+        b('#30263b',x-2,y-3,4,5);b(col,x-2,y-3,4,3)
+        b('#dda479',x-1,y-5,3,2);b('#b8c6ce',x-2,y-6,4,2)
+        b('#443739',x+dir*2,y-6+stride,1,7);b('#ffd884',x+dir*2,y-7+stride,1,2)
+      }
+      if(skill>=3){
+       const f=(phase+(dir===1?0:.4))%1
+       const x=dir*(f*49-26),y=-6-60*f*(1-f)
+       b('#50352d',x-2,y,5,1);b('#fff19b',x+dir*3,y,2,2)
+       if(skill>=5){
+        b('#363040',-dir*30,-4,7,4);b('#be8746',-dir*30+2,-1,3,3)
+        for(let j=0;j<5;j++)b('#ddd4c399',-dir*(27+Math.sin(j)*4),-6-(j*3+t/70)%15,3,3)
+       }
+      }
+    }
     const X = -dir * (23 - 10 * rush);
     b("#312730", X, -18, 1, 22);
     b("#ffc764", X, -19, 2, 2);
@@ -103,8 +129,11 @@ export function battle(c, w, cam, l, t) {
       b("#b2cad0", x - 2, y - 7, 5, 2);
       b(col, x - 1, y - 8, 2, 1);
       b(col, x - 1, y - 3, 3, 4);
-      b("#624437", x - 4, y - 2, 9, 1);
-      b("#f3e4bf", x + dir * 5 - 1, y - 2, 3, 1);
+      const thrust=Math.round(2*Math.sin(t/95+j)*rush)
+      b("#624437", x - 4 + dir*thrust, y - 2, 9, 1);
+      b("#f3e4bf", x + dir * (5+thrust) - 1, y - 2, 3, 1);
+      b('#554132',x+dir*2-1,y-3,3,5);b(col,x+dir*2,y-2,1,3)
+      if(skill>=2)b('#f1c570',x+dir*2-1,y-3,3,1)
     }
   }
   if (q >= 8) {
@@ -118,7 +147,7 @@ export function battle(c, w, cam, l, t) {
     }
   c.restore();
 }
-export function monuments(b, k, c, t) {
+export function monuments(b, k, c, t, statuePos=[-14,11]) {
   const [law, roads] = k.stateTech.points,
     f = Math.floor(t / 175);
   const gold = "#f6c86a",
@@ -143,18 +172,7 @@ export function monuments(b, k, c, t) {
     b("#925438", -3, 28, 7, 2 + Math.floor(2 + 2 * Math.sin(t / 670)));
     for (const x of [-7, 6]) b(f % 2 ? gold : "#f78142", x, 27 - (f % 2), 2, 3);
   }
-  if (law >= 1.3 && c.people >= 70) {
-    b(ink, -19, 10, 10, 4);
-    b(stone, -18, 9, 8, 3);
-    b("#878e83", -16, 2, 5, 7);
-    b(gold, -15, -2, 3, 4);
-    b("#ebcf8b", -18, 2, 2, 4);
-    b("#b2d5ad", -11, -2, 1, 11);
-    if (f % 9 < 2) {
-      b("white", -12, -3, 1, 5);
-      b("white", -14, -1, 5, 1);
-    }
-  }
+  if(law>=1.3&&c.people>=70)structure22((color,x,y,w,h)=>b(color,statuePos[0]+x,statuePos[1]+y,w,h),3,Math.floor(k.tech??1),t,k.color)
   if (roads < 1.3 || c.people < 80) return;
   if (k.faith % 2 && law >= 3) {
     b(ink, 7, -18, 14, 16);

@@ -58,6 +58,7 @@ export const causes = [
   "Sengketa lahan subur karena cadangan pangan rendah",
   "Sengketa hutan karena kekurangan kayu",
   "Sengketa tambang karena kekurangan besi",
+  "Perebutan perbatasan strategis",
 ];
 export function claim(w, a, b, l) {
   if (
@@ -97,7 +98,7 @@ export function claim(w, a, b, l) {
             ? 2
             : iron && w.land[p] === 5
               ? 3
-              : -1;
+              : w.aggression23>0&&l.trust<-(w.aggression23===2?10:35)&&a.food>a.pop*.35&&a.stability>=60?4:-1;
     if (cause >= 0 && (!best || cause < best.cause))
       best = { cause, pos: p, attacker: a.id, start: w.year };
   }
@@ -106,6 +107,12 @@ export function claim(w, a, b, l) {
 function note(w, a, b, s) {
   log(w, a, "melawan " + b.name + " · " + s);
   w.events[0].push(b.id);
+}
+export function attackChance(w,x,y){
+ const bold=crown(x).mind===2
+ if(w.aggression23===undefined)return bold ? .65 : .28
+ const advantage=army(x).active>army(y).active
+ return Math.max(.02,[.16,.42,.72][w.aggression23]+(bold ? .15 : 0)+(advantage ? .09 : -.06)-(x.crisis ? .24 : 0))
 }
 export function declare(w, a, b, l) {
   const d = claim(w, a, b, l);
@@ -136,7 +143,7 @@ export function campaigns(w) {
     let a = w.ks[l.a],
       b = w.ks[l.b];
     if (!l.war) {
-      if (!w.war || a.end || b.end || w.year % 5 || l.trust >= 30) continue;
+      if (!w.war || a.end || b.end || w.year % [8,5,3][w.aggression23??1] || l.trust >= 30) continue;
       if (rand(w) < 0.5) [a, b] = [b, a];
       for (let [x, y] of [
         [a, b],
@@ -145,14 +152,14 @@ export function campaigns(w) {
         if (
           w.ruler === x.id ||
           x.pop < y.pop * 0.65 ||
-          rand(w) > (crown(x).mind === 2 ? 0.65 : 0.28)
+          rand(w) > attackChance(w,x,y)
         )
           continue;
         const d = claim(w, x, y, l);
         if (
           d &&
           (d.cause === 0 || talent(crown(x)) !== 3) &&
-          declare(w, x, y, l)
+          x.pop >= y.pop * 0.75 && declare(w, x, y, l)
         )
           break;
       }

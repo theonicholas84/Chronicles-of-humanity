@@ -6,6 +6,9 @@ import { near, rand } from "./generator.js";
 import { log } from "./history.js";
 export function policy(w, k) {
   if (w.ruler === k.id) return k.policy;
+  if(k.ai21===4&&k.cash>25)return 3;
+  if(k.ai21===1)return 1;
+  if(k.ai21===3||k.ai21===2)return 0;
   if (k.stability < 47 && k.cash > 25) return 3;
   if (k.crisis || k.food < k.pop * 0.24) return 1;
   if (
@@ -154,7 +157,7 @@ export function politics(w) {
     )
       retire(w, a, b);
   }
-  if (!room(w) || w.year % 100 !== 0) return;
+  if (w.size23 || !room(w) || w.year % 100 !== 0) return;
   // A frontier community must be viable and remote from existing towns.
   let start = Math.floor(rand(w) * 9216);
   for (let j = 0; j < 9216; j++) {

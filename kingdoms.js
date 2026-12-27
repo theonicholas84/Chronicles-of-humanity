@@ -1,3 +1,5 @@
+import {limit as cap24} from "./life.js";
+import {pay} from "./timber.js";
 import { cityRank } from "./living17.js";
 import { near, yields } from "./generator.js";
 import { market, local, sync } from "./economy.js";
@@ -77,11 +79,12 @@ export function diplomacy(w) {
       l.trust -= 24;
     }
     if (w.year % 5 === 0) {
-      let pressure = distance(a.pos, b.pos) < 14 && w.war;
+      const pressure=w.war && distance(a.pos,b.pos)<(w.aggression23===undefined?14:[10,17,23][w.aggression23]) &&
+        (w.aggression23===undefined||l.pact<=w.year&&(l.nap??0)<=w.year&&(l.accord??0)<=w.year);
       l.trust = bound(
         l.trust +
           (pressure
-            ? -3
+            ? -(w.aggression23===undefined?3:[1,4,7][w.aggression23])
             : l.last >= 0 && w.year - l.last <= 5
               ? 2
               : l.trust > 20
@@ -161,7 +164,7 @@ export function settle(w, k, area) {
   )
     return;
   const pos = site(w, k);
-  if (pos < 0) return;
+  if (pos < 0 || k.cities.length > cap24(k) || !pay(k, k.cities.reduce((a,b)=>a.people>b.people?a:b), 1.5)) return;
   let name = ["", "Teluk ", "Bukit ", "Sari ", "Lembah ", "Hulu ", "Pesisir ", "Tanjung ", "Rimba ", "Kuala ", "Dataran ", "Bandar "][n] + k.name;
   if(w.ruins16?.some(r=>r.pos===pos)) { log(w,k,"Membangun kembali reruntuhan "+w.ruins16.find(r=>r.pos===pos).name); w.ruins16=w.ruins16.filter(r=>r.pos!==pos); }
   k.cities.push({
@@ -170,6 +173,7 @@ export function settle(w, k, area) {
     province: name,
     year: w.year,
     works: 0,
+    built: w.year + 6,
     loyalty: 80,
   });
   const donor = k.cities

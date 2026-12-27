@@ -16,7 +16,7 @@ export const maps = [
   "Kepulauan",
   "Dua Benua",
   "Sungai Besar",
-  "Acak",
+  "Acak","Atol","Fjord","Laut Tengah","Tiga Pulau",
 ];
 export const colors = [
   "#ff7868",
@@ -48,7 +48,8 @@ export function ruler(w, k) {
     " " +
     k.n;
 }
-export function generate(seed = "Aruna", type = 0, count = 5) {
+export function generate(seed = "Aruna", type = 0, count = 5,size=0) {
+  if(!size&&count<4)size=96;
   let w = {
     v: 1,
     seed,
@@ -67,6 +68,7 @@ export function generate(seed = "Aruna", type = 0, count = 5) {
     favor: -1,
     until: 0,
   };
+  if(size){w.size23=size;w.settle23=count===1;w.aggression23=1}
   for (let c of seed)
     w.state = (Math.imul(w.state, 31) + c.charCodeAt(0)) >>> 0;
   let r = () => rand(w),
@@ -90,6 +92,8 @@ export function generate(seed = "Aruna", type = 0, count = 5) {
     let X = Math.abs(x - 48),
       Y = Math.abs(y - 48),
       d = Math.hypot(X / 43, Y / 41);
+    const scale=96/(size||96)
+    X*=scale;Y*=scale;d*=scale
     let n = noise(x, y, 10) * 0.52 + noise(x, y, 4) * 0.31 + a[i] * 0.17;
     let h =
       m === 1 ? n - 0.46 - Math.max(0, d - 0.86) : 0.44 - 0.56 * d + n - 0.5;
@@ -101,6 +105,11 @@ export function generate(seed = "Aruna", type = 0, count = 5) {
         Math.abs(x - 48 - 7 * Math.sin(y / 9) - 3 * Math.sin(y / 4)) < 2)
     )
       h = -0.08;
+    if(m===5)h=.19-Math.abs(d-.65)*.82+(n-.5)*.72
+    if(m===6)h=.4-.53*d+(n-.5)*.8+.16*Math.sin(x*.64+y*.24)
+    if(m===7)h=Math.min(.91-d,d-.32)+(n-.5)*.85
+    if(m===8)h=.36-Math.min(...[[-20,-15],[20,-15],[0,20]].map(([u,v])=>Math.hypot((x-48)*scale-u,(y-48)*scale-v)))/49+(n-.5)*.64
+    if(size&&Math.max(X,Y)>=48-scale)h=-1
     w.land.push(
       h < -0.135
         ? 0
@@ -125,7 +134,7 @@ export function generate(seed = "Aruna", type = 0, count = 5) {
       best = -1;
     for (let i = 0; i < 9216; i++)
       if (
-        yields[w.land[i]] >= 9 &&
+        yields[w.land[i]] >= 9 && (!size||w.owner[i]<0&&w.ks.every(k=>Math.hypot(i%96-k.pos%96,Math.floor(i/96)-Math.floor(k.pos/96))>=5)) &&
         near(i).filter((j) => w.land[j] > 1).length >= 3
       ) {
         let score =
@@ -159,8 +168,8 @@ export function generate(seed = "Aruna", type = 0, count = 5) {
       id,
       pos,
       name: names.splice(Math.floor(r() * names.length), 1)[0],
-      pop: 74,
-      food: 50,
+      pop: size?32:74,
+      food: size?36:50,
       n: 0,
       tech: 0,
       trait: Math.floor(r() * 4),

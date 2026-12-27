@@ -57,10 +57,10 @@ export const toolbar = () =>
               .join(""),
           )
           .join("") +
-        "</svg></button>"
+        "</svg><small>"+["Dunia","Negeri","Budaya","Berkah","Kronik","Opsi","Peta","Riset"][i]+"</small></button>"
       );
     })
-    .join("");
+    .filter((_,i)=>![2,3,5].includes(i)).join("");
 export function badge(p) {
   const i = talent(p),
     fill = ["#ea845c", "#7bc0ee", "#f1be64", "#97d3a0", "#c4a0dd"][i];

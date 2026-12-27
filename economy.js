@@ -1,3 +1,9 @@
+import {hunting} from "./life.js";
+import {logging} from "./timber.js";
+import {villageLevel} from './villages23.js'
+import {bounds23,clearTown} from "./frontier23.js"
+import {portTick,fleet,loads,reach,knots} from "./maritime.js"
+import {level20,character} from "./council.js";
 import {convoy19,weather,ranks,refine,welfare} from "./seasons.js"
 import { army, coinage, tradeReady, price17 } from "./living17.js";
 import { fauna, send, incoming, available } from "./freight.js";
@@ -99,7 +105,7 @@ export function path(w, a, b, sea) {
   prev[a] = a;
   for (let j = 0; j < queue.length && prev[b] === -1; j++) {
     for (let v of near(queue[j]))
-      if (prev[v] === -1 && w.land[v] < 2 === sea) {
+      if (prev[v] === -1 && bounds23(w,v) && w.land[v] < 2 === sea) {
         prev[v] = queue[j];
         queue.push(v);
       }
@@ -116,7 +122,7 @@ export function path(w, a, b, sea) {
 }
 export function deposits(w, i) {
   let v = w.land[i],
-    coast = near(i).find((j) => w.land[j] < 2) ?? -1;
+    coast = near(i).find((j) => bounds23(w,j)&&w.land[j] < 2) ?? -1;
   return [
     yields[v],
     v === 4 ? 4 : v === 3 && i % 3 === 0 ? 1 : 0,
@@ -137,37 +143,39 @@ export function produce(w, k, policy) {
       s = c.stock,
       pop = c.people;
     c.income = c.expense = 0;
+    if(w.size23)clearTown(w,k,c);
     let raw = zeros(),
       shore = -1;
     for (let i of p.land) {
       let a = deposits(w, i);
-      if(w.cut19?.[i]>w.year)a[1]=0;
+      if(w.urban23?.[i]||w.cut19?.[i]>w.year)a[1]=0;
       for (let j = 0; j < 5; j++) raw[j] += a[j];
       if (a[5] >= 0 && (shore < 0 || i === c.pos)) shore = a[5];
     }
     if (c.port >= 0 && !near(c.port).some((i) => p.land.includes(i))) {
       c.port = -1;
-      c.ships = 0;
+      c.ships = 0;c.dock21=c.fleet21=c.next21=0;
     }
+    const town=w.size23?villageLevel(k):0
     let cap = Math.round(
-      raw[0] *
+      raw[0] * (town>=2?1.03:1)*
         (1 +
           bonus(w.peoples[k.culture], 0) / 100 +
           (k.government === 3 ? 0.08 : 0) +
           (k.trait === 0 ? 0.13 : 0) +
-          (c.works === 1 ? 0.18 : 0)),
+          (c.works === 1 && !(c.built > w.year) ? 0.18 : 0)),
     );
     let harvest = Math.round(
       Math.min(cap, pop * 1.33 * (1-army(k).active/Math.max(1,k.pop)) * (c.living17?.kind===0 ? 1.08 : 1)) *
         (0.89 + rand(w) * 0.26) *
         (policy === 1 ? 1.12 : 1) *
         (w.favor === k.id ? 1.25 : 1) *
-        (drought ? 0.4 : 1)*[1,1.12,.84][weather(w)]*(1+.009*ranks(w,k)[0]+(c.tools19 ? .05 : 0)),
+        (drought ? 0.4 : 1)*(town>=7?1.06:town>=1?1.02:1)*[1,1.12,.84][weather(w)]*(1+.015*level20(k,0)+(character(k)===5?.04:0))*(1+.009*ranks(w,k)[0]+(c.tools19 ? .05 : 0)),
     );
     harvest += fauna(
       c,
       p.land.reduce(
-        (v, i) => v + (w.land[i] === 4 ? 5 : w.land[i] === 3 ? 2 : 0),
+        (v, i) => v + (w.urban23?.[i]||w.cut19?.[i]>w.year?0:w.land[i] === 4 ? 5 : w.land[i] === 3 ? 2 : 0),
         0,
       ),
       w.peoples[k.culture].points[0] >= 1.3,
@@ -181,7 +189,10 @@ export function produce(w, k, policy) {
         .map((n, i) => Math.min(n, Math.floor(pop / (i === 2 ? 45 : 24)))),
       0,
     ];
+    if(town>=3&&raw[1])c.output[1]++
     for (let j = 0; j < 5; j++) s[j] += c.output[j];
+    logging(w,k,c,p.land);
+    hunting(w,k,c,p.land);
     refine(w,k,c,p.land);
     let craft = mill(c, k);
     function spend(n) {
@@ -190,7 +201,7 @@ export function produce(w, k, policy) {
       c.expense += n;
     }
     if (
-      shore >= 0 &&
+      k.sea21!==2 && shore >= 0 &&
       c.port < 0 &&
       pop >= 45 &&
       s[1] >= 10 &&
@@ -205,7 +216,7 @@ export function produce(w, k, policy) {
     }
     if (
       c.port >= 0 &&
-      c.ships < (k.trait === 3 ? 3 : 2) &&
+      k.sea21!==2 && c.ships < (k.trait === 3 ? 3 : 2) &&
       s[1] >= 8 &&
       k.cash >= 18
     ) {
@@ -217,11 +228,13 @@ export function produce(w, k, policy) {
       if (s[1] >= c.ships) s[1] -= c.ships;
       else c.ships--;
     }
+    portTick(w,k,c,spend);
+    const minted=c.income;
     c.income = Math.min(
       Math.max(0, pop * 2 - k.cash),
       Math.floor(
         ((policy === 3 ? 0.65 : policy === 1 ? 0.8 : 1) *
-          (1 + bonus(k.stateTech, 2) / 100) *
+          (1 + bonus(k.stateTech, 2) / 100)*(1+.03*level20(k,3))*(character(k)===1?.90:1) *
           Math.min(pop, cap) *
           (c.office === 2 ? 1.08 : 1) *
           (linked(w, c) ? 1.1 : 1) *
@@ -231,6 +244,7 @@ export function produce(w, k, policy) {
     );
     k.cash += c.income;
     k.tax += c.income;
+    c.income+=minted;
     spend(
       Math.min(
         k.cash,
@@ -261,7 +275,7 @@ export function market(w, l) {
       if (
         !route.length ||
         route.length >
-          (maritime ? 110 : 40) +
+          (maritime ? reach[Math.min(fleet(x),fleet(y))] : 40) +
             Math.max(bonus(a.stateTech, 3), bonus(b.stateTech, 3))
       )
         continue;
@@ -280,7 +294,7 @@ export function market(w, l) {
         let price = coinage(seller)&&coinage(buyer) ? price17(to,j) : [1,1,1,2,1,3][j],
           batch = j ? 1 : 5;
         let max = Math.floor(
-          (maritime ? 8 * Math.min(x.ships, y.ships) : 5) *
+          ((maritime ? Math.min(loads[fleet(x)]*x.ships,loads[fleet(y)]*y.ships) : 5)+(w.size23&&villageLevel(seller)>=4?2:0)+level20(seller,4)+(character(seller)===4?2:0)) *
             (seller.government === 1 ? 1.25 : 1) * (from.living17?.kind===2 ? 1.2 : 1) * (l.accord > w.year ? 1.25 : 1),
         );
         let qty = Math.floor(
@@ -325,6 +339,7 @@ export function market(w, l) {
     seller === a ? route : route.slice().reverse(),
     maritime,
     linked(w,from) && linked(w,to),
+    knots[Math.min(fleet(from),fleet(to))],
   );
   seller.cash += cost;
   buyer.cash -= cost;
@@ -377,7 +392,7 @@ export function consume(w, k) {
     welfare(w,k,c,salt,lux);
     s[0] = Math.min(Math.max(c.capacity, p), Math.max(0, s[0] - p));
     for (let j = 1; j < 6; j++) s[j] = Math.min(s[j], 40 + Math.floor(p / 3));
-    let loss = plague ? Math.floor(p * (salt < need ? 0.18 : 0.13)) : 0;
+    let loss = plague ? Math.floor(p * (1-.08*level20(k,2)) * (salt < need ? 0.18 : 0.13)) : 0;
     deaths += loss;
     let growth =
       p *
@@ -435,7 +450,7 @@ export function validateEconomy(w, int) {
             list(c.stock) &&
             list(c.output) &&
             (c.office === undefined || int(c.office, 2)) &&
-            int(c.ships, 3) &&
+            int(c.ships, 3) && (k.sea21===undefined||int(k.sea21,2)) && int(c.dock21??0,3) && int(c.fleet21??0,c.dock21??0) && int(c.next21??0,1e8+4) &&
             (c.port === -1 || (int(c.port, 9215) && w.land[c.port] < 2)) &&
             int(c.income, 1e8) &&
             int(c.expense, 1e8) &&

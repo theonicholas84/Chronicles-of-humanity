@@ -1,3 +1,77 @@
+# Chronicles of Humanity v0.23 — First Fires
+
+Ekstrak ZIP lalu buka Mainkan.html di Chrome atau Edge modern untuk bermain offline. Untuk Vercel, gunakan folder berisi package.json dan index.html sebagai root proyek Vite. Cadangkan permainan lama dengan ekspor JSON sebelum pindah versi. Buat dunia baru untuk mencoba awal perkemahan.
+
+## Memulai dunia
+
+- Mulai dengan satu kerajaan dan 32 warga atau pilih hingga delapan kerajaan. Tenda berkembang saat usia permukiman mencapai 10 tahun atau penduduk mencapai 50 orang.
+- Pilih area bermain 48 × 48, 72 × 72 atau 96 × 96. Mesin tetap memakai kisi 96 × 96 dengan laut di luar area aktif. Pilihan baru mencakup Atol, Fjord, Laut Tengah dan Tiga Pulau.
+- Di Dunia, atur agresivitas dan perantauan. Saat perantauan aktif, rombongan bisa mendirikan kerajaan baru dengan membawa 24 warga dan 18 pangan dari negeri asal jika syarat terpenuhi.
+- Buka Negeri untuk detail kerajaan dan Kronik untuk riwayat. Di Peta, pilih Tebang pohon lalu ketuk pohon untuk memperoleh 5 kayu. Pohon bisa tumbuh lagi setelah 6 tahun jika lahannya belum dipakai kota. Pembangunan di hutan membuka lahan secara permanen dan menghasilkan 3 kayu.
+- Lihat Riset untuk memeriksa 173 teknologi dalam satu pohon. Tujuh pencapaian baru mengikuti proyek permukiman. Bangunan produksi berganti sesuai perkembangan zaman.
+
+## Riwayat versi
+
+# Chronicles of Humanity v0.22 — Living Cities
+
+Ekstrak ZIP, lalu buka Mainkan.html di Chrome atau Edge modern. Versi mandiri ini bisa dimainkan tanpa server. Untuk Vercel, pakai isi ZIP sebagai root proyek Vite. Ekspor simpanan lama ke JSON sebelum pindah versi.
+
+## Melihat perubahan
+
+- Klik wilayah, buka Negeri, lalu tekan Kota di bawah panorama. Panah kiri dan kanan menampilkan tujuh gaya arsitektur tanpa mengubah tahun simulasi atau membuka riset. Tanda centang menandai zaman aktif. Galeri adalah ilustrasi kota, bukan salinan tata letak peta.
+- Pilih Lihat ibu kota untuk mendekat. Rumah berganti gaya sesuai zaman, dari pondok jerami hingga bangunan industri berasap. Istana mengikuti riset Sensus di ibu kota. Perisai anyam membuka barak di petak bangunan kedua dan Segel resmi membuka patung di petak ketiga. Bangunan tampil otomatis jika kota memiliki ruang. Ketiga penanda ini bersifat visual.
+- Gunakan tombol mata untuk menyembunyikan panel dan label peta. Tekan lagi untuk kembali. Perbesar peta pada lapisan politik, bentang alam atau provinsi untuk melihat riak air, ikan, burung, bunga dan serangga. Mode gerak terbatas membekukan animasi dekoratif yang baru.
+- Buka galeri untuk melihat 14 ikon komoditas. Ikon terkait juga muncul di gudang, panel peleburan, tabel ekonomi provinsi dan kargo.
+- Pohon riset tetap memakai 166 simpul dari v0.21. Tidak ada perubahan aturan penelitian.
+- Pengembang dapat menjalankan node --test dan python standalone.py untuk memperbarui versi HTML setelah mengedit sumber.
+
+## Arsip perubahan sebelumnya
+
+# Chronicles of Humanity v0.21 — Tides of Knowledge
+
+Ekstrak lalu buka Mainkan.html di browser modern. Untuk Vercel, gunakan seluruh sumber di root repositori dan preset Vite. File index.html adalah titik masuk Vite. Cadangkan simpanan lama dengan ekspor JSON sebelum berganti versi.
+
+## Teknologi dunia
+
+Semua 166 simpul berada di satu bidang sepanjang tujuh zaman. Geser bidang dengan mouse atau sentuhan, pilih zaman dan jalur, atau cari nama teknologi. Tekan Enter untuk hasil berikutnya. Tombol 75% memperluas bidang pandang. Hijau berarti dikuasai, kuning berarti tersedia, biru kelabu berarti terkunci. Ketuk sebuah simpul lalu ketuk nama syaratnya untuk berpindah langsung. Fokus jalur memberi prioritas pada riset sesuai aturan kelompoknya, tanpa menghapus kemajuan lain. Fokus etnis dipakai bersama oleh negeri dengan etnis yang sama.
+
+## Pelabuhan dan kapal
+
+Pilih negeri → Ekonomi → Pelabuhan & kapal. Pelabuhan pesisir memerlukan 45 penduduk, 10 kayu, 5 batu dan setidaknya 22 koin. Pilih Otomatis, Prioritas laut atau Tahan ekspansi. Armada ditingkatkan bersama setelah dermaga memenuhi syarat. Pembangunan dan peningkatan memakai stok nyata. Setiap peningkatan berikutnya menunggu empat tahun.
+
+| Tingkat prasarana | Pelabuhan | Kapal | Petak per tahun | Muatan dasar per kapal | Jangkauan dasar |
+|---|---|---|---:|---:|---:|
+| 0 | Dermaga kayu | Perahu dayung | 24 | 8 | 110 |
+| 1 | Pelabuhan batu | Kapal layar | 30 | 11 | 136 |
+| 3 | Galangan niaga | Galiung | 38 | 15 | 175 |
+| 5 | Terminal samudra | Kapal uap | 50 | 21 | 220 |
+
+Perdagangan antarkerajaan tetap memerlukan Jejak kafilah dan hubungan yang memungkinkan perdagangan. Kecepatan mengikuti armada yang lebih lambat dan kapasitas dasar mengikuti total muatan yang lebih kecil. Lima pangan menggunakan satu muatan. Riset dan perjanjian dapat menambah kapasitas. Kapal di sini adalah armada dagang.
+
+## Peta dan keputusan AI
+
+Dekatkan kamera ke kota untuk melihat gerak bangunan. Kehadiran bangunan sipil tergantung jumlah bidang kota serta penemuan proyek pangan, metalurgi, kesehatan, keuangan, logistik dan pendidikan. Peta menggunakan variasi warna, garis pesisir dan letak vegetasi yang konsisten untuk dunia yang sama.
+
+Strategi aktif tercantum di Ekonomi. AI menilai cadangan pangan, ancaman perang, tren saldo tiga tahun, stabilitas dan peluang laut. Strategi ikut menentukan arah riset, anggaran, kebijakan serta penilaian petak perluasan. Pilihan fokus manual tetap diprioritaskan.
+
+Untuk mencoba perdagangan lanjut, pilih Kepulauan dengan era awal Renaissance dan batas Industrial. Simpanan v0.20 memulai pelabuhan lama pada tingkat dasar.
+
+## Arsip versi sebelumnya
+
+# Chronicles of Humanity · v0.20 — Councils & Commerce
+
+Ekstrak ZIP dan buka Mainkan.html di browser modern. Untuk Vercel, gunakan seluruh sumber proyek di root repositori dan pilih Vite. Mainkan.html merupakan salinan mandiri, sedangkan index.html memuat modul sumber.
+
+## Mulai bermain
+
+1. Ketuk negeri, lalu pilih tombol kas di samping penguasa. Lihat sifat, anggaran, dan riwayat kas hingga 12 tahun. Pilih batang untuk membuka rincian tahun itu. Saldo mencakup emas, impor, ekspor, pajak, serta biaya riset dan bantuan.
+2. Buka Teknologi dunia. Pilih kerajaan dan zaman, lalu ketuk Fokus jalur. Enam proyek per zaman terbuka bertahap. Setiap jalur memerlukan proyek sebelumnya dan zaman yang sesuai. Fokus dapat diganti tanpa menghapus progres. Negara yang tidak mendapat arahan menentukan fokus otomatis sesuai kebutuhan dan watak penguasa.
+3. Coba mode Tanpa biaya, Otomatis, atau Investasi. Riset tetap berjalan tanpa dana, lebih cepat jika kas mencukupi. Amati perbedaan antara penguasa Hemat, Perintis, Pedagang, Agraris, Industrialis dan Dermawan.
+4. Jalan yang sudah selesai memungkinkan bantuan pangan dari surplus kota lain. Biaya angkut satu koin per sepuluh pangan, dibulatkan ke atas. Dekatkan kamera untuk melihat gerobak mineral, asap tungku, dan bendera. Kilatan di ibu kota menandai keberhasilan proyek.
+5. Simpanan v0.19 memulai proyek baru dari nol dan mengisi laporan setelah tahun berikutnya. Ekspor JSON sebelum berpindah versi.
+
+## Catatan versi lama
+
 # Chronicles of Humanity · v0.19 — Forges & Seasons
 
 Ekstrak lalu buka Mainkan.html di Chrome atau Edge modern. File tersebut adalah salinan mandiri untuk bermain. Gunakan index.html dan sumber JS untuk pengembangan Vite atau Vercel. Ekspor simpanan ke JSON sebelum pindah browser atau versi.

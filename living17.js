@@ -1,3 +1,4 @@
+import {pay} from "./timber.js";
 export const coinage = k => (k.stateTech?.points?.[0] ?? 0) >= 1.6;
 export const tradeReady = k => (k.stateTech?.points?.[1] ?? 0) >= 0.3;
 export const cityRank = p => p < 140 ? "Desa" : p < 300 ? "Kota kecil" : p < 650 ? "Kota besar" : "Metropolis";
@@ -38,8 +39,8 @@ export function cityTick(w,k,c) {
   const housing = prev?.housing??Math.max(140,Math.ceil(c.people/40)*40);
   const comfort=Math.max(0,Math.min(100,Math.round(85 - 100*c.shortage/Math.max(1,c.people) - Math.max(0,c.people-housing)*.14 + Math.min(10,c.stock[5]))));
   let homes=housing;
-  if(c.people>housing*.8 && c.work?.boards>=2 && c.stock[2]>=1 && k.cash>35 && w.year%4===0){
-    c.work.boards-=2;c.stock[2]--;k.cash-=3;k.cost+=3;c.expense+=3;c.balance-=3;homes+=40;
+  if(c.people>housing*.8 && c.work?.boards>=2 && c.stock[2]>=1 && k.cash>35 && w.year%4===0 && pay(k,c,.5)){
+    c.work.boards-=2;c.stock[2]=Math.max(0,c.stock[2]-1);k.cash-=3;k.cost+=3;c.expense+=3;c.balance-=3;homes+=40;c.built=w.year+3;
   }
   c.living17={kind,housing:homes,comfort,rank:cityRank(c.people)};
 }

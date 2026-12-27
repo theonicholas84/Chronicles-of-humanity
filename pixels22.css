@@ -1,0 +1,77 @@
+/* Floating pixel controls. The technology atlas keeps its own stylesheet. */
+#ui{--rim:#142335;--face:#3a5266;--top:#668498;--gold:#ffcc69}
+#ui>nav,#ui header,#ui>.zoom,#ui .banners,aside:not(.tree21),#ui .folio button{
+ background:#25374a;border:3px solid #112035;border-radius:9px;
+ box-shadow:inset 0 3px #547184,inset 0 -3px #192636,0 3px 0 #0f1c2cbf,0 7px 12px #0d1a2b45;
+ color:#f5f3dc
+}
+#ui>nav{padding:6px;gap:4px;width:max-content;bottom:max(8px,env(safe-area-inset-bottom))}
+#ui>nav button,#ui header button,#ui>.zoom button,#ui .banners button,aside:not(.tree21) h2 button,aside:not(.tree21).inspector16 .section16 button,.gallery22 button{
+ color:#fff4d9;border:1px solid #111e32;border-radius:5px;background:#3b556c;box-shadow:inset 0 2px #65859b,inset 0 -3px #233349;
+ font-family:system-ui,sans-serif;text-shadow:0 1px #112337;font-weight:700
+}
+#ui>nav button{width:min(10.8vw,58px);height:51px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;flex:none}
+#ui>nav button small{font:bold 10px system-ui;letter-spacing:.1px}
+#ui>nav button:nth-child(1),#ui>nav button:nth-child(7){background:#26627c}
+#ui>nav button:nth-child(2),#ui>nav button:nth-child(5){background:#724358;box-shadow:inset 0 2px #a67283,inset 0 -3px #482d46}
+#ui>nav button:last-child,#ui .folio button.gold{background:#39715f;box-shadow:inset 0 2px #86ba87,inset 0 -3px #1c473f}
+#ui>nav button svg{width:24px;height:24px}
+#ui header{padding:6px;gap:3px}
+#ui header b{font:700 16px/1.3 system-ui;color:#ffdc83}
+#ui header span{color:#cae7e4}
+#ui header button{min-height:37px;padding:5px 10px}
+#ui header button.on,#ui .banners button.watch12,aside:not(.tree21).inspector16 .section16 button.chosen,.gallery22 button.gold{background:#ecac45;color:#332339;text-shadow:none;box-shadow:inset 0 2px #ffe7a0,inset 0 -3px #aa622d}
+#ui>.zoom{padding:5px;gap:4px;top:50%;transform:translateY(-50%);right:10px;left:auto}
+#ui>.zoom button{width:39px;min-height:38px;height:38px}
+#ui .banners{max-height:60dvh;overflow:auto;scrollbar-width:thin;padding:5px}
+#ui .banners button{margin:2px 0}
+#ui .banners img{image-rendering:pixelated}
+#ui .banners button small{color:#c2e3dc}
+#ui .banners button.watch12 small{color:#28283b}
+#ui :is(nav,.zoom,.banners,header) button:hover,.gallery22 button:hover{border-color:#ffcf70;filter:brightness(1.17)}
+#ui :is(nav,.zoom,.banners,header) button:active{transform:translateY(2px);box-shadow:inset 0 3px #0d2134aa}
+#ui.clean22>:not(.zoom),#ui.clean22 .zoom button:not([data-a=clean22]){display:none}
+#ui.clean22>.zoom{background:none;border:0;box-shadow:none;opacity:.6}
+#ui.clean22>.zoom:hover{opacity:1}
+aside:not(.tree21) h2,aside:not(.tree21).inspector16.pixel16 h2{background:#2a4056;border:0;border-bottom:3px solid #162639;color:#ffe294;font:700 19px/45px system-ui;text-shadow:1px 2px #142336}
+aside:not(.tree21).inspector16 .section16{background:#223348;gap:3px}
+aside:not(.tree21).inspector16 .section16 button{border-radius:5px}
+aside:not(.tree21) .strip19,aside:not(.tree21) .advisor20{background:#182b40;border:2px solid #142238;border-radius:5px}
+aside:not(.tree21) .strip19 img.scene9{height:78px}
+aside:not(.tree21) .item22{width:24px;height:24px;display:inline-block;vertical-align:middle;margin-right:5px;flex:none;filter:drop-shadow(1px 2px #101b29)}
+.gallery22 canvas{width:100%;display:block;image-rendering:pixelated;border:3px solid #142338;border-radius:5px}
+.selector22{display:grid;grid-template-columns:42px 1fr 42px;text-align:center;align-items:center;gap:4px}
+.unlock22,.wares22{display:grid;gap:5px;grid-template-columns:repeat(3,minmax(0,1fr));margin:8px 0}
+.wares22{grid-template-columns:repeat(4,minmax(0,1fr))}
+.gallery22 span{background:#182a40;border:1px solid #435f72;border-radius:4px;padding:7px;font-size:12px;display:flex;align-items:center}
+.gallery22 span.got22{background:#235448;color:#d7ffc3}
+.gallery22 small{color:#c2ddd8}
+.gallery22 h3{margin:10px 0 4px;color:#ffda84}
+@media(max-width:680px){
+ #ui>nav{gap:2px;width:calc(100% - 10px);padding:4px}
+ #ui>nav button{flex:1;width:auto;height:44px}
+ #ui>nav button small{font-size:clamp(7px,2.12vw,10px)}
+ #ui>nav button svg{width:21px;height:21px}
+ #ui header{padding:4px}
+ #ui header button{padding:3px 6px;min-width:33px}
+ #ui header b{font-size:13px}
+ #ui>.zoom{right:4px;padding:3px}
+ #ui>.zoom button{width:32px;height:34px;min-height:34px}
+ .wares22,.unlock22{grid-template-columns:1fr 1fr}
+ .gallery22 span{padding:4px}
+ .selector22 b{font-size:12px}
+}
+@media(max-height:490px){
+ #ui>.zoom{flex-direction:row;top:unset;bottom:74px;transform:none}
+ #ui .banners{max-height:48dvh;top:24%}
+}
+#ui>nav{gap:6px;padding:6px 8px;width:auto}
+#ui>nav button{width:clamp(48px,16vw,67px);flex:none}
+#ui>nav button small{font-size:11px}
+#ui>nav button:nth-child(3){background:#774357}
+#ui>nav button:nth-child(4){background:#245d76}
+aside:has(#preview) article>div:last-child{display:grid;grid-template-columns:1fr 1fr;gap:7px;align-content:start}
+aside:has(#preview) article label{min-width:0;display:block;font:12px system-ui;color:#b9d6da;margin:0}
+aside:has(#preview) article label:has(select) select,aside:has(#preview) article label input:not([type=checkbox]){width:100%;padding:6px;min-height:35px;font-size:13px;color:#ffefc7}
+aside:has(#preview) article label:has(#settle23),aside:has(#preview) article label:has(#scenario),aside:has(#preview) article button[data-a]{grid-column:1/-1}
+@media(max-width:450px){#ui>nav{gap:3px;padding:4px}#ui>nav button{width:16.7vw}#ui>nav button small{font-size:10px}}

@@ -27,12 +27,18 @@ export function landscape(c, w) {
       [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) + v),
     ),
   );
+  const grid=Float32Array.from({length:128*128},r)
+  function field(x,y,scale){
+    const u=x/scale,v=y/scale,i=Math.floor(u)+Math.floor(v)*128
+    const a=u%1,b=v%1
+    return ((1-a)*grid[i]+a*grid[i+1])*(1-b)+((1-a)*grid[i+128]+a*grid[i+129])*b
+  }
   let img = c.createImageData(960, 960),
     d = img.data;
   for (let y = 0; y < 960; y++)
     for (let x = 0; x < 960; x++) {
-      let X = x + 1.8 * Math.sin(y * 0.29) + r() * 1.6 - 0.8,
-        Y = y + 1.8 * Math.cos(x * 0.32) + r() * 1.6 - 0.8;
+      let X = x + 5*(field(x,y,12)-.5)+2*(field(x,y,42)-.5) + r() * 1.6 - 0.8,
+        Y = y + 5*(field(y,x,10)-.5)+2*(field(y,x,39)-.5) + r() * 1.6 - 0.8;
       let v = sample(X, Y),
         a = sample(X - 2, Y),
         b = sample(X, Y - 2),
@@ -44,8 +50,8 @@ export function landscape(c, w) {
           0,
           Math.round(
             2 +
-              Math.sin(x * 0.052 + y * 0.03) +
-              0.7 * Math.cos(y * 0.09 - x * 0.03) +
+              3.2*(field(x,y,49)-.5) +
+              2*(field(x,y,14)-.5) +
               r() -
               0.5,
           ),
@@ -76,25 +82,6 @@ export function landscape(c, w) {
         box(j < h * 0.34 ? "#bfdbd7" : "#58636a", x + 1, y - h + j, a, 1);
         if (j > h * 0.38)
           box("#858777", x - a + 1, y - h + j, Math.floor(a * 0.5), 1);
-      }
-    } else if (v === 4 || (v === 3 && r() < 0.13) || (v === 7 && r() < 0.16)) {
-      for (let n = 0; n < (v === 4 ? 3 : 1); n++) {
-        let u = x - 3 + n * 3,
-          t = y + n * 2 - 2,
-          h = 4 + Math.floor(r() * 4);
-        box("#28473273", u - 1, t, 6, 2);
-        box("#63482f", u, t - 2, 1, 3);
-        for (let j = 0; j < h; j++) {
-          let a = Math.floor(j * 0.38);
-          box("#245342", u - a, t - h + j, 2 * a + 1, 1);
-          box(
-            v === 7 ? "#eaf2d9" : n === 1 ? "#79ab4b" : "#4f893e",
-            u - a,
-            t - h + j,
-            a + 1,
-            1,
-          );
-        }
       }
     } else {
       box(v === 6 ? "#f6d889" : "#fcfab953", x, y, 3, 1);

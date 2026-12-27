@@ -36,7 +36,7 @@ export function help(getRealm) {
       ],
       cash: [
         "Kas negeri",
-        "Pajak + ekspor + transfer − belanja − impor. Perluasan kota memerlukan 55 koin, 80 pangan, 4 papan dan 2 alat di satu bengkel.",
+        "Pajak + ekspor + emas + transfer − belanja − impor. Perluasan kota memerlukan 55 koin, 80 pangan, 4 papan dan 2 alat di satu bengkel.",
         ["boards", "tools"],
       ],
       food: [
@@ -91,7 +91,7 @@ export function help(getRealm) {
     const [title, body, refs] = info[id];
     const live = k
       ? {
-          cash: `Pajak +${+k.tax} · Ekspor +${+k.exports} · Transfer ${+k.transfer} · Belanja −${+k.cost} · Impor −${+k.imports}`,
+          cash: `Pajak +${+k.tax} · Ekspor +${+k.exports} · Emas dan transfer ${+k.transfer} · Belanja −${+k.cost} · Impor −${+k.imports}`,
           food: `Panen ${+k.harvest} · Stok ${+k.food} · Kebutuhan ${+k.pop}/tahun`,
           exports: `Indeks ${((k.commerce ?? 0) * 100).toFixed(1)}% · Stabilitas ${+k.stability}/100`,
           pop: `${k.cities.length} permukiman · ${+k.pop} jiwa`,

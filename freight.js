@@ -11,8 +11,8 @@ export function available(w, x, sea, cap) {
       cap -= Math.ceil(r.qty / (r.j ? 1 : 5));
   return Math.max(0, cap);
 }
-export function send(w, x, y, j, qty, route, sea, road = false) {
-  const speed = sea ? 24 : road ? 18 : 10;
+export function send(w, x, y, j, qty, route, sea, road = false,seaSpeed=24) {
+  const speed = sea ? seaSpeed : road ? 18 : 10;
   (w.cargo ??= []).push({
     from: x.pos,
     to: y.pos,
@@ -20,6 +20,7 @@ export function send(w, x, y, j, qty, route, sea, road = false) {
     qty,
     route,
     sea,
+    vessel: sea ? (x.fleet21??0) : 0,
     depart: w.year,
     due: w.year + Math.max(1, Math.ceil((route.length - 1) / speed)),
   });
@@ -94,7 +95,7 @@ export function verifyCargo(w, int) {
           int(r.depart, w.year) &&
           int(r.due, w.year + 922) &&
           r.due > w.year &&
-          Array.isArray(r.route) &&
+          int(r.vessel??0,3) && Array.isArray(r.route) &&
           r.route.length &&
           r.route.length <= 9216 &&
           r.route.every((p) => int(p, 9215)),
